@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal de D.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Oswald:wght@500;700&family=Cinzel:wght@700&family=Bangers&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'American Captain';src:url(ac.woff) format('woff');font-display:swap;unicode-range:U+0020-007E}
+/* VOICE: royal, menaçant, en ruine — le trône d'un tyran oublié qui se réveille.
+   IDEA: une console de citadelle en fer vert oxydé, fissurée, rivetée, qui grésille encore.
+   PICTURE: le terminal-plaque de métal rongé, avec le blason de D. fendu.
+   COLOUR and TYPE: vert-de-gris profond, cuivre oxydé, rouille, rouge d'alerte ; Cinzel royal + Plex Mono.
+   LAYOUT: une colonne centrée, en-tête d'état, plaque terminal, pied discret. */
+:root{color-scheme:dark;--bg:#010302;--panel:#030805;--line:#102016;--ink:#94ab9a;--dim:#4c6353;--metal:#3f7d53;--rust:#5a381c;--red:#9e2f23}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:15px/1.6 "IBM Plex Mono",ui-monospace,monospace;overflow-x:clip;
+background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+ radial-gradient(90% 60% at 20% 0%,rgba(107,67,33,.12),transparent 60%),
+ radial-gradient(120% 70% at 50% 0%,#061209 0%,var(--bg) 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(111,191,134,.04) 0 1px,transparent 1px 3px);animation:fl 6s infinite steps(1)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(76,148,99,.04) 1.2px,transparent 1.8px) 0 0/9px 9px;-webkit-mask:radial-gradient(70% 60% at 85% 10%,#000,transparent 70%);mask:radial-gradient(70% 60% at 85% 10%,#000,transparent 70%)}
+.cap{display:inline-block;background:#08140c;color:#9fb9a5;font:22px/1.15 'American Captain',Oswald,sans-serif;letter-spacing:.03em;padding:8px 14px;border:3px solid #000;box-shadow:5px 5px 0 #000,inset 0 0 0 1px #2a4a33;transform:rotate(-1.2deg);margin:0 0 22px}
+.cap.end{transform:rotate(1deg);margin:22px 0 0;font-size:19px}
+.portal{position:relative;width:110px;height:110px;flex:none}
+.seal .portal svg{position:absolute;inset:0;width:100%;height:100%}
+.ring{animation:sp 24s linear infinite;transform-origin:50% 50%}.ring.r2{animation-duration:16s;animation-direction:reverse}
+@keyframes sp{to{transform:rotate(360deg)}}
+.crk circle{animation:pu 2.4s ease-in-out infinite}.crk circle:nth-child(3n){animation-delay:.8s}.crk circle:nth-child(3n+1){animation-delay:1.6s}
+@keyframes pu{50%{opacity:.25}}
+
+.field{position:fixed;inset:0;z-index:2;pointer-events:none}
+
+.orbs-in{display:none;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:22px}
+.orbs-in .orb{width:clamp(130px,40vw,180px)}
+.orbs-in .orb:nth-child(2){margin-top:30px;width:clamp(120px,36vw,165px)}.orbs-in .orb:nth-child(3){margin-top:-8px}
+.orbs-in .orb:nth-child(4){margin-top:-18px;width:clamp(120px,37vw,170px)}.orbs-in .orb:nth-child(5){margin-top:20px}.orbs-in .orb:nth-child(6){margin-top:-10px;width:clamp(118px,35vw,160px)}
+@media(max-width:1260px){.field{display:none}.orbs-in{display:flex}}
+.orb{position:relative;aspect-ratio:1;container-type:inline-size;opacity:.35;transition:opacity 1.2s,filter 1.2s;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+.orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.orb .spin{transform-origin:100px 100px;animation:sp 40s linear infinite}
+.orb .spin2{transform-origin:100px 100px;animation:sp 26s linear infinite reverse}
+.orb.broken{animation:bz 4s infinite steps(1)}
+@keyframes bz{0%,100%{opacity:1}31%{opacity:.55}32%{opacity:1}77%{opacity:.4}78%{opacity:.9}}
+.orb b{position:absolute;inset:24%;display:grid;place-items:center;text-align:center;border-radius:50%;padding:2%;background:radial-gradient(circle,#020604 60%,transparent 76%);font:700 clamp(10px,11cqw,24px)/1.05 'American Captain',Oswald,sans-serif;color:#d6f3df;text-shadow:0 0 10px #3f9d5c,0 0 2px #000;opacity:0;transform:scale(.8);transition:opacity .35s,transform .35s;overflow-wrap:normal;hyphens:none;pointer-events:none}
+.field .orb{position:absolute;pointer-events:auto}
+.open .orb{opacity:1;filter:drop-shadow(0 0 8px rgba(63,180,100,.5)) drop-shadow(0 0 22px rgba(63,180,100,.2))}
+.open .orb.broken{opacity:.85}
+.open .orb:hover b,.open .orb.on b{opacity:1;transform:none}
+.open .orb:hover,.open .orb.on{filter:drop-shadow(0 0 14px rgba(80,210,120,.8)) drop-shadow(0 0 34px rgba(80,210,120,.35))}
+
+.debris{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;font:12px "IBM Plex Mono",monospace;color:#3f7d53}
+.debris span{position:absolute;white-space:nowrap;opacity:.22}
+.debris span.f{animation:bz 5s infinite steps(1)}
+.debris span.g{font-family:'American Captain',Oswald,sans-serif;font-size:15px;opacity:.16}
+.debris span.r{color:#7a2a20;opacity:.28;transform:rotate(-8deg);font:16px 'American Captain',Oswald,sans-serif}
+.orb.decoy b{color:#b9d9c3}
+
+.scrap{position:absolute;padding:10px 12px;border:2px solid #000;background:radial-gradient(circle,rgba(76,148,99,.35) 1.4px,transparent 2px) 0 0/7px 7px,#0b1a10;opacity:.95;clip-path:polygon(0 4%,12% 0,30% 5%,55% 0,78% 3%,100% 0,97% 30%,100% 62%,96% 100%,70% 95%,44% 100%,20% 96%,0 100%,3% 60%);box-shadow:3px 3px 0 #000}
+.scrap .sfx{font:clamp(22px,2.4vw,34px)/1 'American Captain',Oswald,sans-serif;color:#9be0b0;-webkit-text-stroke:1px #000;text-shadow:2px 2px 0 #000;letter-spacing:.04em}
+.scrap .bub{display:block;background:#e9f1e6;color:#000;font-weight:400;font:13px/1.2 'American Captain',Oswald,sans-serif;letter-spacing:.03em;padding:6px 9px;border-radius:50%/40%;border:2px solid #000;max-width:150px;text-align:center;position:relative}
+.scrap .bub::after{content:"";position:absolute;left:22%;bottom:-9px;border:6px solid transparent;border-top:9px solid #000}
+.scrap .no{position:absolute;right:4px;top:2px;font:11px "IBM Plex Mono",monospace;color:#9fbfa8}
+.num{position:absolute;font:700 clamp(26px,3vw,44px)/1 'American Captain',Oswald,sans-serif;opacity:.7;-webkit-text-stroke:1px #4c9463;color:transparent}
+@media(max-width:700px){.scrap{opacity:.55;scale:.8}.num{opacity:.35}}
+.seal h1,.denied,.orb b,.cap,.scrap .sfx,.scrap .bub,.num,.count b{text-transform:uppercase}
+@keyframes fl{0%,100%{opacity:1}47%{opacity:.4}48%{opacity:1}83%{opacity:.6}84%{opacity:1}}
+::selection{background:var(--metal);color:#020604}
+.ruins{position:fixed;left:0;right:0;bottom:0;height:min(48vh,420px);pointer-events:none;z-index:0}
+.ruins svg{width:100%;height:100%;display:block}
+.wrap{position:relative;z-index:2}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.85) 100%)}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(60% 40% at 70% 0%,rgba(80,170,110,.18),transparent 70%);opacity:0;animation:lt 11s infinite}
+@keyframes lt{0%,88%,100%{opacity:0}89%{opacity:1}90%{opacity:.1}91%{opacity:.8}93%{opacity:0}}
+.mist{position:fixed;left:-20%;right:-20%;bottom:0;height:45vh;pointer-events:none;z-index:1;background:radial-gradient(40% 60% at 30% 80%,rgba(40,70,50,.22),transparent 70%),radial-gradient(35% 50% at 75% 90%,rgba(40,70,50,.18),transparent 70%);animation:dr 40s ease-in-out infinite alternate}
+@keyframes dr{to{transform:translateX(8%)}}
+.ash{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.ash i{position:absolute;top:-10px;width:2px;height:2px;border-radius:50%;background:#5f7f68;opacity:.5;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,105vh)}}
+.crow{animation:fly 26s linear infinite}.crow.c2{animation-duration:34s;animation-delay:-12s}
+@keyframes fly{from{transform:translateX(-120px)}to{transform:translateX(1320px)}}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,48px) max(4vw,14px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:13px;margin-bottom:18px}
+.live{display:flex;align-items:center;gap:8px;color:var(--red)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(210,64,47,.6);animation:p 1.6s infinite}
+@keyframes p{70%{box-shadow:0 0 0 8px rgba(210,64,47,0)}100%{box-shadow:0 0 0 0 rgba(210,64,47,0)}}
+.seal{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.seal svg{width:76px;height:76px;flex:none}
+.seal h1{font:400 clamp(38px,7vw,60px)/1 'American Captain',Oswald,sans-serif;margin:0;color:#a3bda9;text-shadow:0 0 12px rgba(63,125,83,.3),0 2px 0 #000,2px 0 rgba(210,64,47,.25);animation:gl 5s infinite}
+@keyframes gl{0%,92%,100%{transform:none}93%{transform:translate(2px,-1px);text-shadow:-3px 0 rgba(210,64,47,.6),3px 0 rgba(111,191,134,.6)}95%{transform:translate(-2px,1px)}}
+.seal p{margin:4px 0 0;color:var(--dim);font-size:13px}
+.term{position:relative;background:linear-gradient(180deg,rgba(76,148,99,.04),transparent 30%),linear-gradient(135deg,#08160d,#030805);border:2px solid #1c3324;border-radius:4px;box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.55);overflow:hidden}
+.term::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%236fbf86' stroke-opacity='.18' stroke-width='1.2'%3E%3Cpath d='M400 40 340 70 330 120 290 140 300 190'/%3E%3Cpath d='M340 70 380 110'/%3E%3Cpath d='M0 300 50 290 70 330 120 340'/%3E%3Cpath d='M70 330 60 380'/%3E%3C/g%3E%3Cg fill='%238a5a2b' fill-opacity='.18'%3E%3Cellipse cx='360' cy='380' rx='60' ry='26'/%3E%3Cellipse cx='30' cy='20' rx='40' ry='16'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
+.term::after{content:"";position:absolute;inset:6px;pointer-events:none;background:radial-gradient(circle at 0 0,#5d7d66 0 2.5px,transparent 3.5px) top left/10px 10px no-repeat,radial-gradient(circle at 100% 0,#5d7d66 0 2.5px,transparent 3.5px) top right/10px 10px no-repeat,radial-gradient(circle at 0 100%,#5d7d66 0 2.5px,transparent 3.5px) bottom left/10px 10px no-repeat,radial-gradient(circle at 100% 100%,#5d7d66 0 2.5px,transparent 3.5px) bottom right/10px 10px no-repeat}
+.screen,.bar{position:relative;z-index:1}
+.bar{display:flex;gap:7px;padding:10px 18px;border-bottom:1px solid var(--line);color:var(--dim);font-size:12px;align-items:center;background:rgba(0,0,0,.25)}
+.bar b{width:10px;height:10px;border-radius:50%;background:#1d3526;box-shadow:inset 0 1px 1px rgba(255,255,255,.08)}
+.bar span{margin-left:auto}
+.screen{padding:18px 18px 22px;min-height:360px}
+.log div{white-space:pre-wrap;word-break:break-word}
+.log .ok{color:var(--metal)}.log .err{color:var(--red)}.log .mut{color:var(--dim)}
+form{margin-top:16px;display:grid;gap:12px}
+label{display:grid;gap:6px;color:var(--dim);font-size:13px}
+input{font:16px "IBM Plex Mono",monospace;color:#c4dccb;background:#020604;border:1px solid var(--line);border-radius:6px;padding:12px;min-height:44px;width:100%}
+input:focus{outline:2px solid var(--metal);outline-offset:1px}
+input[readonly]{color:var(--dim)}
+button{font:600 15px "IBM Plex Mono",monospace;min-height:44px;border-radius:6px;border:1px solid var(--metal);background:transparent;color:var(--metal);cursor:pointer;padding:0 18px;justify-self:start}
+button:hover{background:rgba(127,165,140,.12)}button:focus-visible{outline:2px solid var(--metal);outline-offset:2px}
+button:disabled{opacity:.5;cursor:wait}
+.shake{animation:s .4s}@keyframes s{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#vault[hidden],#login[hidden]{display:none}
+.denied{font:400 clamp(40px,9vw,68px)/1 'American Captain',Oswald,sans-serif;text-shadow:0 0 20px rgba(210,64,47,.35);color:var(--red);margin:6px 0 8px;letter-spacing:.02em}
+.files{list-style:none;padding:0;margin:16px 0;border-top:1px solid var(--line)}
+.files li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.files em{font-style:normal;color:var(--red);font-size:13px}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.count div{background:#020604;border:1px solid var(--line);border-radius:6px;padding:10px 6px;text-align:center}
+.count b{display:block;font:700 clamp(24px,6vw,36px)/1 'American Captain',Oswald,sans-serif;color:#b9d4bf;font-variant-numeric:tabular-nums}
+.count small{color:var(--dim);font-size:12px}
+.void{color:var(--panel);background:var(--panel);margin:18px 0 0;padding:12px 0;min-height:60px}
+.foot{margin-top:18px;color:var(--dim);font-size:12px;text-align:center}
+@media(prefers-reduced-motion:reduce){.orb .spin,.orb .spin2,.orb.broken{animation:none}.live i,.shake,.seal h1,body::after,.ring,.crk circle,.flash,.mist,.ash i,.crow{animation:none}.ash,.flash{display:none}}
+</style>
+</head>
+<body>
+<div class="flash"></div><div class="ruins" aria-hidden="true"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020604" stop-opacity="0"/><stop offset=".75" stop-color="#06130b" stop-opacity=".6"/><stop offset="1" stop-color="#020604"/></linearGradient>
+<linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071209"/><stop offset="1" stop-color="#020403"/></linearGradient>
+<linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07140c"/><stop offset="1" stop-color="#010302"/></linearGradient></defs>
+<path fill="url(#far)" opacity=".8" d="M0 400V250h40v-20h18v20h22v-60l14-12 14 12v60h30v-30h16l6 10 8-14 10 12v22h40v-90h10v-14h12v14h10v40l18 6v60h50v-40h20v-26h8v-12h8v12h8v26h14v70h60l10-30 16 20v-50h12l6-24 8 24h12v80h70v-120h12v-18h10v18h12v20l10 6 8-10 6 14v90h40v-36h22v-24l10-10 10 10v60h56l8-22 10 18v-70h14v-30h10l4-12 6 12h10v30h12v110h44v-50h20v-30l12 8 6-18 8 14v76h40v-24h20v-30h10v30h14v40h44V400z"/>
+<g fill="#0e2416" opacity=".55"><rect x="455" y="150" width="6" height="10"/><rect x="760" y="190" width="5" height="9"/><rect x="232" y="185" width="5" height="8"/></g>
+<path fill="url(#near)" d="M0 400V320l30-8 10-40h16v-30l10-8 8 10v30h10l14 46 40 10 30-24h20v-60h8v-10h18v10h8v40l-10 14 6 6v34l50 10 40-20 20 6v-90l12-10 4-16 8 16 10 10v90h30l18-12 30 16h40l6-50 12-8v-30h10v-8h10v8h8v40l-6 6v42l40 10 20-18 30 4v-70l16-14v-30l8-6 8 10v26l12 10v70l40-6 30 22 40-18v-60h10l6-14 8 10v-20h14v40l10 6v50l40 12 30-14 20 6v-40h14l8-30 6 18v52l40 10 22-8v-70l12 4 4-16 10 12v84h40V400z"/>
+<g fill="#000" opacity=".9"><path d="M60 400l20-14 30 4 14 10z"/><path d="M380 400l16-10 26 2 18 8z"/><path d="M820 400l24-12 20 6 30 6z"/><path d="M1060 400l20-8 34 4 10 4z"/></g>
+<g stroke="#010201" stroke-linecap="round" fill="none"><path stroke-width="7" d="M150 400V300l-14-30m14 10 18-36m-18 60 26-18"/><path stroke-width="3" d="M136 270l-12-14m44-26 6-16m8 44 16-8"/><path stroke-width="6" d="M1010 400V310l12-34m-12 20-20-26m20 50 24-14"/><path stroke-width="3" d="M1022 276l4-18m-34 10-10-12m42 28 14-4"/></g>
+<g fill="#010201"><path class="crow" d="M0 90q8-8 14 0q6-8 14 0q-7-3-14 3q-7-6-14-3z"/><path class="crow c2" d="M0 120q6-6 10 0q4-6 10 0q-5-2-10 2q-5-4-10-2z"/></g>
+<rect width="1200" height="400" fill="url(#fog)"/>
+</svg></div>
+<div class="mist"></div><div class="ash" id="ash"></div><div class="vig"></div>
+<div class="debris" id="debris" aria-hidden="true"></div><div class="field" id="field"></div>
+<div class="wrap">
+  <div class="top"><span>Protocole Doomsday · nœud 16.12</span><span class="live"><i></i>Intrusion active</span></div>
+  <p class="cap">Le royaume est tombé. Seules ses ruines se souviennent…</p>
+  <div class="seal">
+   <div class="portal" aria-hidden="true">
+    <svg viewBox="0 0 120 120">
+      <g class="ring"><circle cx="60" cy="60" r="56" fill="none" stroke="#6fbf86" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 6 14 6"/></g>
+      <g class="ring r2"><circle cx="60" cy="60" r="49" fill="none" stroke="#a9dcb6" stroke-opacity=".35" stroke-width="1" stroke-dasharray="1 4"/>
+        <g fill="#6fbf86" fill-opacity=".6" font-family="serif" font-size="7"><text x="57" y="15">ᚦ</text><text x="101" y="62">ᛟ</text><text x="57" y="109">ᚾ</text><text x="13" y="62">ᛞ</text></g></g>
+      <g class="crk" fill="#4fae6e"><circle cx="16" cy="30" r="3"/><circle cx="10" cy="40" r="1.8"/><circle cx="22" cy="22" r="1.4"/><circle cx="104" cy="88" r="3.2"/><circle cx="110" cy="78" r="1.6"/><circle cx="96" cy="98" r="1.4"/><circle cx="100" cy="20" r="2"/><circle cx="20" cy="98" r="2.4"/></g>
+    </svg>
+    <svg viewBox="-20 -20 140 140">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fae8b"/><stop offset=".5" stop-color="#3f7a4e"/><stop offset="1" stop-color="#14281b"/></linearGradient></defs>
+      <path d="M50 4 88 22v34c0 20-16 34-38 40C28 90 12 76 12 56V22z" fill="#0b1a12" stroke="url(#g)" stroke-width="4"/>
+      <path d="M36 30h14c14 0 22 8 22 20s-8 20-22 20H36z" fill="none" stroke="url(#g)" stroke-width="7"/>
+      <path d="M58 6 52 24 60 36 54 50" fill="none" stroke="#06100b" stroke-width="3"/>
+      <path d="M58 6 52 24 60 36 54 50" fill="none" stroke="#6fbf86" stroke-width="1" opacity=".5"/>
+      <ellipse cx="74" cy="78" rx="10" ry="5" fill="#8a5a2b" opacity=".45"/>
+      <g fill="#5d7d66"><circle cx="20" cy="26" r="2.5"/><circle cx="80" cy="26" r="2.5"/><circle cx="50" cy="90" r="2.5"/></g>
+    </svg>
+   </div>
+    <div><h1>Terminal de D.</h1><p>Par décret de D., souverain légitime du Shaddapland. Toute connexion est enregistrée.</p></div>
+  </div>
+
+  <div class="term" id="term">
+    <div class="bar"><b></b><b></b><b></b><span id="clock">--:--:--</span></div>
+    <div class="screen">
+      <div class="log" id="log" aria-live="polite"></div>
+
+      <form id="login" hidden autocomplete="off">
+        <label>Identifiant<input value="D." readonly></label>
+        <label for="pw">Mot de passe<input id="pw" type="password" autocapitalize="off" spellcheck="false" placeholder="••••••••"></label>
+        <button id="go" type="submit">Connexion</button>
+      </form>
+
+      <div id="vault" hidden>
+        <div class="log"><div class="ok">&gt; mot de passe accepté.</div><div class="mut">&gt; vérification du niveau d'autorisation…</div></div>
+        <div class="log"><div class="mut">&gt; secteur 0x16 : fragment déplacé</div><div class="err">&gt; secteur 0x0C : fausse trace injectée</div></div>
+        <p class="denied">Accès refusé</p>
+        <p>Niveau d'autorisation insuffisant. Seul D. peut ouvrir ces dossiers.</p>
+        <ul class="files">
+          <li><span>plan_du_16-12.enc</span><em>verrouillé</em></li>
+          <li><span>trone_shaddapland.lock</span><em>verrouillé</em></li>
+          <li><span>liste_des_fideles.txt</span><em>verrouillé</em></li>
+          <li><span>indice_resistance.txt</span><em>corrompu</em></li>
+          <li><span>cle_partielle_7K.bak</span><em>effacé</em></li>
+          <li><span>~nassim/.trone</span><em>accès révoqué</em></li>
+        </ul>
+        <p class="mut" style="color:var(--dim);margin:0">Le Shaddapland change de roi dans :</p>
+        <div class="count" id="count"></div>
+        <p>Il n'y a rien à voir ici. Le reste est dans les cercles… pour qui sait où regarder.</p>
+      </div>
+    </div>
+  </div>
+  <div class="orbs-in" id="oi"></div>
+  <p class="cap end">Le 16 décembre, plus rien ne sera comme avant.</p>
+  <p class="foot">Une fiction du Shaddapland, sur la chaîne Twitch de Nass_skn.</p>
+</div>
+<script>
+{
+const VAULT={"s":"tLAXnz8SYxQjasa0K/9IKg==","i":"m9a4wmrQPx8pkzcX","c":"fBUkUy2ZMO1Z3HidMySpKGFIeWl9E7UQwWD4g0u/FFf02zlE4hKbSGvE8yxhyttxs+Qk6dUrccVJ0ZYNq0ZXh9aKgWyOp/8Wy5jvAw=="};
+const TARGET=Date.UTC(2026,11,15,23,0,0);
+const $=id=>document.getElementById(id);
+const log=$('log'),form=$('login'),pw=$('pw'),go=$('go'),term=$('term');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const line=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;log.appendChild(d);return d};
+const boot=[["> connexion à la citadelle…","mut"],["> brèche multiverselle détectée","err"],["> fusion science et sorcellerie : stable","ok"],["> armure du souverain : en ligne","ok"],["> propriétaire : D.","ok"],["> statut du royaume : en cours de prise de contrôle","err"],["> authentification requise.",""]];
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+let tries=0;try{tries=+localStorage.getItem('d_tries')||0}catch(e){}
+
+const tick=()=>{
+  const n=new Date();$('clock').textContent=n.toLocaleTimeString('fr-FR');
+  let s=Math.max(0,Math.floor((TARGET-n)/1000));
+  const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+  const l=['jours','heures','min','sec'];
+  $('count').innerHTML=v.map((x,i)=>`<div><b>${String(x).padStart(2,'0')}</b><small>${l[i]}</small></div>`).join('');
+};
+tick();setInterval(tick,1000);
+if(!reduce){const a=$('ash');a.innerHTML=Array.from({length:26},()=>`<i style="left:${Math.random()*100}%;animation-duration:${14+Math.random()*16}s;animation-delay:${-Math.random()*30}s;opacity:${.2+Math.random()*.4}"></i>`).join('')}
+
+
+const RUNES='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+const G='#4fae6e';
+const runeStr=n=>Array.from({length:n},(_,i)=>RUNES[(i*7+n)%RUNES.length]).join(' ');
+const poly=(k,r,rot)=>Array.from({length:k},(_,j)=>{const a=(j*360/k+rot)*Math.PI/180;return `${(100+r*Math.sin(a)).toFixed(1)},${(100-r*Math.cos(a)).toFixed(1)}`}).join(' ');
+const star=(x,y,r)=>`<path d="M${x} ${y-r}L${x+r*.27} ${y-r*.27}L${x+r} ${y}L${x+r*.27} ${y+r*.27}L${x} ${y+r}L${x-r*.27} ${y+r*.27}L${x-r} ${y}L${x-r*.27} ${y-r*.27}Z" fill="${G}"/>`;
+const inner={
+ hex:()=>`<polygon points="${poly(3,62,0)}" fill="none" stroke="${G}" stroke-width="1.4"/><polygon points="${poly(3,62,60)}" fill="none" stroke="${G}" stroke-width="1.4"/>`+[0,120,240].map(a=>{const r=a*Math.PI/180,x=100+78*Math.sin(r),y=100-78*Math.cos(r);return `<circle cx="${x}" cy="${y}" r="14" fill="#020604" stroke="${G}" stroke-width="1.5"/>${star(x,y,10)}`}).join(''),
+ square:()=>`<polygon points="${poly(4,66,0)}" fill="none" stroke="${G}" stroke-width="1.4"/><polygon points="${poly(4,66,45)}" fill="none" stroke="${G}" stroke-width="1.4"/><polygon points="${poly(4,40,22.5)}" fill="none" stroke="${G}" stroke-width="1"/>`,
+ penta:()=>`<polygon points="${poly(5,64,0).split(' ').filter((_,j)=>1).map((v,j,arr)=>arr[(j*2)%5]).join(' ')}" fill="none" stroke="${G}" stroke-width="1.5"/><polygon points="${poly(5,64,36)}" fill="none" stroke="${G}" stroke-width="1" opacity=".6"/>`,
+ rings:()=>[66,56,46].map((r,j)=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="${1.6-j*.4}" stroke-dasharray="${j?'2 5':'14 4 2 4'}"/>`).join('')+Array.from({length:12},(_,j)=>{const a=j*30*Math.PI/180;return `<line x1="${100+66*Math.sin(a)}" y1="${100-66*Math.cos(a)}" x2="${100+76*Math.sin(a)}" y2="${100-76*Math.cos(a)}" stroke="${G}" stroke-width="1.2"/>`}).join(''),
+};
+const sigil=(i,type,broken)=>{
+  const dots=Array.from({length:16},(_,j)=>{const a=(j*22.5+i*11)*Math.PI/180,rr=96+((j*13+i)%8);return `<circle cx="${100+rr*Math.sin(a)}" cy="${100-rr*Math.cos(a)}" r="${1.1+((j+i)%4)*.9}" fill="${G}" opacity=".7"/>`}).join('');
+  const rot=i*47;
+  const cut=broken?`<mask id="m${i}"><rect x="-40" y="-40" width="280" height="280" fill="#fff"/><polygon transform="rotate(${rot} 100 100)" points="100,100 170,-20 230,40 140,95 210,120" fill="#000"/></mask>`:'';
+  const crack=broken?`<g transform="rotate(${rot} 100 100)" fill="none" stroke="#020604" stroke-width="3"><path d="M100 100l30-26 14-40 18-12M130 74l26 2"/></g><g transform="rotate(${rot} 100 100)" fill="none" stroke="${G}" stroke-width=".8" opacity=".6"><path d="M100 100l30-26 14-40 18-12M130 74l26 2"/></g>
+   <g transform="rotate(${rot} 100 100)"><path d="M178 6a92 92 0 0 1 26 34" fill="none" stroke="${G}" stroke-width="2.2" transform="translate(22 -14) rotate(12 190 20)" opacity=".7"/><path d="M196 52l10 4-4 9z" fill="${G}" opacity=".5"/><path d="M168 -10l8 2-3 7z" fill="${G}" opacity=".45"/></g>`:'';
+  const dash=broken?'stroke-dasharray="60 6 20 10 90 4"':'';
+  return `<svg viewBox="0 0 200 200"><defs><path id="rp${i}" d="M100 100m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/>${cut}</defs>
+  <g ${broken?`mask="url(#m${i})"`:''}><g class="spin"><circle cx="100" cy="100" r="92" fill="none" stroke="${G}" stroke-width="2.2" ${dash}/><circle cx="100" cy="100" r="76" fill="none" stroke="${G}" stroke-width="1"/>
+  <text fill="${G}" font-size="9" letter-spacing="3"><textPath href="#rp${i}">${runeStr(28)}</textPath></text>${dots}</g>
+  <g class="spin2">${inner[type]()}</g></g>${crack}</svg><b></b>`;
+};
+// i = ordre du fragment dans la phrase ; positions dispersées (écran large)
+const ORBS=[
+ {type:'hex',   broken:false,side:'l',f:.15,y:'8vh', w:200},
+ {type:'rings', broken:true, side:'l',f:.9, y:'39vh',w:170},
+ {type:'square',broken:false,side:'l',f:.3, y:'67vh',w:185},
+ {type:'penta', broken:false,side:'r',f:.7, y:'6vh', w:180},
+ {type:'hex',   broken:true, side:'r',f:.1, y:'37vh',w:205},
+ {type:'square',broken:true, side:'r',f:.6, y:'70vh',w:170},
+];
+const place=o=>{const W=`min(${o.w}px, calc(50vw - 415px))`,free=`(50vw - 400px - ${W})`;
+  const x=o.side==='l'?`calc(${free} * ${o.f})`:`calc(50vw + 400px + ${free} * ${o.f})`;
+  return `left:${x};top:${o.y};width:${W}`};
+const N=ORBS.length;
+const orb=(o,i,pos)=>`<div class="orb${o.broken?' broken':''}" data-i="${i}" ${pos?`style="${place(o)}"`:''}>${sigil(i+(pos?0:10),o.type,o.broken)}</div>`;
+$('field').innerHTML=ORBS.map((o,i)=>orb(o,i,true)).join('');
+const order=[3,0,5,1,4,2];
+$('oi').innerHTML=order.map(i=>orb(ORBS[i],i,false)).join('');
+
+const DECOYS=[
+ {type:'rings', broken:false,side:'l',f:.75,y:'26vh',w:110,word:'jamais'},
+ {type:'penta', broken:true, side:'l',f:.05,y:'56vh',w:105,word:'le trône'},
+ {type:'hex',   broken:false,side:'l',f:.7, y:'88vh',w:115,word:'Nassim'},
+ {type:'square',broken:false,side:'r',f:.05,y:'24vh',w:110,word:'tombera'},
+ {type:'rings', broken:true, side:'r',f:.8, y:'56vh',w:115,word:'silence'},
+ {type:'penta', broken:false,side:'r',f:.3, y:'90vh',w:110,word:'dans l\'ombre'},
+];
+const decoy=(o,i,pos)=>`<div class="orb decoy${o.broken?' broken':''}" data-d="${i}" ${pos?`style="${place(o)}"`:''}>${sigil(40+i+(pos?0:10),o.type,o.broken)}</div>`;
+$('field').insertAdjacentHTML('beforeend',DECOYS.map((o,i)=>decoy(o,i,true)).join(''));
+{const box=$('oi'),kids=[...box.children];[1,3,4].forEach((d,j)=>{const t=document.createElement('div');t.innerHTML=decoy(DECOYS[d],d,false);box.insertBefore(t.firstChild,kids[[2,4,6][j]]||null)})}
+{const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+ const hex=()=>'0x'+Math.floor(R(4096,65535)).toString(16).toUpperCase();
+ const items=[...Array(14)].map(()=>[hex(),'']),runes=[...Array(10)].map(()=>[runeStr(5).replace(/ /g,''),'g']);
+ const words=[['regarde mieux','r'],['IL MENT','r'],['pas ici','r'],['trop tard','r'],['16','g'],['XII','g'],['D.','g'],['N.','g'],['7 · K · ?','f'],['fragment 4/6','f'],['fragment 9/6','f'],['49.0N 3.1E',''],['ERR_TRÔNE',''],['/void/16-12','f'],['clé : ******',''],['seuls 3 entreront',''],['le 4e ment','r'],['…ss…ap…','f']];
+ $('debris').innerHTML=[...items,...runes,...words].map(([t,c])=>`<span class="${c}" style="left:${R(1,94).toFixed(1)}%;top:${R(2,95).toFixed(1)}%;${c==='r'?`transform:rotate(${R(-14,14).toFixed(0)}deg)`:''}">${t.replace(/</g,'&lt;')}</span>`).join('')}
+
+{const R=(a,b)=>a+Math.random()*(b-a);
+ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const SCRAPS=[['sfx','KRAAAK !'],['bub','Personne ne m\'arrêtera…'],['sfx','ZZZAP !'],['bub','Le trône était à moi depuis le début.'],['sfx','BOUM !'],['bub','Ils cherchent au mauvais endroit.'],['sfx','VRRRM…'],['bub','Trois seulement. Pas un de plus.'],['sfx','CRAC !'],['bub','Tu crois que c\'est lui ? Regarde encore.'],['sfx','SHHH…'],['bub','La 4e case ment.']];
+ const NUMS=['#16','N°12','06','23:59','15.12','XIII','page 12/16','case 3','#04','0016','LOT 7','3/3','11','2026','case 9 ?'];
+ const zones=()=>Math.random()<.5?R(0,20):R(72,92);
+ const sc=SCRAPS.map(([k,t])=>`<div class="scrap" style="left:${zones().toFixed(1)}%;top:${R(3,90).toFixed(1)}%;transform:rotate(${R(-12,12).toFixed(0)}deg)"><span class="no">#${Math.floor(R(1,17))}</span>${k==='sfx'?`<span class="sfx">${esc(t)}</span>`:`<span class="bub">${esc(t)}</span>`}</div>`).join('');
+ const nu=NUMS.map(t=>`<span class="num" style="left:${R(1,92).toFixed(1)}%;top:${R(2,95).toFixed(1)}%;transform:rotate(${R(-20,20).toFixed(0)}deg)">${esc(t)}</span>`).join('');
+ $('debris').insertAdjacentHTML('beforeend',nu+sc)}
+
+document.addEventListener('click',e=>{const o=e.target.closest('.orb');document.querySelectorAll('.orb.on').forEach(x=>{if(x!==o)x.classList.remove('on')});if(o)o.classList.toggle('on')});
+const fill=phrase=>{
+  const w=phrase.trim().split(/\s+/),n=Math.min(N,w.length),parts=[];let k=0;
+  for(let i=0;i<n;i++){
+    const rest=w.slice(k),left=n-i;
+    if(left===1){parts.push(rest.join(' '));break}
+    const target=rest.join(' ').length/left;let take=1,len=rest[0].length;
+    while(take<rest.length-(left-1)&&Math.abs(len+1+rest[take].length-target)<Math.abs(len-target)){len+=1+rest[take].length;take++}
+    parts.push(rest.slice(0,take).join(' '));k+=take;
+  }
+  for(const el of document.querySelectorAll('.orb')){el.querySelector('b').textContent=el.classList.contains('decoy')?DECOYS[+el.dataset.d].word:(parts[+el.dataset.i]||'')}
+  document.body.classList.add('open');
+};
+const unlock=async p=>{
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(p)),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(VAULT.s),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(VAULT.i)},key,b64(VAULT.c));
+  return JSON.parse(new TextDecoder().decode(out));
+};
+
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p=pw.value;if(!norm(p))return;
+  go.disabled=true;line('> vérification…','mut');
+  try{
+    const data=await unlock(p);
+    await wait(700);
+    log.hidden=true;form.hidden=true;
+    fill(data.h);
+    $('vault').hidden=false;
+  }catch(err){
+    tries++;try{localStorage.setItem('d_tries',tries)}catch(e){}
+    await wait(500);
+    line(`> accès refusé. tentative n°${tries} enregistrée. D. vous observe.`,'err');
+    term.classList.remove('shake');void term.offsetWidth;term.classList.add('shake');
+    pw.value='';pw.focus();
+  }
+  go.disabled=false;
+});
+
+(async()=>{for(const [t,c] of boot){line(t,c);await wait(450)}form.hidden=false;pw.focus({preventScroll:true})})();
+}
+</script>
+</body>
+</html>
