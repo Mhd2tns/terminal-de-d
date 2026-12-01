@@ -123,11 +123,11 @@ body.open .orb.broken{animation:ig 1.6s linear var(--d,0ms) both,bz 4s 2s infini
 body.open .orb:hover b,body.open .orb.on b,body.open .orb:focus-visible b{opacity:1;transform:none}
 body.open .orb:hover,body.open .orb.on,body.open .orb:focus-visible{filter:drop-shadow(0 0 14px rgba(80,210,120,.8)) drop-shadow(0 0 34px rgba(80,210,120,.35))}
 body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
-.orbs-in{display:none;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:26px}
-.orbs-in .orb{width:clamp(130px,40vw,180px)}
-.orbs-in .orb.decoy{width:clamp(96px,28vw,124px)}
-.orbs-in .orb:nth-child(3n+2){margin-top:28px}.orbs-in .orb:nth-child(4n){margin-top:-16px}
-@media(max-width:1260px){.field{display:none}.orbs-in{display:flex}}
+.orbs-in{display:none;position:relative;height:clamp(820px,212vw,1000px);margin:26px -14px 0}
+.orbs-in .orb{position:absolute}
+.edge{display:none;position:fixed;z-index:2;pointer-events:none;opacity:.35}
+@media(max-width:1260px){.field{display:none}.orbs-in{display:block}.edge{display:block}}
+@media(min-width:701px) and (max-width:1260px){.orbs-in{height:1100px}}
 @media(max-width:700px){.scrap{opacity:.5;scale:.8}.num{opacity:.3}.debris span{opacity:.14}}
 @media(prefers-reduced-motion:reduce){.live i,.term.shake,.seal h1,.flash,.bolt,.ruins .lit,.debris span.f,.bar b:first-child,.denied,body.open .orb,.screen.glitch,.log .cur::after{animation:none!important}.flash,.bolt{display:none}}
 </style>
@@ -294,7 +294,11 @@ const place=o=>{const W=`min(${o.w}px, calc(50vw - 415px))`,free=`(50vw - 400px 
 const IGN=[4,0,9,2,6,11,1,7,3,10,5,8];
 const orbEl=(o,i,pos,dec)=>`<div class="orb${dec?' decoy':''}${o.broken?' broken':''}" ${dec?`data-d="${i}"`:`data-i="${i}"`} tabindex="-1" role="button" aria-label="cercle" style="${pos?place(o):''}--d:${400+IGN[(dec?6:0)+i]*180}ms">${sigil((dec?40:0)+i+(pos?0:10),o.type,o.broken)}</div>`;
 $('field').innerHTML=ORBS.map((o,i)=>orbEl(o,i,true,0)).join('')+DECOYS.map((o,i)=>orbEl(o,i,true,1)).join('');
-$('oi').innerHTML=[[0,3],[1,0],[0,0],[0,5],[1,3],[0,1],[0,4],[1,4],[0,2],[1,1],[1,2],[1,5]].map(([d,i])=>orbEl(d?DECOYS[i]:ORBS[i],i,false,d)).join('');
+// téléphone : sceaux éparpillés comme sur PC (x en %, y en % de la zone, w en vw)
+const MOB=[[0,3,2,0,44],[1,0,58,2,26],[0,0,44,9,46],[1,3,2,17,27],[0,5,6,25,42],[1,4,62,24,29],
+ [0,1,50,36,44],[1,1,4,42,28],[0,4,24,50,48],[1,2,66,55,27],[0,2,2,66,44],[1,5,48,70,30]];
+$('oi').innerHTML=MOB.map(([d,i,x,y,w])=>orbEl(d?DECOYS[i]:ORBS[i],i,false,d).replace('style="','style="left:'+x+'%;top:'+y+'%;width:min('+w+'vw,'+(d?150:230)+'px);')).join('');
+document.body.insertAdjacentHTML('beforeend',[['-14vw','12vh','hex',30],['84vw','30vh','rings',26],['-10vw','78vh','penta',24]].map(([x,y,t,w],k)=>`<div class="edge orb" style="left:${x};top:${y};width:${w}vw">${sigil(80+k,t,k===1)}</div>`).join(''));
 
 /* ---------- fausses pistes (positions fixes, hors de la colonne centrale) ---------- */
 {const side=()=>R(0,1)<.5?R(0,17):R(74,87);
