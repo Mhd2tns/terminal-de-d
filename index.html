@@ -148,6 +148,15 @@ body.open .orb.got b{opacity:1!important;transform:none!important}
 .pad button.hit{background:linear-gradient(180deg,#2f5a3e,#14281b)}
 @media(prefers-reduced-motion:reduce){.pad .fl{animation:none}}
 
+
+.off{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;font:15px var(--mono);color:#6f8f78;text-align:center;padding:20px}
+.off::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#cfeedb;box-shadow:0 0 30px 8px rgba(120,240,150,.6);animation:crt .6s ease-in forwards}
+.off div{opacity:0;animation:fadein .6s 1.4s forwards}
+.off b{display:block;font:400 clamp(34px,8vw,56px)/1 var(--cap);color:#d6503c;text-transform:uppercase;margin-bottom:12px;text-shadow:0 0 18px rgba(214,80,60,.4)}
+@keyframes crt{0%{transform:scaleX(1);opacity:1}70%{transform:scaleX(.02);opacity:1}100%{transform:scaleX(0);opacity:0}}
+@keyframes fadein{to{opacity:1}}
+body.dead{overflow:hidden}
+
 /* ---------- sceaux ---------- */
 .field{position:fixed;inset:0;z-index:2;pointer-events:none}
 .orb{position:relative;aspect-ratio:1;container-type:inline-size;opacity:.32;transition:opacity 1.2s,filter .5s;border-radius:50%;-webkit-tap-highlight-color:transparent;outline:none}
@@ -384,7 +393,8 @@ document.addEventListener('pointerover',e=>{const o=e.target.closest('.orb');if(
 document.addEventListener('focusin',e=>{const o=e.target.closest('.orb');if(o&&isOpen())decode(o)});
 const PERM=[0,1,2,3,4,5].sort(()=>Math.random()-.5);let step=0,PH='',done=false,NP=6;
 const dots=()=>document.querySelectorAll('#seq i').forEach((d,i)=>d.classList.toggle('f',i<step));
-const resetSeq=()=>{step=0;document.querySelectorAll('.orb.got').forEach(x=>x.classList.remove('got'));dots();replay($('seq'),'reset')};
+const resetSeq=()=>{if(document.body.classList.contains('dead'))return;done=true;replay(screen,'glitch');replay(term,'shake');
+  setTimeout(()=>{document.body.classList.add('dead');document.body.insertAdjacentHTML('beforeend','<div class="off" role="alert"><div><b>Connexion coupée</b>&gt; mauvaise séquence. D. t\'a déconnecté.<br>&gt; rafraîchis la page pour réessayer.</div></div>')},450)};
 const openGranted=async()=>{done=true;try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(PH)),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(VAULT2.s),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
   const files=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(VAULT2.i)},key,b64(VAULT2.c))));
@@ -394,10 +404,10 @@ const openGranted=async()=>{done=true;try{const k=await crypto.subtle.importKey(
   $('gfiles').onclick=ev=>{const li=ev.target.closest('li');if(!li)return;const f=files[+li.dataset.f];const d=$('gdoc');d.hidden=false;d.textContent='> '+f.n+'\n\n'+f.t;d.scrollIntoView({block:'nearest',behavior:'smooth'})};
   $('term').scrollIntoView({block:'start',behavior:'smooth'});
  }catch(err){done=false;resetSeq()}};
-const seqClick=o=>{if(done)return;if(o.classList.contains('decoy')||o.classList.contains('edge')){if(step)resetSeq();return}
+const seqClick=o=>{if(done)return;if(o.classList.contains('edge'))return;if(o.classList.contains('decoy')){resetSeq();return}
   const fi=PERM[+o.dataset.i];if(o.classList.contains('got'))return;
   if(fi===step){o.classList.add('got');step++;dots();if(step===NP)openGranted()}else{resetSeq()}};
-document.addEventListener('click',e=>{const o=e.target.closest('.orb');document.querySelectorAll('.orb.on').forEach(x=>{if(x!==o)x.classList.remove('on')});if(o&&isOpen()){o.classList.toggle('on');if(o.classList.contains('on'))decode(o);seqClick(o)}});
+document.addEventListener('click',e=>{const o=e.target.closest('.orb');document.querySelectorAll('.orb.on').forEach(x=>{if(x!==o)x.classList.remove('on')});if(o&&isOpen()){const touch=matchMedia('(hover:none)').matches;if(touch&&!o.classList.contains('on')){o.classList.add('on');decode(o);return}if(!touch){o.classList.add('on');decode(o)}seqClick(o)}});
 
 const fill=phrase=>{
   PH=phrase;
