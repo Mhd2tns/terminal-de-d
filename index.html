@@ -149,6 +149,7 @@ body.open .orb.got b{opacity:1!important;transform:none!important}
 @keyframes fk{0%,100%{color:#b9d4bf}41%{color:#3c5444;text-shadow:none}42%{color:#b9d4bf}73%{color:#3c5444;text-shadow:none}74%{color:#b9d4bf}}
 .pad .fn{font:600 20px var(--mono);color:#d6503c;text-shadow:0 0 8px rgba(214,80,60,.35)}
 .pad .go{color:#7fe0a0;text-shadow:0 0 10px rgba(127,224,160,.5)}
+.pad.adm{animation:admf .6s}@keyframes admf{30%{box-shadow:inset 0 0 0 1px #4fae6e,0 0 24px rgba(80,220,120,.45)}}
 .pad button.hit{background:linear-gradient(180deg,#2f5a3e,#14281b)}
 @media(prefers-reduced-motion:reduce){.pad .fl{animation:none}}
 
@@ -545,10 +546,15 @@ const fill=phrase=>{
 };
 
 /* ---------- pavé ---------- */
-{const pad=$('pad'),MAX=8;
+{const pad=$('pad');let MAX=4,lp=0;
  const press=k=>{if(go.disabled)return;if(k==='c'){pw.value='';return}if(pw.value.length<MAX)pw.value+=k;
    const b=pad.querySelector(`[data-k="${k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)}};
  pad.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)press(b.dataset.k)});
+ // appui long (2 s) sur ✕ : mode administrateur, 8 chiffres
+ const cx=pad.querySelector('[data-k="c"]');
+ cx.addEventListener('pointerdown',()=>{clearTimeout(lp);lp=setTimeout(()=>{MAX=8;pw.value='';pw.placeholder='— — — — — — — —';replay(pad,'adm')},2000)});
+ ['pointerup','pointerleave','pointercancel'].forEach(t=>cx.addEventListener(t,()=>clearTimeout(lp)));
+ form.addEventListener('submit',()=>setTimeout(()=>{if(form.hidden)return;MAX=4;pw.placeholder='— — — —'},50));
  addEventListener('keydown',e=>{if(form.hidden)return;if(/^[0-9]$/.test(e.key)){press(e.key);e.preventDefault()}else if(e.key==='Backspace'){pw.value=pw.value.slice(0,-1);e.preventDefault()}else if(e.key==='Enter'){form.requestSubmit();e.preventDefault()}});
 }
 
