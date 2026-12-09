@@ -512,7 +512,7 @@ const openGranted=async()=>{done=true;try{const k=await crypto.subtle.importKey(
   $('term').scrollIntoView({block:'start',behavior:'smooth'});
  }catch(err){done=false;resetSeq()}};
 const seqClick=o=>{if(done)return;if(o.classList.contains('edge'))return;if(o.classList.contains('decoy')){resetSeq();return}
-  const fi=PERM[+o.dataset.i];if(o.classList.contains('got'))return;
+  const fi=+o.dataset.fi;if(o.classList.contains('got'))return;
   if(fi===step){o.classList.add('got');step++;dots();if(step===NP)openGranted()}else{resetSeq()}};
 document.addEventListener('click',e=>{const o=e.target.closest('.orb');document.querySelectorAll('.orb.on').forEach(x=>{if(x!==o)x.classList.remove('on')});if(o&&isOpen()){const touch=matchMedia('(hover:none)').matches;if(touch&&!o.classList.contains('on')){o.classList.add('on');decode(o);return}if(!touch){o.classList.add('on');decode(o)}seqClick(o)}});
 
@@ -528,11 +528,13 @@ const fill=phrase=>{
     parts.push(rest.slice(0,take).join(' '));k+=take;
   }
   NP=parts.length;document.querySelectorAll('#seq i').forEach((d,i)=>{if(i>=NP)d.remove()});
-  for(const el of document.querySelectorAll('.orb')){
-    if(el.classList.contains('edge'))continue;
-    if(!el.classList.contains('decoy')&&PERM[+el.dataset.i]>=parts.length){el.classList.add('decoy');el.dataset.d='x'}
-    const t=el.classList.contains('decoy')?(el.dataset.d==='x'?'pour toujours':DECOYS[+el.dataset.d].word):(parts[PERM[+el.dataset.i]]||'');
-    const b=el.querySelector('b');b.dataset.t=t;b.textContent=t;el.tabIndex=0;
+  const FAKEW=[...DECOYS.map(d=>d.word),'pour toujours'];
+  for(const box of [$('field'),$('oi')]){
+    const orbs=[...box.querySelectorAll('.orb')];
+    const W=[...parts.map((t,k)=>({t,k})),...FAKEW.map(t=>({t,k:-1}))].slice(0,orbs.length);
+    for(let i=W.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[W[i],W[j]]=[W[j],W[i]]}
+    orbs.forEach((el,i)=>{const w=W[i]||{t:'',k:-1};el.dataset.fi=w.k;el.classList.toggle('decoy',w.k<0);
+      const b=el.querySelector('b');b.dataset.t=w.t;b.textContent=w.t;el.tabIndex=0});
   }
   document.body.classList.add('open');
 };
