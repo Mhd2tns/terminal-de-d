@@ -192,6 +192,23 @@ body.dead{overflow:hidden}
 @media(max-width:700px){.win{left:calc(8px + var(--ox,0px)/2);top:calc(56px + var(--oy,0px)/2);width:calc(100vw - 16px - var(--ox,0px)/2);height:calc(100dvh - 72px - var(--oy,0px)/2);animation:none}}
 .fid.fid-f button span,.fid.fid-f button small,.fid.fid-f .fd em{color:#e8c76a}.fid.fid-f .fd q{color:#f3dc95}.fid.fid-f .fd{border-left-color:#6b5a26}
 
+
+/* ---------- sceau en morceaux (PC) ---------- */
+.sig{position:fixed;inset:0;pointer-events:none;z-index:900}
+.sig svg{position:absolute;width:220px;height:220px;margin:-110px 0 0 -110px;overflow:visible;filter:drop-shadow(0 0 6px rgba(214,80,60,.55));opacity:.9;transition:filter .3s}
+.sig path,.sig circle,.sig polygon{fill:none;stroke:#d6503c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sig.near svg{filter:drop-shadow(0 0 12px rgba(255,90,60,.9))}
+.sig.lock svg{filter:drop-shadow(0 0 22px #ff6a4a) drop-shadow(0 0 60px rgba(255,80,50,.6));animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.pcnote{color:var(--dim);font-size:12px;margin-top:10px}
+.dvid{position:fixed;inset:0;z-index:1000;background:#000;display:grid;place-items:center;text-align:center;padding:24px;animation:fadein .6s}
+.dvid video{max-width:min(960px,96vw);max-height:80vh;border:1px solid #2a0d08;box-shadow:0 0 60px rgba(214,80,60,.35)}
+.dvid b{display:block;font:400 clamp(34px,7vw,60px)/1 var(--cap);color:#d6503c;text-transform:uppercase;margin:18px 0 10px;text-shadow:0 0 20px rgba(214,80,60,.5)}
+.dvid p{color:#8fa597;font:14px var(--mono);margin:0 0 18px}
+.dvid button{all:unset;cursor:pointer;color:#8fa597;font:13px var(--mono);border:1px solid #3a1a14;padding:8px 14px;border-radius:4px}
+.dvid button:hover{color:#fff;border-color:#d6503c}
+@media(max-width:900px),(pointer:coarse){.sig{display:none}}
+
 /* ---------- sceaux ---------- */
 .field{position:fixed;inset:0;z-index:2;pointer-events:none}
 .orb{position:relative;aspect-ratio:1;container-type:inline-size;opacity:.32;transition:opacity 1.2s,filter .5s;border-radius:50%;-webkit-tap-highlight-color:transparent;outline:none}
@@ -309,6 +326,7 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
         <p class="ok-big">Accès autorisé</p>
         <p>Bienvenue, D.</p>
         <ul class="files" id="gfiles"></ul>
+        <p class="pcnote">&gt; certains fragments ne s'affichent que sur ordinateur.</p>
       </div>
      </div>
     </div>
@@ -317,7 +335,7 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
   <p class="cap end">Le 16 décembre, plus rien ne sera comme avant.</p>
   <p class="foot">Une fiction du Shaddapland, sur la chaîne Twitch de Nass_skn.</p>
 </main>
-<div id="wins"></div>
+<div id="wins"></div><div class="sig" id="sig" aria-hidden="true"></div>
 
 <script>
 {
@@ -440,20 +458,42 @@ const openGranted=async()=>{done=true;try{const k=await crypto.subtle.importKey(
     if(f.list){d.innerHTML=`<div class="fhd">&gt; ${esc(f.n)}<br>&gt; ${f.list.length} sujets répertoriés. sélectionne un dossier.</div>`+f.list.map((x,i)=>`<div class="fid${x.f?' fid-f':/nécessaire/i.test(x.s)?'':' hot'}${x.r?' red':''}"><button type="button" data-x="${i}"><span>${esc(x.n)}</span><small>${esc(x.e)}</small></button><div class="fd" hidden><em>${esc(x.s)}</em><q>${esc(x.h)}</q><p>${esc(x.t)}</p></div></div>`).join('');
       d.onclick=e2=>{const bt=e2.target.closest('button[data-x]');if(!bt)return;const fd=bt.nextElementSibling;fd.hidden=!fd.hidden;bt.classList.toggle('op',!fd.hidden)}}
     else{d.textContent='> '+f.n+'\n\n'+f.t}};
+  const VIDEO='';// ← mettre ici le nom du fichier vidéo de D. (ex. 'd.mp4') quand il sera prêt
+  const PIECES=[
+   `<circle cx="110" cy="110" r="96"/><path d="M110 4v-18M110 216v18M4 110h-18M216 110h18M35 35l-12-12M185 35l12-12M35 185l-12 12M185 185l12 12"/>`,
+   `<polygon points="110,24 184.5,153 35.5,153"/>`,
+   `<polygon points="110,196 35.5,67 184.5,67"/>`,
+   `<circle cx="110" cy="110" r="44"/><path d="M96 92h12c12 0 20 7 20 18s-8 18-20 18H96zM96 92v36"/>`];
+  const ANCH=[[.72,.72],[.24,.76],[.80,.30],[.30,.34]];
+  const pcOK=()=>matchMedia('(min-width:901px) and (pointer:fine)').matches;
+  let sigDone=false,raf=0;
+  const sigLoop=()=>{raf=0;const L=$('sig');const ws=Object.entries(open);
+    if(!pcOK()||!ws.length){L.innerHTML='';return}
+    const pts=[];L.innerHTML=ws.map(([i,w])=>{const r=w.getBoundingClientRect(),a=ANCH[i%4],x=r.left+r.width*a[0],y=r.top+r.height*a[1];pts.push([x,y]);return `<svg viewBox="0 0 220 220" style="left:${x}px;top:${y}px">${PIECES[i%4]}</svg>`}).join('');
+    let m=0;for(const p of pts)for(const q of pts)m=Math.max(m,Math.hypot(p[0]-q[0],p[1]-q[1]));
+    const all=ws.length===4;L.classList.toggle('near',all&&m<90);
+    if(all&&m<32&&!sigDone){sigDone=true;L.classList.add('lock');setTimeout(playD,1300)}
+    if(!sigDone||L.classList.contains('lock'))raf=requestAnimationFrame(sigLoop)};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(sigLoop)};
+  addEventListener('resize',kick);
+  const playD=()=>{replay(document.body,'striking');const o=document.createElement('div');o.className='dvid';o.setAttribute('role','dialog');
+    o.innerHTML=VIDEO?`<video src="${VIDEO}" autoplay playsinline controls></video><b>D. vous parle</b><button type="button">fermer</button>`
+      :`<div><svg viewBox="0 0 220 220" width="200" height="200" style="overflow:visible;filter:drop-shadow(0 0 20px #ff6a4a)"><g fill="none" stroke="#d6503c" stroke-width="4" stroke-linecap="round">${PIECES.join('')}</g></svg><b>Le sceau est complet</b><p>&gt; transmission de D. en attente...<br>&gt; signal trop faible. reviens plus tard.</p><button type="button">fermer</button></div>`;
+    document.body.appendChild(o);o.querySelector('button').onclick=()=>{o.remove();$('sig').classList.remove('lock')}};
   const open={};let zTop=60,nOpen=0;
   const front=w=>{w.style.zIndex=++zTop;document.querySelectorAll('.win').forEach(x=>x.classList.toggle('on',x===w))};
   const openWin=i=>{if(open[i]){front(open[i]);return}
     const f=files[i],w=document.createElement('div');w.className='win';w.setAttribute('role','dialog');w.setAttribute('aria-label',f.n);
     const k=nOpen++%5;w.style.setProperty('--ox',(k*28)+'px');w.style.setProperty('--oy',(k*26)+'px');
     w.innerHTML=`<div class="wbar"><span class="dots"><button type="button" class="d1" aria-label="fermer"></button><i class="d2"></i><i class="d3"></i></span><span class="wt">${esc(f.n)} — terminal de D.</span></div><div class="wbody doc"></div>`;
-    renderBody(f,w.querySelector('.wbody'));$('wins').appendChild(w);open[i]=w;front(w);
+    renderBody(f,w.querySelector('.wbody'));$('wins').appendChild(w);open[i]=w;front(w);kick();
     w.addEventListener('pointerdown',()=>front(w));
-    w.querySelector('.d1').onclick=()=>{w.remove();delete open[i];if(!Object.keys(open).length)nOpen=0};
+    w.querySelector('.d1').onclick=()=>{w.remove();delete open[i];if(!Object.keys(open).length)nOpen=0;kick()};
     const bar=w.querySelector('.wbar');
     bar.addEventListener('pointerdown',ev=>{if(ev.target.closest('button')||matchMedia('(max-width:700px)').matches)return;
-      const r=w.getBoundingClientRect(),sx=ev.clientX-r.left,sy=ev.clientY-r.top;w.style.left=r.left+'px';w.style.top=r.top+'px';w.classList.add('free');bar.setPointerCapture(ev.pointerId);
-      const mv=e=>{w.style.left=Math.max(-r.width+80,Math.min(innerWidth-80,e.clientX-sx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-sy))+'px'};
-      const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up)};
+      const r=w.getBoundingClientRect(),sx=ev.clientX-r.left,sy=ev.clientY-r.top;w.style.left=r.left+'px';w.style.top=r.top+'px';w.classList.add('free');front(w);document.body.style.userSelect='none';bar.setPointerCapture(ev.pointerId);
+      const mv=e=>{w.style.left=Math.max(-r.width+80,Math.min(innerWidth-80,e.clientX-sx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-sy))+'px';kick()};
+      const up=()=>{document.body.style.userSelect='';bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up)};
       bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up)});
   };
   addEventListener('keydown',e=>{if(e.key==='Escape'){const ws=[...document.querySelectorAll('.win')];const t=ws.find(x=>x.classList.contains('on'))||ws.pop();if(t)t.querySelector('.d1').click()}});
