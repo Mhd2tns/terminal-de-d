@@ -195,10 +195,10 @@ body.dead{overflow:hidden}
 
 /* ---------- sceau en morceaux (PC) ---------- */
 .sig{position:fixed;inset:0;pointer-events:none;z-index:900}
-.sig svg{position:absolute;width:220px;height:220px;margin:-110px 0 0 -110px;overflow:visible;filter:drop-shadow(0 0 6px rgba(63,180,100,.6)) drop-shadow(0 0 18px rgba(63,180,100,.25));opacity:.92;transition:filter .3s}
+.sig svg{position:absolute;width:220px;height:220px;margin:-110px 0 0 -110px;overflow:visible;filter:drop-shadow(0 0 3px rgba(63,180,100,.35));opacity:.28;transition:filter .3s,opacity .4s}
 .sig path,.sig circle,.sig polygon{fill:none;stroke:#4fae6e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sig text{fill:#4fae6e;stroke:none}.sig .dt{fill:#4fae6e;stroke:none}
-.sig.near svg{filter:drop-shadow(0 0 12px rgba(110,230,150,.9)) drop-shadow(0 0 30px rgba(63,180,100,.4))}
-.sig.lock svg{filter:drop-shadow(0 0 22px #8ff0b0) drop-shadow(0 0 60px rgba(80,220,120,.6));animation:pulse .9s ease-in-out infinite}
+.sig.near svg{opacity:.6;filter:drop-shadow(0 0 12px rgba(110,230,150,.9)) drop-shadow(0 0 30px rgba(63,180,100,.4))}
+.sig.lock svg{opacity:1;filter:drop-shadow(0 0 22px #8ff0b0) drop-shadow(0 0 60px rgba(80,220,120,.6));animation:pulse .9s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.04)}}
 .pcnote{color:var(--dim);font-size:12px;margin-top:10px}
 .dvid{position:fixed;inset:0;z-index:1000;background:#000;display:grid;place-items:center;text-align:center;padding:24px;animation:fadein .6s}
