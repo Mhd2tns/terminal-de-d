@@ -123,6 +123,31 @@ body.open .orb.got{filter:drop-shadow(0 0 16px rgba(120,240,150,.9)) drop-shadow
 body.open .orb.got b{opacity:1!important;transform:none!important}
 .reset{animation:s .42s}
 
+
+/* ---------- pavé numérique délabré ---------- */
+#pw{letter-spacing:.5em;font-size:22px;text-align:center;cursor:default}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:320px;padding:14px;border-radius:6px;position:relative;
+ background:radial-gradient(ellipse 40% 30% at 90% 95%,rgba(138,90,43,.45),transparent 70%),radial-gradient(ellipse 30% 25% at 8% 6%,rgba(138,90,43,.35),transparent 70%),linear-gradient(160deg,#18261c,#0a120d 60%,#111c15);
+ border:1px solid #000;box-shadow:inset 0 0 0 1px #24382b,inset 0 0 30px rgba(0,0,0,.7),0 14px 30px -16px #000}
+.pad::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:6px;opacity:.6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%236fbf86' stroke-opacity='.14'%3E%3Cpath d='M200 20 170 40 160 70 130 82'/%3E%3Cpath d='M0 150 30 146 44 170 70 176'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%}
+.pad button{position:relative;min-height:54px;justify-self:stretch;padding:0;border-radius:5px;border:1px solid #000;
+ font:400 30px/1 var(--cap);color:#b9d4bf;letter-spacing:0;text-shadow:0 1px 0 #000,0 0 8px rgba(76,148,99,.35);
+ background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.07),transparent 50%),linear-gradient(180deg,#22342a,#101b14);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -3px 0 rgba(0,0,0,.6),0 3px 0 #000;transition:transform .05s,box-shadow .05s}
+.pad button::after{content:"";position:absolute;inset:0;border-radius:5px;pointer-events:none;background:radial-gradient(ellipse 35% 25% at var(--rx,80%) var(--ry,85%),rgba(122,74,32,var(--ra,0)),transparent 70%)}
+.pad button:nth-child(2){--rx:15%;--ry:20%;--ra:.5}.pad button:nth-child(4){--rx:70%;--ry:15%;--ra:.35}.pad button:nth-child(9){--rx:25%;--ry:80%;--ra:.55}.pad button:nth-child(11){--rx:50%;--ry:90%;--ra:.4}.pad button:nth-child(12){--ra:.3}
+.pad button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 #000;background:linear-gradient(180deg,#1a2a21,#0b140f)}
+.pad button:hover{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.09),transparent 50%),linear-gradient(180deg,#27402f,#122019)}
+.pad .wk{color:#7d9585;text-shadow:none;opacity:.8}
+.pad .cr{background:linear-gradient(180deg,#22342a,#101b14);clip-path:polygon(0 0,100% 0,100% 72%,86% 100%,0 100%)}
+.pad .cr::before{content:"";position:absolute;right:10%;bottom:8%;width:22%;height:2px;background:#000;transform:rotate(-40deg)}
+.pad .fl{animation:fk 6s infinite steps(1)}
+@keyframes fk{0%,100%{color:#b9d4bf}41%{color:#3c5444;text-shadow:none}42%{color:#b9d4bf}73%{color:#3c5444;text-shadow:none}74%{color:#b9d4bf}}
+.pad .fn{font:600 20px var(--mono);color:#d6503c;text-shadow:0 0 8px rgba(214,80,60,.35)}
+.pad .go{color:#7fe0a0;text-shadow:0 0 10px rgba(127,224,160,.5)}
+.pad button.hit{background:linear-gradient(180deg,#2f5a3e,#14281b)}
+@media(prefers-reduced-motion:reduce){.pad .fl{animation:none}}
+
 /* ---------- sceaux ---------- */
 .field{position:fixed;inset:0;z-index:2;pointer-events:none}
 .orb{position:relative;aspect-ratio:1;container-type:inline-size;opacity:.32;transition:opacity 1.2s,filter .5s;border-radius:50%;-webkit-tap-highlight-color:transparent;outline:none}
@@ -209,8 +234,13 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
       <div class="log" id="log" aria-live="polite"></div>
       <form id="login" hidden autocomplete="off">
         <label>Identifiant<input value="D." readonly></label>
-        <label for="pw">Mot de passe<input id="pw" type="password" autocapitalize="off" spellcheck="false" placeholder="••••••••"></label>
-        <button id="go" type="submit">Connexion</button>
+        <label for="pw">Code<input id="pw" type="password" readonly inputmode="none" autocomplete="off" placeholder="— — — —"></label>
+        <div class="pad" id="pad" aria-label="pavé numérique">
+          <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+          <button type="button" data-k="4">4</button><button type="button" data-k="5" class="wk">5</button><button type="button" data-k="6">6</button>
+          <button type="button" data-k="7">7</button><button type="button" data-k="8" class="cr">8</button><button type="button" data-k="9">9</button>
+          <button type="button" data-k="c" class="fn" aria-label="effacer">&#x2715;</button><button type="button" data-k="0" class="fl">0</button><button type="submit" id="go" class="fn go" aria-label="valider">&#x23CE;</button>
+        </div>
       </form>
       <div id="vault" hidden>
         <div class="log"><div class="ok">&gt; mot de passe accepté.</div><div class="mut">&gt; vérification du niveau d'autorisation…</div></div>
@@ -386,6 +416,15 @@ const fill=phrase=>{
   }
   document.body.classList.add('open');
 };
+
+/* ---------- pavé ---------- */
+{const pad=$('pad'),MAX=8;
+ const press=k=>{if(go.disabled)return;if(k==='c'){pw.value='';return}if(pw.value.length<MAX)pw.value+=k;
+   const b=pad.querySelector(`[data-k="${k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)}};
+ pad.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)press(b.dataset.k)});
+ addEventListener('keydown',e=>{if(form.hidden)return;if(/^[0-9]$/.test(e.key)){press(e.key);e.preventDefault()}else if(e.key==='Backspace'){pw.value=pw.value.slice(0,-1);e.preventDefault()}else if(e.key==='Enter'){form.requestSubmit();e.preventDefault()}});
+}
+
 const unlock=async p=>{
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(p)),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(VAULT.s),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
