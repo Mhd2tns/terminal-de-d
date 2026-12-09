@@ -138,6 +138,10 @@ body.open .orb.got b{opacity:1!important;transform:none!important}
 .pad button:nth-child(2){--rx:15%;--ry:20%;--ra:.5}.pad button:nth-child(4){--rx:70%;--ry:15%;--ra:.35}.pad button:nth-child(9){--rx:25%;--ry:80%;--ra:.55}.pad button:nth-child(11){--rx:50%;--ry:90%;--ra:.4}.pad button:nth-child(12){--ra:.3}
 .pad button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 #000;background:linear-gradient(180deg,#1a2a21,#0b140f)}
 .pad button:hover{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.09),transparent 50%),linear-gradient(180deg,#27402f,#122019)}
+.pad .us{color:#8fa597;text-shadow:0 0 4px rgba(76,148,99,.2)}
+.pad .us::before{content:"";position:absolute;inset:6px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse 55% 45% at 50% 55%,rgba(190,230,200,.10),rgba(190,230,200,.04) 60%,transparent 75%);filter:blur(1px)}
+.pad .us1{color:#7c9284}.pad .us2::before{inset:4px 8px 8px 4px}.pad .us4{color:#6f8577;letter-spacing:.06em}.pad .us7::before{inset:8px 4px 4px 8px}
+.pad .us7{color:#768c7e;clip-path:polygon(0 0,92% 0,100% 12%,100% 100%,0 100%)}
 .pad .wk{color:#7d9585;text-shadow:none;opacity:.8}
 .pad .cr{background:linear-gradient(180deg,#22342a,#101b14);clip-path:polygon(0 0,100% 0,100% 72%,86% 100%,0 100%)}
 .pad .cr::before{content:"";position:absolute;right:10%;bottom:8%;width:22%;height:2px;background:#000;transform:rotate(-40deg)}
@@ -298,9 +302,9 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
         <label>Identifiant<input value="D." readonly></label>
         <label for="pw">Code<input id="pw" type="password" readonly inputmode="none" autocomplete="off" placeholder="— — — —"></label>
         <div class="pad" id="pad" aria-label="pavé numérique">
-          <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
-          <button type="button" data-k="4">4</button><button type="button" data-k="5" class="wk">5</button><button type="button" data-k="6">6</button>
-          <button type="button" data-k="7">7</button><button type="button" data-k="8" class="cr">8</button><button type="button" data-k="9">9</button>
+          <button type="button" data-k="1" class="us us1">1</button><button type="button" data-k="2" class="us us2">2</button><button type="button" data-k="3">3</button>
+          <button type="button" data-k="4" class="us us4">4</button><button type="button" data-k="5" class="wk">5</button><button type="button" data-k="6">6</button>
+          <button type="button" data-k="7" class="us us7">7</button><button type="button" data-k="8" class="cr">8</button><button type="button" data-k="9">9</button>
           <button type="button" data-k="c" class="fn" aria-label="effacer">&#x2715;</button><button type="button" data-k="0" class="fl">0</button><button type="submit" id="go" class="fn go" aria-label="valider">&#x23CE;</button>
         </div>
       </form>
