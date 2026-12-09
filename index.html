@@ -111,6 +111,18 @@ button:disabled{opacity:.5;cursor:wait}
 .count small{color:var(--dim);font-size:12px}
 .foot{margin-top:18px;color:var(--dim);font-size:12px;text-align:center}
 
+
+#granted .ok-big{font:400 clamp(44px,10vw,76px)/.95 var(--cap);text-transform:uppercase;color:#7fe0a0;margin:10px 0 8px;text-shadow:0 0 22px rgba(80,220,120,.45),3px 3px 0 #000;animation:slam .5s cubic-bezier(.2,.9,.3,1) both}
+#granted .files li{cursor:pointer}#granted .files li:hover span{color:#cfeedb}
+#granted em{color:#7fe0a0}
+.doc{margin:10px 0 6px;padding:14px;border:1px solid var(--line);background:#020604;white-space:pre-wrap;color:#b9d4bf;font-size:14px;line-height:1.55}
+.seq{display:flex;gap:6px;margin:6px 0 2px;color:var(--dim);font-size:13px;align-items:center}
+.seq i{width:12px;height:12px;border:1px solid var(--metal);border-radius:50%}
+.seq i.f{background:#7fe0a0;box-shadow:0 0 8px #4fae6e}
+body.open .orb.got{filter:drop-shadow(0 0 16px rgba(120,240,150,.9)) drop-shadow(0 0 40px rgba(120,240,150,.4))!important}
+body.open .orb.got b{opacity:1!important;transform:none!important}
+.reset{animation:s .42s}
+
 /* ---------- sceaux ---------- */
 .field{position:fixed;inset:0;z-index:2;pointer-events:none}
 .orb{position:relative;aspect-ratio:1;container-type:inline-size;opacity:.32;transition:opacity 1.2s,filter .5s;border-radius:50%;-webkit-tap-highlight-color:transparent;outline:none}
@@ -216,6 +228,14 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
         <p style="color:var(--dim);margin:0">Le Shaddapland change de roi dans :</p>
         <div class="count" id="count" role="timer"></div>
         <p>Il n'y a rien à voir ici. Le reste est dans les cercles… pour qui sait où regarder.</p>
+        <div class="seq" id="seq" aria-label="séquence"><span>&gt; séquence</span><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="granted" hidden>
+        <div class="log"><div class="ok">&gt; séquence reconnue.</div><div class="mut">&gt; ouverture des dossiers confidentiels...</div></div>
+        <p class="ok-big">Accès autorisé</p>
+        <p>Bienvenue, D.</p>
+        <ul class="files" id="gfiles"></ul>
+        <div class="doc" id="gdoc" hidden></div>
       </div>
      </div>
     </div>
@@ -227,7 +247,8 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 
 <script>
 {
-const VAULT={"s":"3ybrgS5CAMjkj5CFlwo8rg==","i":"7E/Zyr+sChg7etez","c":"cY+g6k6xafKBIsGV4I3VhcB9wtEBZFG9mqtPemaac6dOzSPD0Y6iuRXvU9W/a1VGy/WD6mK8k2xyeDaf9iAEz0eKHHgBUMacechjTWayys/UVxN8"};
+const VAULT={"s":"G5BtHXxKAwHGY7O69l5yUw==","i":"atAnsJy1BWo9obrW","c":"O96Wrd9HYt3ve9SOhKeiZLlNmWQ5lZWmWXShNVZGgvyqTmBIyvXS6xvVoyjvBqCL5ZDmHS0p6k9T/mwpZvQelgJJOZF/pInwB0xwD7njSBuD/w=="};
+const VAULT2={"s":"NawXqomE9aIEDXNFo5RqLg==","i":"nMCQMJ503MDRNlqy","c":"lR3UB7sHrJSiVTgMXEEkA7eKYBE4DQg+QuaYeo/MxNOy7oQedNzZUANtYf9FFSFck8AsQt4rIee8uoy4WAvCp0WCaxH7GrH2ZnkSJJcIe24hrxEJL/pCjFVGLOea7nVFcxrMd7pe4OTT0YhixgncYjYFROjuCBAdwrYhGPleLOwucD1oaOdnVnfnEGhDPH1G1GLKFVTTnx782hNBt1i/DdU38QMpGblWn9MZZzkHIyCpPVPXUmRxSGh+OrAnd8mlNTWVLw7NBVNeOqiAcuaWtI/ZdCNEVMpIel3wpgEY+BHCYHLUi/Zr78UUlc5aIYw51mzblwIZAUt5rBKGAqoZYQ621N7NlvVz1EQbHXpCwkFT/ebzXF16cheBB/0CCGctn+zxaPMtG6OnjvCoxio0p75qlHnnqyjjiTngPLJDBc7jUOw1nBziP1AMqcRaNKDnl4D4DHKmGh8Xo5OVtbXYOkd8/RhWfLbVCgTFnvPrPZlAdboldTGL+pEtoeQ0yMbmoOih2T6V3oUS4L4ZwoyWYLsW7ewtb1BSARpR6+KgZTdpvfqmtcN8dVSnowoX7exni21CLcAFQFcVtJp8qOE1fa7mnB6/2S+dSinGatip64R59Fkktt4IGzODo2lh1IwV2Xa8YTkjnNcUskW8qwIGgUVpWP2SFEtNI//9N0yVUkE3R3yfYrNdewwbF2643q24lkk1WRiciiJZ6uV/WC8jUw5RMXEbPbOWl/aVIxCO8j/xUzPiNzwsKcLtfMX/R8ZFlRVyUpsWvZLuzBMTc+k3NlwJBuWFtvCsW9dJw7QAaJarpRU5tKHiKEMbf+hQ6RYk6NIavhKba3kEXTXg/lgNe/uR/UsDXFKtdfeQy94fB+3/tc3+FIRpOvXfdCEbzmAYCrmiLYqjDjdoGHxPT1eDr2FVcoDmWbJty74lySbL+K6oDyXCrWqUTTJydW1uGePsNbmSUUC3gu/kj8rix4o2uQBak4V40uuxD9AKMWvCd4wC/OFxXlUvLeMQYogaoLhy7THhf3PJhZ91NK9SFg=="};
 const TARGET=Date.UTC(2026,11,15,23,0,0);
 const $=id=>document.getElementById(id);
 const log=$('log'),form=$('login'),pw=$('pw'),go=$('go'),term=$('term'),screen=$('screen');
@@ -331,9 +352,25 @@ const decode=o=>{const b=o.querySelector('b'),t=b.dataset.t||'';if(!t)return;cle
 const isOpen=()=>document.body.classList.contains('open');
 document.addEventListener('pointerover',e=>{const o=e.target.closest('.orb');if(o&&isOpen()&&!o.contains(e.relatedTarget))decode(o)});
 document.addEventListener('focusin',e=>{const o=e.target.closest('.orb');if(o&&isOpen())decode(o)});
-document.addEventListener('click',e=>{const o=e.target.closest('.orb');document.querySelectorAll('.orb.on').forEach(x=>{if(x!==o)x.classList.remove('on')});if(o&&isOpen()){o.classList.toggle('on');if(o.classList.contains('on'))decode(o)}});
+const PERM=[0,1,2,3,4,5].sort(()=>Math.random()-.5);let step=0,PH='',done=false;
+const dots=()=>document.querySelectorAll('#seq i').forEach((d,i)=>d.classList.toggle('f',i<step));
+const resetSeq=()=>{step=0;document.querySelectorAll('.orb.got').forEach(x=>x.classList.remove('got'));dots();replay($('seq'),'reset')};
+const openGranted=async()=>{done=true;try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(PH)),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(VAULT2.s),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  const files=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(VAULT2.i)},key,b64(VAULT2.c))));
+  replay(screen,'glitch');await wait(500);replay(document.body,'striking');
+  $('vault').hidden=true;$('granted').hidden=false;
+  $('gfiles').innerHTML=files.map((f,i)=>`<li data-f="${i}"><span>${esc(f.n)}</span><em>ouvrir</em></li>`).join('');
+  $('gfiles').onclick=ev=>{const li=ev.target.closest('li');if(!li)return;const f=files[+li.dataset.f];const d=$('gdoc');d.hidden=false;d.textContent='> '+f.n+'\n\n'+f.t;d.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  $('term').scrollIntoView({block:'start',behavior:'smooth'});
+ }catch(err){done=false;resetSeq()}};
+const seqClick=o=>{if(done)return;if(o.classList.contains('decoy')||o.classList.contains('edge')){if(step)resetSeq();return}
+  const fi=PERM[+o.dataset.i];if(o.classList.contains('got'))return;
+  if(fi===step){o.classList.add('got');step++;dots();if(step===6)openGranted()}else{resetSeq()}};
+document.addEventListener('click',e=>{const o=e.target.closest('.orb');document.querySelectorAll('.orb.on').forEach(x=>{if(x!==o)x.classList.remove('on')});if(o&&isOpen()){o.classList.toggle('on');if(o.classList.contains('on'))decode(o);seqClick(o)}});
 
 const fill=phrase=>{
+  PH=phrase;
   const N=ORBS.length,w=phrase.trim().split(/\s+/),n=Math.min(N,w.length),parts=[];let k=0;
   for(let i=0;i<n;i++){
     const rest=w.slice(k),left=n-i;
@@ -343,7 +380,8 @@ const fill=phrase=>{
     parts.push(rest.slice(0,take).join(' '));k+=take;
   }
   for(const el of document.querySelectorAll('.orb')){
-    const t=el.classList.contains('decoy')?DECOYS[+el.dataset.d].word:(parts[+el.dataset.i]||'');
+    if(el.classList.contains('edge'))continue;
+    const t=el.classList.contains('decoy')?DECOYS[+el.dataset.d].word:(parts[PERM[+el.dataset.i]]||'');
     const b=el.querySelector('b');b.dataset.t=t;b.textContent=t;el.tabIndex=0;
   }
   document.body.classList.add('open');
