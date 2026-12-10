@@ -235,11 +235,25 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 @media(prefers-reduced-motion:reduce){.live i,.term.shake,.seal h1,.flash,.bolt,.ruins .lit,.debris span.f,.bar b:first-child,.denied,body.open .orb,.screen.glitch,.log .cur::after{animation:none!important}.flash,.bolt{display:none}}
 
 /* ---------- ligne de commande ---------- */
-.cmdl{display:flex;align-items:center;gap:8px;margin:16px 0 4px;padding:8px 10px;border:1px solid var(--line);background:#020604;border-radius:4px;box-shadow:inset 0 0 14px rgba(0,0,0,.8)}
-.cmdl label{color:#7fe0a0;font:15px var(--mono)}
-.cmdl input{all:unset;flex:1;min-width:0;color:#cfeedb;font:15px var(--mono);caret-color:#7fe0a0;text-shadow:0 0 8px rgba(76,148,99,.35)}
-.cout{min-height:0;max-height:220px;overflow:auto}
-.cout:empty{display:none}
+.cmdw{margin:18px 0 6px;border:1px solid #1d3a26;border-radius:5px;background:#000;box-shadow:0 0 0 1px #000,0 10px 30px rgba(0,0,0,.7),0 0 26px rgba(63,180,100,.12);overflow:hidden}
+.cbar{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;background:linear-gradient(180deg,#0f2216,#07140c);border-bottom:1px solid #1d3a26;font:12px var(--mono);color:#8fb59a;user-select:none}
+.cbar .cic{display:inline-grid;place-items:center;width:16px;height:14px;border:1px solid #4fae6e;border-radius:2px;font:9px/1 var(--mono);color:#7fe0a0;background:#010402}
+.cbar .ctt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbar .cbt{display:flex;gap:2px}.cbar .cbt i{display:grid;place-items:center;width:22px;height:16px;font:11px/1 var(--mono);font-style:normal;color:#557060}
+.cbar .cbt i:last-child{color:#d6503c}
+.cbody{height:clamp(190px,32vh,300px);overflow-y:auto;padding:10px 12px 12px;font:14px/1.45 var(--mono);color:#c9e8d2;cursor:text;background:#000 repeating-linear-gradient(0deg,rgba(80,220,120,.025) 0 1px,transparent 1px 3px);text-shadow:0 0 6px rgba(80,220,120,.25)}
+.cbody::-webkit-scrollbar{width:8px}.cbody::-webkit-scrollbar-thumb{background:#1d3a26}
+.cout div{white-space:pre-wrap;word-break:break-word;min-height:1.45em}
+.cout .ce{color:#7f9d89}.cout .ok{color:#d6f7e0}.cout .err{color:#e0725f}.cout .ban{color:#7fe0a0}
+.cln{display:flex;align-items:baseline;margin:0;gap:0;padding:0;border:0;background:none}
+.cln label{display:inline;gap:0;font-size:inherit;color:#7fe0a0;white-space:nowrap}
+.cln input:focus{outline:none}
+.cln input{all:unset;flex:1;min-width:2ch;color:#e6fff0;font:inherit;caret-color:transparent}
+.cln .cur{display:inline-block;width:.6em;height:1.05em;background:#7fe0a0;vertical-align:-2px;margin-left:-100%;animation:blink 1s steps(2) infinite;box-shadow:0 0 6px #4fae6e;pointer-events:none}
+.cln .cin{position:relative;flex:1;display:flex}
+.cln .cin span.mirror{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font:inherit}
+.cln .cin b.cur{position:absolute;top:2px;margin:0}
+@media(max-width:700px){.cbody{font-size:13px}}
 .files li.lk span::before{content:"🔒 ";filter:grayscale(1) brightness(.8)}
 .files li em.nw{color:#c9f5d6;text-shadow:0 0 8px rgba(120,240,150,.6);animation:blink 1.2s steps(2) infinite}
 .files li.lk em{color:var(--red)}
@@ -387,8 +401,13 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
         <p>Bienvenue, D.</p>
         <ul class="files" id="gfiles"></ul>
         <p class="pcnote">&gt; certains fragments ne s'affichent que sur ordinateur.</p>
-        <form class="cmdl" id="cmdl" autocomplete="off"><label for="cmdin">&gt;</label><input id="cmdin" maxlength="120" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="commande"></form>
-        <div class="log cout" id="cout" aria-live="polite"></div>
+        <div class="cmdw" id="cmdw" role="region" aria-label="invite de commandes">
+          <div class="cbar"><span class="cic">&gt;_</span><span class="ctt">D:\citadelle\cmd.exe — invite de commandes</span><span class="cbt" aria-hidden="true"><i>—</i><i>▢</i><i>✕</i></span></div>
+          <div class="cbody" id="cbody">
+            <div class="cout" id="cout" aria-live="polite"><div class="ban">Terminal de D. [version 16.12.2026]</div><div class="ce">(c) Citadelle de D. Toute commande est enregistrée.</div><div></div></div>
+            <form class="cln" id="cmdl" autocomplete="off"><label for="cmdin">D:\citadelle&gt;</label><span class="cin"><input id="cmdin" maxlength="120" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="commande"><span class="mirror" aria-hidden="true"></span><b class="cur" aria-hidden="true"></b></span></form>
+          </div>
+        </div>
         <section class="ovr" id="ovr" aria-label="Protocole Override"><div class="ovh"><b>Protocole Override</b><span id="ovc">0/5</span></div><div class="ovbar"><i id="ovp"></i></div><div class="ovs" id="ovs"></div><button type="button" class="ovfin" id="ovfin" hidden>&gt; ouvrir mon dossier de validation</button></section>
       </div>
      </div>
@@ -620,12 +639,20 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     if((r.gained||[]).length&&VW.override.mat)setTimeout(showFin,1600)};
   renderOvr([]);
   /* ---------- ligne de commande ---------- */
-  {const cl=$('cmdl'),ci=$('cmdin'),co=$('cout');let busy=false;
-   const out=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;co.appendChild(d);co.scrollTop=co.scrollHeight};
-   cl.onsubmit=async e=>{e.preventDefault();const v=ci.value.trim();if(!v||busy)return;busy=true;ci.value='';out('> '+v,'mut');
+  {const cl=$('cmdl'),ci=$('cmdin'),co=$('cout'),cb=$('cbody'),mir=cl.querySelector('.mirror'),cur=cl.querySelector('.cur');let busy=false,H=[],hi=0;
+   const PR='D:\\citadelle>';
+   const caret=()=>{mir.textContent=ci.value.slice(0,ci.selectionStart??ci.value.length);cur.style.left=Math.min(mir.offsetWidth,ci.clientWidth-8)+'px';cur.style.visibility=document.activeElement===ci&&!busy?'visible':'hidden'};
+   const out=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;co.appendChild(d);cb.scrollTop=cb.scrollHeight};
+   ['input','keyup','click','focus','blur','select'].forEach(ev=>ci.addEventListener(ev,caret));
+   cb.addEventListener('click',()=>{if(!getSelection().toString())ci.focus({preventScroll:true})});
+   ci.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&H.length){hi=Math.max(0,hi-1);ci.value=H[hi];e.preventDefault();setTimeout(caret)}
+     else if(e.key==='ArrowDown'&&H.length){hi=Math.min(H.length,hi+1);ci.value=H[hi]||'';e.preventDefault();setTimeout(caret)}});
+   cl.onsubmit=async e=>{e.preventDefault();const v=ci.value.trim();if(busy)return;out(PR+ci.value,'ce');ci.value='';caret();if(!v)return;
+     H.push(v);hi=H.length;busy=true;caret();
      let r={};try{r=await api('cmd',{badge:BADGE,cmd:v})}catch(_){r={out:['> signal perdu. réessaie.']}}
      (r.out||[]).forEach(t=>out(t,r.bad?'err':'ok'));if(r.st===401)out('> session invalide. rafraîchis la page.','err');
-     if(r.ok)apply(r);busy=false;ci.focus({preventScroll:true})};}
+     out('');if(r.ok)apply(r);busy=false;ci.focus({preventScroll:true});caret()};
+   caret();}
   $('term').scrollIntoView({block:'start',behavior:'smooth'});
  }catch(err){done=false;resetSeq()}};
 const seqClick=async o=>{if(done)return;if(o.classList.contains('edge'))return;const t=o.querySelector('b').dataset.t;if(!t||SEL.includes(t))return;
