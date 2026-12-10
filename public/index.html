@@ -507,6 +507,8 @@ body.disco::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:non
  #vault .count div{padding:6px 4px}
 }
 @media(min-width:1000px) and (max-height:820px){.wrap>.cap:not(.end){display:none}.seal p{display:none}.foot{display:none}.cap.end{display:none}}
+
+@media(min-width:1000px){.wrap{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}.wrap>.cap{align-self:flex-start}}
 </style>
 </head>
 <body>
@@ -631,7 +633,9 @@ const TARGET=Date.UTC(2026,11,15,23,0,0);
 const $=id=>document.getElementById(id);
 const log=$('log'),form=$('login'),pw=$('pw'),go=$('go'),term=$('term'),screen=$('screen');
 {const fit=()=>{if(!matchMedia('(min-width:1000px)').matches){screen.style.maxHeight='';screen.style.height='';return}
-  window.scrollTo(0,0);const top=screen.getBoundingClientRect().top;const h=Math.max(260,innerHeight-top-34);screen.style.maxHeight=h+'px';screen.style.height=h+'px'};
+  window.scrollTo(0,0);const wr=document.querySelector('.wrap'),off=screen.getBoundingClientRect().top-wr.getBoundingClientRect().top;
+  const h=Math.max(260,innerHeight-off-40);screen.style.height='';screen.style.maxHeight=h+'px'};
+ {const mo=new MutationObserver(()=>requestAnimationFrame(fit));mo.observe(screen,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
  addEventListener('resize',fit);addEventListener('load',fit);requestAnimationFrame(fit);setTimeout(fit,400);
  const lock=()=>{if(!matchMedia('(min-width:1000px)').matches)return;if(scrollY)scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0;const w=document.querySelector('.wrap');if(w)w.scrollTop=0};
  addEventListener('scroll',lock,{passive:true});document.addEventListener('scroll',lock,{passive:true,capture:true});document.body.addEventListener('scroll',lock,{passive:true})}
