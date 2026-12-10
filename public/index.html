@@ -591,13 +591,14 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
    `<circle cx="110" cy="110" r="96"/><text font-size="10" letter-spacing="3" x="40" y="114">${runeStr(9)}</text>`,
    `<polygon points="110,30 180,150 40,150" stroke-dasharray="70 20"/><path d="M85 100h40"/>`];
   const pcOK=()=>matchMedia('(min-width:901px) and (pointer:fine)').matches;
-  let sigDone=false,raf=0;
+  let sigDone=false,armed=true,raf=0;
   const sigLoop=()=>{raf=0;const L=$('sig');const ws=Object.entries(open);
     if(!pcOK()||!ws.length){L.innerHTML='';return}
     const P2=[];L.innerHTML=ws.map(([i,w])=>{const r=w.getBoundingClientRect(),g=(DOC(i)||{}).sg||{fk:[]},q=g.q;const fk=g.fk.map(([fx,fy,k])=>`<svg class="fk" viewBox="0 0 220 220" style="left:${r.left+r.width*fx}px;top:${r.top+r.height*fy}px">${FAKE[k]}</svg>`).join('');if(q==null)return fk;const a=g.a,x=r.left+r.width*a[0],y=r.top+r.height*a[1];P2.push([x,y]);return fk+`<svg viewBox="0 0 220 220" style="left:${x}px;top:${y}px">${PIECES[q]}</svg>`}).join('');const pts=P2;
     let m=0;for(const p of pts)for(const q of pts)m=Math.max(m,Math.hypot(p[0]-q[0],p[1]-q[1]));
     const all=pts.length===4;L.classList.toggle('near',all&&m<90);
-    if(all&&m<32&&!sigDone){sigDone=true;L.classList.add('lock');const P=pts.map(([x,y])=>[x,y]);api('sigil',{badge:BADGE,pts:P}).then(r=>{if(r.ok)setTimeout(()=>playD(r.video||''),1300);else{sigDone=false;L.classList.remove('lock')}}).catch(()=>{sigDone=false;L.classList.remove('lock')})}
+    if(!armed&&!(all&&m<48))armed=true;
+    if(all&&m<32&&!sigDone&&armed){sigDone=true;armed=false;L.classList.add('lock');const P=pts.map(([x,y])=>[x,y]);api('sigil',{badge:BADGE,pts:P}).then(r=>{if(r.ok)setTimeout(()=>playD(r.video||''),1300);else{sigDone=false;L.classList.remove('lock')}}).catch(()=>{sigDone=false;L.classList.remove('lock')})}
     if(!sigDone||L.classList.contains('lock'))raf=requestAnimationFrame(sigLoop)};
   const kick=()=>{if(!raf)raf=requestAnimationFrame(sigLoop)};
   addEventListener('resize',kick);
@@ -605,7 +606,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     o.innerHTML=VIDEO?`<video src="${VIDEO}" autoplay playsinline controls></video><b>D. vous parle</b><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`
       :`<div><svg class="sigfull" viewBox="0 0 220 220" width="220" height="220" style="overflow:visible;filter:drop-shadow(0 0 20px rgba(80,220,120,.8))"><g fill="none" stroke="#4fae6e" stroke-width="3" stroke-linecap="round">${PIECES.join('')}</g></svg><div class="dl"><svg class="dlk" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><path d="M12 16.4v2.2"/></svg>
 <b>Sceau authentifié</b><hr><p class="dls">Transmission classifiée détectée</p><div class="dlbar"><i></i></div><p class="dlp">Synchronisation : <span>0</span> %</p><p class="dld">La transmission sera disponible le 11/12.</p></div></div><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`;
-    document.body.appendChild(o);o.querySelector('button').onclick=()=>{o.remove();$('sig').classList.remove('lock')};
+    document.body.appendChild(o);o.querySelector('button').onclick=()=>{o.remove();$('sig').classList.remove('lock');sigDone=false;kick()};
     const bar=o.querySelector('.dlbar i'),pc=o.querySelector('.dlp span');if(bar){const T=78,t0=performance.now(),D=reduce?1:4200;
       const tick=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=Math.round(T*e);bar.style.width=v+'%';pc.textContent=v;if(k<1&&o.isConnected)requestAnimationFrame(tick);else o.querySelector('.dlbar').classList.add('stall')};requestAnimationFrame(tick)}};
   const open={};let zTop=60,nOpen=0;
