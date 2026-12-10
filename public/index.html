@@ -874,6 +874,12 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const counter=async(label,cls,block)=>{const o=document.createElement('div');o.className='fxo fx-dark'+(block?' blk':'');o.setAttribute('aria-hidden','true');
     o.innerHTML=`<div>${big(label,'',cls==='g'?'':'red')}<div class="fx-cnt ${cls||''}">5</div></div>`;document.body.appendChild(o);const c=o.querySelector('.fx-cnt');
     for(let n=5;n>=1;n--){c.textContent=n;await wait(1000)}o.remove()};
+  const vidWin=(src,titre,disco)=>{const old=document.querySelector('.win.yv');if(old)old.querySelector('.d1').click();gli();
+    const w=document.createElement('div');w.className='win yv on';w.setAttribute('role','dialog');w.setAttribute('aria-label',titre);
+    w.innerHTML=`<div class="wbar"><span class="wt">${esc(titre)} — terminal de D.</span><span class="wcap"><i aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></i><button type="button" class="d1" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></span></div><div class="wbody yvb"><video src="${src}" autoplay playsinline controls></video></div>`;
+    $('wins').appendChild(w);front(w);if(!reduce)replay(w,'yglitch');if(disco)document.body.classList.add('disco');
+    const v=w.querySelector('video'),stop=()=>document.body.classList.remove('disco');v.volume=.8;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+    if(disco)v.addEventListener('ended',stop);w.querySelector('.d1').onclick=()=>{v.pause();w.remove();if(disco)stop()};w.addEventListener('pointerdown',()=>front(w))};
   const FX={
     glitch:{run:()=>{gli();replay(document.body,'striking')}},
     secousse:{run:shk},
@@ -899,6 +905,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
       o.innerHTML='<svg class="glove" viewBox="0 0 200 220" aria-hidden="true"><defs><radialGradient id="gl1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b5a"/><stop offset=".55" stop-color="#d32a1f"/><stop offset="1" stop-color="#7a0f0a"/></radialGradient></defs><path d="M58 150c-26-10-42-36-40-70 2-40 32-68 74-68 46 0 82 30 84 74 2 30-12 52-34 64z" fill="url(#gl1)" stroke="#3a0604" stroke-width="4"/><path d="M40 92c-14 4-22 18-18 32 4 16 20 22 34 16" fill="#e0372a" stroke="#3a0604" stroke-width="4"/><path d="M70 40c20-10 52-10 74 6" fill="none" stroke="#ffb3a8" stroke-width="6" stroke-linecap="round" opacity=".55"/><rect x="56" y="146" width="88" height="56" rx="10" fill="#f2f2f2" stroke="#3a0604" stroke-width="4"/><path d="M76 156l48 36M124 156l-48 36M76 174h48" stroke="#b5b5b5" stroke-width="4" stroke-linecap="round"/></svg><svg class="crack" viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#e8fff0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M200 200l-60-40-30-70M200 200l70-50 40-80M200 200l90 10 90-30M200 200l60 70 20 90M200 200l-20 90-50 70M200 200l-80 40-100 10M200 200l-90-10-70-60"/><path d="M140 160l-40 10M270 150l30 20M290 210l10 40M260 270l-40 10M180 290l-30-10M120 240l-10-40M110 190l20-30" stroke-width="1.4" opacity=".8"/><circle cx="200" cy="200" r="26" stroke-width="1.6" opacity=".7"/></g></svg>';document.body.appendChild(o);
       await wait(reduce?0:330);o.classList.add('hit');if(!reduce){shk();replay(screen,'glitch')}
       await wait(1300);o.classList.add('out');await wait(300);o.remove()}},
+    bayek:{run:async()=>{await FX.punch.run();vidWin('ibratv.mp4','IBRATV.mp4')}},
     eau:{run:()=>layer(ring('#5fb6ff',4,.25),'fx-water',1700)},
     foudre:{run:async()=>{if(!reduce)layer('','fx-white',350);await layer(bolt,'',1100)}},
     feu:{run:()=>layer('','fx-fire',1700)},
@@ -907,12 +914,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     explosion:{run:async()=>{shk();await layer('<div class="fx-burst o"></div>','',700)}},
     distorsion:{run:()=>{if(!reduce)tmp(document.body,'fx-dist',1600)}},
     ondes:{run:()=>layer(ring('#7fe0a0',5,.22),'',1700)},
-    yessi:{run:()=>{const old=document.querySelector('.win.yv');if(old)old.remove();gli();
-      const w=document.createElement('div');w.className='win yv on';w.setAttribute('role','dialog');w.setAttribute('aria-label','funky_yessi.mp4');
-      w.innerHTML=`<div class="wbar"><span class="wt">funky_yessi.mp4 — terminal de D.</span><span class="wcap"><i aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></i><button type="button" class="d1" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></span></div><div class="wbody yvb"><video src="yessi.mp4" autoplay playsinline controls></video></div>`;
-      $('wins').appendChild(w);front(w);if(!reduce)replay(w,'yglitch');document.body.classList.add('disco');
-      const v=w.querySelector('video'),stop=()=>document.body.classList.remove('disco');v.volume=.8;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
-      v.addEventListener('ended',stop);w.querySelector('.d1').onclick=()=>{v.pause();w.remove();stop()};w.addEventListener('pointerdown',()=>front(w))}},
+    yessi:{run:()=>vidWin('yessi.mp4','funky_yessi.mp4',true)},
     kaiser:{mode:'pre',run:()=>toast('Je savais que tu allais faire ça.')},
     rougail:{run:()=>toast('Rougail saucisse — livraison confirmée')},
     deadgod:{run:()=>{try{const au=new Audio('achievement.mp3');au.volume=.6;au.play().catch(()=>{})}catch(_){}
