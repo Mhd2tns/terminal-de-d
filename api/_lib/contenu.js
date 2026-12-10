@@ -69,7 +69,7 @@ module.exports = {
       id: 'domination',
       nom: 'archives_domination.txt',
       cache: true,
-      contenu: { t: '[ARCHIVE AUTHENTIFIÉE]\n\nTransmission complémentaire en attente.' },
+      contenu: { t: "[RAPPORT DE SURVEILLANCE — TERRE-001]\n\nL'usurpateur ignore encore l'étendue de mon infiltration.\n\nSon environnement immédiat est désormais compromis. Il continue pourtant de s'adresser à ses fidèles, inconscient de ce qui l'entoure.\n\nLors de sa prochaine apparition, ne prêtez aucune attention à ses paroles.\n\nObservez plutôt ce qui se trouve autour de lui.\n\nPROCHAINE OPÉRATION : 11/12/2026\nSTATUT : EN ATTENTE\n\n— D." },
     },
   ],
 

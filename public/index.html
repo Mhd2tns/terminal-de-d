@@ -408,6 +408,22 @@ body.fx-dist main{animation:dist 1.6s ease-in-out both}@keyframes dist{20%{filte
 .acht small{display:block;font-size:clamp(17px,3.6vw,22px);line-height:1.15;color:#f2f2f2}
 @keyframes ach{0%{opacity:0;transform:translate(-50%,30px) scaleX(.2)}8%{opacity:1;transform:translate(-50%,0) scaleX(1)}88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,20px)}}
 @media(prefers-reduced-motion:reduce){.ach{animation:none}}
+
+/* ---------- récupération d'un fragment ---------- */
+.recup{position:fixed;inset:0;z-index:1180;display:grid;place-items:center;background:rgba(0,4,2,.88);animation:fadein .45s both;text-align:center;padding:20px}
+.recup.out{animation:fxout .55s both}
+.rc-in{display:grid;justify-items:center;gap:10px}
+.rc-sig{width:min(46vmin,300px);aspect-ratio:1;position:relative;animation:rcin .9s cubic-bezier(.2,.9,.3,1) both}
+.rc-sig svg{width:100%;height:100%;overflow:visible;animation:rcspin 9s linear infinite;filter:drop-shadow(0 0 18px rgba(80,220,120,.7)) drop-shadow(0 0 50px rgba(80,220,120,.35))}
+.rc-sig b{display:none}
+@keyframes rcin{from{opacity:0;transform:scale(.6) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+.rc-t{margin:6px 0 0;font:400 clamp(28px,6.5vw,54px)/1 var(--cap);text-transform:uppercase;color:#7fe0a0;letter-spacing:.04em;text-shadow:0 0 22px rgba(80,220,120,.55),3px 3px 0 #000;animation:fadein .5s .5s both}
+.rc-w{margin:0;min-height:1.1em;font:700 clamp(30px,8vw,64px)/1.1 var(--mono);color:#e6fff0;letter-spacing:.18em;text-shadow:0 0 18px rgba(120,240,150,.6)}
+.rc-w.ok{animation:rcok .8s ease-out both}@keyframes rcok{40%{text-shadow:0 0 34px rgba(160,255,190,.95);transform:scale(1.06)}100%{transform:none}}
+.term.fx-gg{box-shadow:0 0 0 1px #2f8a4f,0 0 60px rgba(80,220,120,.45)}.term.fx-gg .screen{filter:sepia(1) hue-rotate(70deg) saturate(3) brightness(1.1)}
+.ovbar i{transition:width 1.1s cubic-bezier(.2,.9,.3,1)}
+@media(prefers-reduced-motion:reduce){.recup,.recup.out,.rc-sig,.rc-sig svg,.rc-t,.rc-w.ok{animation:none!important}}
 </style>
 </head>
 <body>
@@ -641,9 +657,9 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   replay(screen,'glitch');await wait(500);replay(document.body,'striking');
   $('vault').hidden=true;$('granted').hidden=false;
   let SEEN=null;try{SEEN=JSON.parse(localStorage.getItem('d_seen')||'null')}catch(e){}
-  const first=!SEEN;SEEN=new Set(SEEN||[]);
+  let first=!SEEN;SEEN=new Set(SEEN||[]);
   const markSeen=id=>{SEEN.add(id);try{localStorage.setItem('d_seen',JSON.stringify([...SEEN]))}catch(e){}};
-  const renderList=()=>{const all=[...VW.files,...(VW.archives||[])];if(first)all.forEach(d=>SEEN.add(d.id));
+  const renderList=()=>{const all=[...VW.files,...(VW.archives||[])];if(first){all.forEach(d=>SEEN.add(d.id));first=false}
     $('gfiles').innerHTML=all.map(f=>`<li data-f="${esc(f.id)}"${f.lock?' class="lk"':''}><span>${esc(f.n)}</span>${f.lock?'<em>verrouillé</em>':SEEN.has(f.id)?'<em>ouvrir</em>':'<em class="nw">nouveau</em>'}</li>`).join('');
     try{localStorage.setItem('d_seen',JSON.stringify([...SEEN]))}catch(e){}};
   renderList();
@@ -781,11 +797,33 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     pre.onclick=selectPre;f.querySelector('.fclose').onclick=()=>f.remove()};
   $('ovfin').onclick=showFin;
   /* ---------- réponse du serveur ---------- */
-  const apply=r=>{if(r.badge)saveBadge(r.badge);if(r.files){VW=r;renderList();renderOvr(r.gained||[])}
+  /* ---------- récupération d'un fragment (vraies énigmes uniquement) ----------
+     Réglages par fragment : titre, cercle (type de sceau), son (fichier dans public/, sinon carillon généré), durée. */
+  const RECUP_DEF={titre:n=>'Fragment '+n+' récupéré',cercle:'hex',son:'',duree:3900};
+  const RECUP={I:{cercle:'hex'},II:{cercle:'rings'},III:{cercle:'square'},IV:{cercle:'penta'},V:{cercle:'hex'}};
+  const chime=src=>{if(src){try{const a=new Audio(src);a.volume=.6;a.play().catch(()=>{});return}catch(_){}}
+    try{const A=new(window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[[523.25,0],[659.25,.16],[783.99,.32],[1046.5,.5]].forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+1.1);o.connect(g).connect(A.destination);o.start(t+d);o.stop(t+d+1.2)});setTimeout(()=>A.close(),2200)}catch(_){}};
+  const recover=(n,mot)=>new Promise(res=>{const c={...RECUP_DEF,...(RECUP[n]||{})};
+    if(!reduce){replay(screen,'glitch');term.classList.add('fx-gg');setTimeout(()=>term.classList.remove('fx-gg'),700)}
+    chime(c.son);
+    const o=document.createElement('div');o.className='recup';o.setAttribute('role','status');
+    o.innerHTML=`<div class="rc-in"><div class="rc-sig">${sigil(90+ROMI(n),c.cercle,false)}</div><p class="rc-t">${esc(c.titre(n))}</p><p class="rc-w" aria-label="${esc(mot)}"></p></div>`;
+    document.body.appendChild(o);const w=o.querySelector('.rc-w');
+    setTimeout(()=>{if(reduce){w.textContent=mot;return}let k=0;const L=[...mot];const iv=setInterval(()=>{k++;w.textContent=L.map((ch,i)=>i<Math.floor(k/3)||ch===' '?ch:NOISE[(i*5+k*3)%NOISE.length]).join('');if(k>=L.length*3){clearInterval(iv);w.textContent=mot;w.classList.add('ok')}},55)},1100);
+    setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();res()},550)},c.duree)});
+  const ROMI=n=>['I','II','III','IV','V'].indexOf(n)+1;
+  const apply=async r=>{if(r.badge)saveBadge(r.badge);
     if(r.effet==='glitch')replay(screen,'glitch');else if(r.effet==='secousse')replay(term,'shake');else if(r.effet==='flash')replay(document.body,'striking');
-    if(r.ouvrir)openWin(r.ouvrir);
-    (r.gained||[]).forEach((n,k)=>setTimeout(()=>{replay(screen,'glitch');toast('Fragment '+n+' déverrouillé','> Protocole Override : '+VW.override.count+'/5')},k*900));
-    if((r.gained||[]).length&&VW.override.mat)setTimeout(showFin,1600)};
+    const g=r.gained||[];
+    if(g.length&&r.files){
+      for(const n of g){const sl=(r.override.slots||[]).find(x=>x.n===n);await recover(n,sl&&sl.w||'')}
+      VW=r;renderList();renderOvr(g);$('ovr').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+      toast('Fragment '+g.join(', ')+' déverrouillé','> Protocole Override : '+VW.override.count+'/5');
+      if(r.ouvrir)setTimeout(()=>openWin(r.ouvrir),1500);
+      if(VW.override.mat)setTimeout(showFin,1600);return}
+    if(r.files){VW=r;renderList();renderOvr([])}
+    if(r.ouvrir)openWin(r.ouvrir)};
   renderOvr([]);
   /* ---------- effets des commandes bonus (génériques et réutilisables) ---------- */
   const ABSOLUTE_IMG='absolute-fatalis.jpg',ABSOLUTE_SND='boom.mp3'; // visuel et son « Absolute Fatalis » (dans public/)
