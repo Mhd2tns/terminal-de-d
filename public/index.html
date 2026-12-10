@@ -356,6 +356,8 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 .ovauth[disabled]{opacity:.6;cursor:wait}
 .overr{color:#e0725f;font:700 14px var(--mono);margin:10px 0 0;letter-spacing:.03em;text-shadow:0 0 10px rgba(214,80,60,.4)}
 @media(prefers-reduced-motion:reduce){.ovs.reo .mv{animation:none}}
+
+.doc .hl{display:inline-block;padding:2px 10px;margin:2px 0;border:1px solid #2f8a4f;background:#04150a;color:#c9f5d6;letter-spacing:.32em;font-weight:700;text-shadow:0 0 10px rgba(120,240,150,.55);box-shadow:0 0 14px rgba(80,220,120,.18)}
 </style>
 </head>
 <body>
@@ -598,7 +600,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const renderBody=(f,d)=>{
     if(f.list){d.innerHTML=`<div class="fhd">&gt; ${esc(f.n)}<br>&gt; ${f.list.length} sujets répertoriés. sélectionne un dossier.</div>`+f.list.map((x,i)=>`<div class="fid${x.f?' fid-f':/nécessaire/i.test(x.s)?'':' hot'}${x.r?' red':''}"><button type="button" data-x="${i}"><span>${esc(x.n)}</span><small>${esc(x.e)}</small></button><div class="fd" hidden><em>${esc(x.s)}</em><q>${esc(x.h)}</q><p>${esc(x.t)}</p></div></div>`).join('');
       d.onclick=e2=>{const bt=e2.target.closest('button[data-x]');if(!bt)return;const fd=bt.nextElementSibling;fd.hidden=!fd.hidden;bt.classList.toggle('op',!fd.hidden)}}
-    else{d.textContent='> '+f.n+'\n\n'+f.t}};
+    else{d.innerHTML=esc('> '+f.n+'\n\n'+f.t).replace(/⟦([^⟧]{1,80})⟧/g,'<span class="hl">$1</span>')}};
   const RU=runeStr(30),DOTS=Array.from({length:18},(_,j)=>{const a=j*20*Math.PI/180,rr=104+(j*7)%6;return `<circle class="dt" cx="${(110+rr*Math.sin(a)).toFixed(1)}" cy="${(110-rr*Math.cos(a)).toFixed(1)}" r="${1.2+(j%3)*.9}"/>`}).join('');
   const PIECES=[
    `<defs><path id="sgr" d="M110 110m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/></defs><circle cx="110" cy="110" r="96" stroke-width="3"/><circle cx="110" cy="110" r="74" stroke-width="1.2"/><text font-size="10" letter-spacing="3"><textPath href="#sgr">${RU}</textPath></text>${DOTS}`,

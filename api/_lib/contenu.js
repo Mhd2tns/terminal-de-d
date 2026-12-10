@@ -42,7 +42,14 @@ module.exports = {
   //    },
   //    debloque: 'I',                     // facultatif : fragment gagné
   //  },
-  commandes: [],
+  commandes: [
+    {
+      id: 'fatalis',
+      mots: ['FATALIS'],
+      action: { texte: ['COMMANDE RECONNUE.', 'ARCHIVE CONFIDENTIELLE DÉVERROUILLÉE.'], archive: 'fatalis' },
+      debloque: 'I',
+    },
+  ],
 
   // ---------------------------------------------------------------
   //  ARCHIVES CONFIDENTIELLES — fichiers verrouillés dans la liste
@@ -57,7 +64,14 @@ module.exports = {
   //    contenu: { t: 'texte du fichier' },
   //    debloque: 'II',                    // facultatif
   //  },
-  archives: [],
+  archives: [
+    {
+      id: 'fatalis',
+      nom: 'archives_fatalis.txt',
+      cache: true,
+      contenu: { t: '[ARCHIVE AUTHENTIFIÉE]\n\nTransmission complémentaire en attente.' },
+    },
+  ],
 
   // ---------------------------------------------------------------
   //  TRANSMISSIONS — nouveaux documents publiés au fil des jours
