@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Registre</title>
+<style>
+:root{color-scheme:dark;--bg:#010302;--line:#13281a;--ink:#a9c6b2;--dim:#557060;--hi:#7fe0a0;--red:#d6503c;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--mono);padding:20px 14px}
+main{max-width:860px;margin:0 auto}
+h1{font-size:18px;color:var(--hi);margin:0 0 4px;letter-spacing:.05em}
+.sub{color:var(--dim);margin:0 0 18px;font-size:12px}
+.box{border:1px solid var(--line);background:#020604;padding:14px;border-radius:4px;margin-bottom:14px}
+label{display:block;color:var(--dim);font-size:12px;margin-bottom:4px}
+input{width:100%;background:#010402;border:1px solid #1d3a26;color:#e6fff0;font:15px var(--mono);padding:9px 10px;border-radius:3px}
+input:focus{outline:1px solid var(--hi)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1;min-width:180px}
+button{cursor:pointer;background:#2f8a4f;color:#010302;border:0;font:700 14px var(--mono);padding:10px 14px;border-radius:3px}
+button.sec{background:transparent;color:var(--hi);border:1px solid #1d3a26}
+.verdict{margin-top:12px;padding:10px;border-radius:3px;border:1px solid var(--line)}
+.v-ok{border-color:#2f8a4f;color:#bff5cf}.v-warn{border-color:#a87a2a;color:#f0d49a}.v-bad{border-color:var(--red);color:#f3b2a8}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:400}
+.st-libre{color:var(--hi)}.st-valide{color:#f0d49a}
+.note{color:#f0d49a;font-size:12px;margin:8px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>REGISTRE DES MATRICULES</h1>
+  <p class="sub">Accès organisateurs. Indépendant du terminal du jeu.</p>
+
+  <form class="box" id="login">
+    <label for="pass">Mot de passe organisateur</label>
+    <div class="row"><div><input id="pass" type="password" autocomplete="current-password" required></div><button>Se connecter</button></div>
+    <p class="verdict v-bad" id="lerr" hidden></p>
+  </form>
+
+  <section id="app" hidden>
+    <p class="note" id="nostore" hidden>⚠ Stockage persistant non branché (Upstash Redis) : le registre se vide quand le serveur redémarre. Seule l'authenticité d'un matricule (signature) peut être vérifiée de façon fiable.</p>
+
+    <form class="box" id="check">
+      <div class="row">
+        <div><label for="mat">Matricule reçu</label><input id="mat" placeholder="D-123456AB" autocomplete="off" required></div>
+        <div><label for="pseudo">Pseudo Discord (pour valider)</label><input id="pseudo" autocomplete="off"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button type="submit">Vérifier</button>
+        <button type="button" class="sec" id="val">Marquer comme validé</button>
+      </div>
+      <div class="verdict" id="out" hidden></div>
+    </form>
+
+    <div class="box">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b style="color:var(--hi)">Matricules générés (<span id="n">0</span>)</b>
+        <button type="button" class="sec" id="refresh">Actualiser</button>
+      </div>
+      <div style="overflow:auto"><table>
+        <thead><tr><th>Matricule</th><th>Généré le</th><th>Statut</th><th>Pseudo</th><th>Validé le</th><th>Renvois</th></tr></thead>
+        <tbody id="list"></tbody>
+      </table></div>
+    </div>
+  </section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let T='';try{T=sessionStorage.getItem('g_t')||''}catch(e){}
+const api=b=>fetch('/api/gestion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:T,...b})}).then(async r=>({st:r.status,...await r.json().catch(()=>({}))}));
+const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=s=>s?new Date(s).toLocaleString('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'}):'—';
+const show=(cls,html)=>{const o=$('out');o.hidden=false;o.className='verdict '+cls;o.innerHTML=html};
+const recHtml=r=>`<br>Généré le : ${fmt(r.cree)}<br>Statut : ${r.statut==='valide'?'déjà validé':'non utilisé'}${r.pseudo?'<br>Pseudo : '+esc(r.pseudo):''}${r.valide?'<br>Validé le : '+fmt(r.valide):''}${r.vu?'<br>Renvoyé '+r.vu+' fois après validation':''}`;
+const out401=r=>{if(r.st===401){T='';try{sessionStorage.removeItem('g_t')}catch(e){}$('app').hidden=true;$('login').hidden=false;return true}};
+
+const load=async()=>{const r=await api({action:'liste'});if(out401(r))return;
+  $('nostore').hidden=r.persistent!==false;
+  const l=(r.liste||[]).sort((a,b)=>a.cree<b.cree?1:-1);$('n').textContent=l.length;
+  $('list').innerHTML=l.map(x=>`<tr><td><b>${esc(x.m)}</b></td><td>${fmt(x.cree)}</td><td class="st-${x.statut}">${x.statut==='valide'?'validé':'non utilisé'}</td><td>${esc(x.pseudo)||'—'}</td><td>${fmt(x.valide)}</td><td>${x.vu||''}</td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--dim)">Aucun matricule pour l\'instant.</td></tr>'};
+const enter=()=>{$('login').hidden=true;$('app').hidden=false;load()};
+
+$('login').onsubmit=async e=>{e.preventDefault();const r=await api({action:'login',pass:$('pass').value});
+  if(r.ok){T=r.token;try{sessionStorage.setItem('g_t',T)}catch(e){}$('pass').value='';$('lerr').hidden=true;enter()}
+  else{$('lerr').hidden=false;$('lerr').textContent=r.err||'Erreur.'}};
+
+$('check').onsubmit=async e=>{e.preventDefault();const r=await api({action:'voir',m:$('mat').value});if(out401(r))return;
+  const v=r.verdict;
+  if(v==='authentique')show('v-ok','✔ AUTHENTIQUE — non utilisé.'+recHtml(r.rec));
+  else if(v==='deja')show('v-warn','⚠ DÉJÀ VALIDÉ — ce matricule a déjà été utilisé.'+recHtml(r.rec));
+  else if(v==='signe')show('v-warn','Signature valide, mais absent du registre (stockage non persistant).');
+  else if(v==='inconnu')show('v-bad','✖ INCONNU — signature correcte mais jamais généré par le serveur.');
+  else show('v-bad','✖ FAUX — '+esc(r.detail||'ce matricule n\'a pas été généré par le terminal.'))};
+
+$('val').onclick=async()=>{if(!$('mat').value.trim())return;const r=await api({action:'valider',m:$('mat').value,pseudo:$('pseudo').value});if(out401(r))return;
+  if(r.verdict==='valide')show('v-ok','✔ VALIDÉ.'+recHtml(r.rec));
+  else if(r.verdict==='deja')show('v-warn','⚠ DOUBLON — ce matricule était déjà validé. Soumission refusée.'+recHtml(r.rec));
+  else if(r.verdict==='invalide')show('v-bad','✖ '+esc(r.detail));
+  else show('v-bad','✖ '+esc(r.err||'Impossible de valider.'));
+  load()};
+$('refresh').onclick=load;
+if(T)enter();
+})();
+</script>
+</body>
+</html>

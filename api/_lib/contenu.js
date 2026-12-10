@@ -1,0 +1,74 @@
+// ================================================================
+//  CONTENU DU TERMINAL — le seul fichier à modifier pour publier.
+//  Rien ici n'est envoyé au navigateur avant sa date de publication
+//  ni avant d'être déverrouillé.
+//
+//  Dates : 'AAAA-MM-JJ HH:MM' = heure de Paris (ex. '2026-12-12 20:30').
+//  Sans date « publie », l'élément est disponible tout de suite.
+//  « debloque » : numéro du fragment Override (I à V) gagné par l'action.
+// ================================================================
+
+module.exports = {
+
+  // Clôture : après cette date, plus aucun fragment ni matricule n'est attribué.
+  cloture: '2026-12-14 23:59',
+
+  // ---------------------------------------------------------------
+  //  PROTOCOLE OVERRIDE — les 5 mots (révélés un par un, jamais avant)
+  // ---------------------------------------------------------------
+  override: {
+    fragments: { I: 'LE', II: 'TRÔNE', III: 'TOMBERA', IV: 'DANS', V: "L'OMBRE" },
+    phrase: "Le trône tombera dans l'ombre.",
+    adresse: 'https://www.terminal-doom-override.com',
+    motDePasse: '2015',
+  },
+
+  // ---------------------------------------------------------------
+  //  COMMANDES — tapées dans la ligne « > » après « Accès autorisé »
+  // ---------------------------------------------------------------
+  //  {
+  //    id: 'exemple',                     // identifiant unique, ne plus le changer
+  //    mots: ['mot', 'autre variante'],   // accents, majuscules et espaces ignorés
+  //    publie: '2026-12-12 20:00',        // facultatif
+  //    action: {
+  //      texte: ['> ligne 1', '> ligne 2'],  // facultatif : message affiché
+  //      effet: 'glitch',                    // facultatif : glitch | secousse | flash
+  //      ouvrir: 'id-d-une-transmission',    // facultatif : ouvre un document publié
+  //      archive: 'id-d-une-archive',        // facultatif : déverrouille une archive
+  //    },
+  //    debloque: 'I',                     // facultatif : fragment gagné
+  //  },
+  commandes: [],
+
+  // ---------------------------------------------------------------
+  //  ARCHIVES CONFIDENTIELLES — fichiers verrouillés dans la liste
+  // ---------------------------------------------------------------
+  //  {
+  //    id: 'exemple',
+  //    nom: 'archive_exemple.lock',
+  //    publie: '2026-12-12 20:00',        // facultatif
+  //    cache: false,                      // true = invisible tant qu'elle n'est pas ouverte
+  //    code: '1234',                      // facultatif : code tapé dans l'archive
+  //                                       // (sans code : s'ouvre seulement par une commande)
+  //    contenu: { t: 'texte du fichier' },
+  //    debloque: 'II',                    // facultatif
+  //  },
+  archives: [],
+
+  // ---------------------------------------------------------------
+  //  TRANSMISSIONS — nouveaux documents publiés au fil des jours
+  // ---------------------------------------------------------------
+  //  {
+  //    id: 'exemple',
+  //    nom: 'transmission_02.txt',
+  //    publie: '2026-12-11 21:00',
+  //    t: 'texte du document',
+  //  },
+  transmissions: [],
+
+  // ---------------------------------------------------------------
+  //  ÉNIGMES — réponses vérifiées par le serveur (interface à définir)
+  // ---------------------------------------------------------------
+  //  { id: 'exemple', publie: '...', reponses: ['réponse'], debloque: 'III' },
+  enigmes: [],
+};

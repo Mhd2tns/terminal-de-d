@@ -234,6 +234,61 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 @media(min-width:701px) and (max-width:1260px){.orbs-in{height:1100px}}
 @media(max-width:700px){.scrap{opacity:.5;scale:.8}.num{opacity:.3}.debris span{opacity:.14}}
 @media(prefers-reduced-motion:reduce){.live i,.term.shake,.seal h1,.flash,.bolt,.ruins .lit,.debris span.f,.bar b:first-child,.denied,body.open .orb,.screen.glitch,.log .cur::after{animation:none!important}.flash,.bolt{display:none}}
+
+/* ---------- ligne de commande ---------- */
+.cmdl{display:flex;align-items:center;gap:8px;margin:16px 0 4px;padding:8px 10px;border:1px solid var(--line);background:#020604;border-radius:4px;box-shadow:inset 0 0 14px rgba(0,0,0,.8)}
+.cmdl label{color:#7fe0a0;font:15px var(--mono)}
+.cmdl input{all:unset;flex:1;min-width:0;color:#cfeedb;font:15px var(--mono);caret-color:#7fe0a0;text-shadow:0 0 8px rgba(76,148,99,.35)}
+.cout{min-height:0;max-height:220px;overflow:auto}
+.cout:empty{display:none}
+.files li.lk span::before{content:"🔒 ";filter:grayscale(1) brightness(.8)}
+.files li em.nw{color:#c9f5d6;text-shadow:0 0 8px rgba(120,240,150,.6);animation:blink 1.2s steps(2) infinite}
+.files li.lk em{color:var(--red)}
+@keyframes blink{50%{opacity:.35}}
+.lkf{display:flex;gap:8px;align-items:center;margin-top:12px}
+.lkf input{all:unset;flex:1;min-width:0;border-bottom:1px solid #1d3a26;color:#cfeedb;font:15px var(--mono);padding:4px 2px;caret-color:#7fe0a0}
+.lkf button{all:unset;cursor:pointer;color:#7fe0a0;font:14px var(--mono);border:1px solid #1d3a26;padding:4px 10px;border-radius:3px}
+/* ---------- Protocole Override ---------- */
+.ovr{margin:18px 0 4px;padding:12px;border:1px solid var(--line);background:#020604;border-radius:4px;box-shadow:inset 0 0 18px rgba(0,0,0,.85)}
+.ovh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ovh b{font:400 clamp(22px,5vw,30px)/1 var(--cap);text-transform:uppercase;color:#9be0b0;letter-spacing:.04em;text-shadow:0 0 14px rgba(80,220,120,.35)}
+.ovh span{font:400 24px/1 var(--cap);color:#bfe0c7;font-variant-numeric:tabular-nums}
+.ovbar{height:4px;background:#0a1a10;margin:10px 0 12px;border-radius:2px;overflow:hidden}
+.ovbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8a4f,#7fe0a0);box-shadow:0 0 10px #4fae6e;transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.ovs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ovs div{border:1px solid var(--line);border-radius:4px;padding:10px 4px 8px;text-align:center;background:#010402;min-height:62px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.ovs i{font:400 16px/1 var(--cap);color:var(--dim);font-style:normal}
+.ovs b{font:12px var(--mono);color:#6a3b33;letter-spacing:.06em}
+.ovs .on{border-color:#2f8a4f;box-shadow:0 0 14px rgba(80,220,120,.25),inset 0 0 12px rgba(80,220,120,.12)}
+.ovs .on i{color:#7fe0a0}
+.ovs .on b{font:400 clamp(15px,2.6vw,22px)/1 var(--cap);color:#d6f7e0;text-shadow:0 0 12px rgba(120,240,150,.6)}
+.ovs .new{animation:frag 1.1s cubic-bezier(.2,.9,.3,1)}
+@keyframes frag{0%{transform:scale(1.25);filter:brightness(3) blur(2px)}35%{transform:translateX(-3px)}55%{transform:translateX(3px)}100%{transform:none;filter:none}}
+@media(max-width:520px){.ovs{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px}.ovs b{font-size:11px}}
+.ovs .on b{word-break:normal;overflow-wrap:normal;hyphens:none;white-space:nowrap}
+.ovfin{all:unset;cursor:pointer;display:block;margin-top:12px;color:#7fe0a0;font:14px var(--mono)}
+.ovfin:hover{color:#fff}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:1200;background:#020a05;border:1px solid #2f8a4f;color:#d6f7e0;font:400 clamp(18px,4vw,26px)/1 var(--cap);text-transform:uppercase;padding:12px 18px;border-radius:4px;box-shadow:0 0 30px rgba(80,220,120,.35);animation:toast 3.6s forwards;text-align:center;max-width:92vw}
+.toast small{display:block;font:12px var(--mono);color:#7fa58a;text-transform:none;margin-top:6px}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-14px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+/* ---------- écran final ---------- */
+.fin{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.94);overflow:auto;padding:24px 14px;animation:fadein .5s}
+.fbox{max-width:640px;margin:0 auto;border:1px solid #1d3a26;background:#020604;padding:22px 18px;box-shadow:0 0 60px rgba(63,180,100,.25),inset 0 0 30px rgba(0,0,0,.9);font:14px/1.55 var(--mono);color:#a9c6b2}
+.fbox .fk{color:#7fe0a0;margin:0 0 6px;letter-spacing:.06em}
+.fbox .fbig{display:block;font:400 clamp(38px,9vw,64px)/.95 var(--cap);text-transform:uppercase;color:#7fe0a0;text-shadow:0 0 22px rgba(80,220,120,.45),3px 3px 0 #000;margin:4px 0 12px;animation:slam .5s cubic-bezier(.2,.9,.3,1) both}
+.fbox h3{font:400 18px/1 var(--cap);text-transform:uppercase;color:#9be0b0;margin:20px 0 6px;letter-spacing:.05em}
+.fbox .fph{font:400 clamp(20px,5vw,28px)/1.1 var(--cap);color:#d6f7e0;margin:0}
+.fbox .fmat{font:700 clamp(26px,7vw,40px)/1 var(--mono);color:#fff;letter-spacing:.08em;text-shadow:0 0 16px rgba(120,240,150,.7);margin:4px 0}
+.fbox .fwarn{color:#d6503c;font-weight:700}
+.fcopy{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;text-align:center;margin:16px 0 8px;padding:16px 12px;background:#2f8a4f;color:#010302;font:400 clamp(20px,5vw,28px)/1 var(--cap);text-transform:uppercase;border-radius:4px;box-shadow:0 0 26px rgba(80,220,120,.5)}
+.fcopy:hover{background:#7fe0a0}
+.fok{color:#7fe0a0;font-weight:700}
+.fbad{color:#d6503c}
+.fdos{white-space:pre-wrap;user-select:all;-webkit-user-select:all;border:1px dashed #1d3a26;padding:10px;color:#cfeedb;margin:8px 0;font:13px/1.5 var(--mono);word-break:break-all}
+.fdis{display:inline-block;margin:6px 0 4px;color:#9be0b0;border:1px solid #1d3a26;padding:8px 14px;border-radius:4px;text-decoration:none}
+.fdis:hover{color:#fff;border-color:#4fae6e}
+.fend{margin:22px 0 0;color:#cfeedb;font-style:italic}
+.fclose{all:unset;cursor:pointer;display:block;margin:18px auto 0;color:#8fa597;font:13px var(--mono)}
 </style>
 </head>
 <body>
@@ -333,6 +388,9 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
         <p>Bienvenue, D.</p>
         <ul class="files" id="gfiles"></ul>
         <p class="pcnote">&gt; certains fragments ne s'affichent que sur ordinateur.</p>
+        <form class="cmdl" id="cmdl" autocomplete="off"><label for="cmdin">&gt;</label><input id="cmdin" maxlength="120" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="commande"></form>
+        <div class="log cout" id="cout" aria-live="polite"></div>
+        <section class="ovr" id="ovr" aria-label="Protocole Override"><div class="ovh"><b>Protocole Override</b><span id="ovc">0/5</span></div><div class="ovbar"><i id="ovp"></i></div><div class="ovs" id="ovs"></div><button type="button" class="ovfin" id="ovfin" hidden>&gt; ouvrir mon dossier de validation</button></section>
       </div>
      </div>
     </div>
@@ -448,14 +506,23 @@ const isOpen=()=>document.body.classList.contains('open');
 document.addEventListener('pointerover',e=>{const o=e.target.closest('.orb');if(o&&isOpen()&&!o.contains(e.relatedTarget))decode(o)});
 document.addEventListener('focusin',e=>{const o=e.target.closest('.orb');if(o&&isOpen())decode(o)});
 let step=0,CODE='',SEL=[],done=false,NP=5;
+let BADGE='';try{BADGE=localStorage.getItem('d_badge')||''}catch(e){}
+const saveBadge=b=>{if(!b)return;BADGE=b;try{localStorage.setItem('d_badge',b)}catch(e){}};
 const api=(u,d)=>fetch('/api/'+u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(async r=>({st:r.status,...(await r.json().catch(()=>({})))}));
 const dots=()=>document.querySelectorAll('#seq i').forEach((d,i)=>d.classList.toggle('f',i<step));
 const resetSeq=()=>{if(document.body.classList.contains('dead'))return;done=true;replay(screen,'glitch');replay(term,'shake');
   setTimeout(()=>{document.body.classList.add('dead');document.body.insertAdjacentHTML('beforeend','<div class="off" role="alert"><div><b>Connexion coupée</b>&gt; mauvaise séquence. D. t\'a déconnecté.<br>&gt; rafraîchis la page pour réessayer.</div></div>')},450)};
-const openGranted=async files=>{done=true;try{if(!Array.isArray(files))throw 0;
+const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0;saveBadge(V.badge);let VW=V;
+  const DOC=id=>[...VW.files,...(VW.archives||[])].find(d=>d.id===id);
   replay(screen,'glitch');await wait(500);replay(document.body,'striking');
   $('vault').hidden=true;$('granted').hidden=false;
-  $('gfiles').innerHTML=files.map((f,i)=>`<li data-f="${i}"><span>${esc(f.n)}</span><em>ouvrir</em></li>`).join('');
+  let SEEN=null;try{SEEN=JSON.parse(localStorage.getItem('d_seen')||'null')}catch(e){}
+  const first=!SEEN;SEEN=new Set(SEEN||[]);
+  const markSeen=id=>{SEEN.add(id);try{localStorage.setItem('d_seen',JSON.stringify([...SEEN]))}catch(e){}};
+  const renderList=()=>{const all=[...VW.files,...(VW.archives||[])];if(first)all.forEach(d=>SEEN.add(d.id));
+    $('gfiles').innerHTML=all.map(f=>`<li data-f="${esc(f.id)}"${f.lock?' class="lk"':''}><span>${esc(f.n)}</span>${f.lock?'<em>verrouillé</em>':SEEN.has(f.id)?'<em>ouvrir</em>':'<em class="nw">nouveau</em>'}</li>`).join('');
+    try{localStorage.setItem('d_seen',JSON.stringify([...SEEN]))}catch(e){}};
+  renderList();
   const renderBody=(f,d)=>{
     if(f.list){d.innerHTML=`<div class="fhd">&gt; ${esc(f.n)}<br>&gt; ${f.list.length} sujets répertoriés. sélectionne un dossier.</div>`+f.list.map((x,i)=>`<div class="fid${x.f?' fid-f':/nécessaire/i.test(x.s)?'':' hot'}${x.r?' red':''}"><button type="button" data-x="${i}"><span>${esc(x.n)}</span><small>${esc(x.e)}</small></button><div class="fd" hidden><em>${esc(x.s)}</em><q>${esc(x.h)}</q><p>${esc(x.t)}</p></div></div>`).join('');
       d.onclick=e2=>{const bt=e2.target.closest('button[data-x]');if(!bt)return;const fd=bt.nextElementSibling;fd.hidden=!fd.hidden;bt.classList.toggle('op',!fd.hidden)}}
@@ -478,10 +545,10 @@ const openGranted=async files=>{done=true;try{if(!Array.isArray(files))throw 0;
   let sigDone=false,raf=0;
   const sigLoop=()=>{raf=0;const L=$('sig');const ws=Object.entries(open);
     if(!pcOK()||!ws.length){L.innerHTML='';return}
-    const P2=[];L.innerHTML=ws.map(([i,w])=>{const r=w.getBoundingClientRect(),g=files[i].sg||{fk:[]},q=g.q;const fk=g.fk.map(([fx,fy,k])=>`<svg class="fk" viewBox="0 0 220 220" style="left:${r.left+r.width*fx}px;top:${r.top+r.height*fy}px">${FAKE[k]}</svg>`).join('');if(q==null)return fk;const a=g.a,x=r.left+r.width*a[0],y=r.top+r.height*a[1];P2.push([x,y]);return fk+`<svg viewBox="0 0 220 220" style="left:${x}px;top:${y}px">${PIECES[q]}</svg>`}).join('');const pts=P2;
+    const P2=[];L.innerHTML=ws.map(([i,w])=>{const r=w.getBoundingClientRect(),g=(DOC(i)||{}).sg||{fk:[]},q=g.q;const fk=g.fk.map(([fx,fy,k])=>`<svg class="fk" viewBox="0 0 220 220" style="left:${r.left+r.width*fx}px;top:${r.top+r.height*fy}px">${FAKE[k]}</svg>`).join('');if(q==null)return fk;const a=g.a,x=r.left+r.width*a[0],y=r.top+r.height*a[1];P2.push([x,y]);return fk+`<svg viewBox="0 0 220 220" style="left:${x}px;top:${y}px">${PIECES[q]}</svg>`}).join('');const pts=P2;
     let m=0;for(const p of pts)for(const q of pts)m=Math.max(m,Math.hypot(p[0]-q[0],p[1]-q[1]));
     const all=pts.length===4;L.classList.toggle('near',all&&m<90);
-    if(all&&m<32&&!sigDone){sigDone=true;L.classList.add('lock');const P=pts.map(([x,y])=>[x,y]);api('sigil',{code:CODE,seq:SEL,pts:P}).then(r=>{if(r.ok)setTimeout(()=>playD(r.video||''),1300);else{sigDone=false;L.classList.remove('lock')}}).catch(()=>{sigDone=false;L.classList.remove('lock')})}
+    if(all&&m<32&&!sigDone){sigDone=true;L.classList.add('lock');const P=pts.map(([x,y])=>[x,y]);api('sigil',{badge:BADGE,pts:P}).then(r=>{if(r.ok)setTimeout(()=>playD(r.video||''),1300);else{sigDone=false;L.classList.remove('lock')}}).catch(()=>{sigDone=false;L.classList.remove('lock')})}
     if(!sigDone||L.classList.contains('lock'))raf=requestAnimationFrame(sigLoop)};
   const kick=()=>{if(!raf)raf=requestAnimationFrame(sigLoop)};
   addEventListener('resize',kick);
@@ -492,10 +559,10 @@ const openGranted=async files=>{done=true;try{if(!Array.isArray(files))throw 0;
   const open={};let zTop=60,nOpen=0;
   const front=w=>{w.style.zIndex=++zTop;document.querySelectorAll('.win').forEach(x=>x.classList.toggle('on',x===w))};
   const openWin=i=>{if(open[i]){front(open[i]);return}
-    const f=files[i],w=document.createElement('div');w.className='win';w.setAttribute('role','dialog');w.setAttribute('aria-label',f.n);
+    const f=DOC(i);if(!f)return;markSeen(i);renderList();const w=document.createElement('div');w.className='win';w.setAttribute('role','dialog');w.setAttribute('aria-label',f.n);
     const k=nOpen++%5;w.style.setProperty('--ox',(k*28)+'px');w.style.setProperty('--oy',(k*26)+'px');
     w.innerHTML=`<div class="wbar"><span class="dots"><button type="button" class="d1" aria-label="fermer">✕</button></span><span class="wt">${esc(f.n)} — terminal de D.</span></div><div class="wbody doc"></div>`;
-    renderBody(f,w.querySelector('.wbody'));$('wins').appendChild(w);open[i]=w;front(w);kick();
+    (f.lock?renderLock:renderBody)(f,w.querySelector('.wbody'));$('wins').appendChild(w);open[i]=w;front(w);kick();
     w.addEventListener('pointerdown',()=>front(w));
     w.querySelector('.d1').onclick=()=>{w.remove();delete open[i];if(!Object.keys(open).length)nOpen=0;kick()};
     const bar=w.querySelector('.wbar');
@@ -506,13 +573,66 @@ const openGranted=async files=>{done=true;try{if(!Array.isArray(files))throw 0;
       bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up)});
   };
   addEventListener('keydown',e=>{if(e.key==='Escape'){const ws=[...document.querySelectorAll('.win')];const t=ws.find(x=>x.classList.contains('on'))||ws.pop();if(t)t.querySelector('.d1').click()}});
-  $('gfiles').onclick=ev=>{const li=ev.target.closest('li');if(!li)return;openWin(+li.dataset.f)};
+  $('gfiles').onclick=ev=>{const li=ev.target.closest('li');if(!li)return;openWin(li.dataset.f)};
+  /* ---------- archives verrouillées ---------- */
+  const renderLock=(f,d)=>{d.innerHTML=`<div>&gt; ${esc(f.n)}\n&gt; archive confidentielle verrouillée.</div>`+(f.code?`<form class="lkf" autocomplete="off"><span>&gt; code :</span><input maxlength="80" spellcheck="false" autocapitalize="off" aria-label="code"><button>ouvrir</button></form><div class="lkout"></div>`:`<div style="color:var(--dim);margin-top:8px">&gt; accès réservé.</div>`);
+    const fm=d.querySelector('.lkf');if(!fm)return;const inp=fm.querySelector('input');
+    fm.onsubmit=async e=>{e.preventDefault();if(!inp.value.trim())return;fm.querySelector('button').disabled=true;let r={};try{r=await api('cmd',{badge:BADGE,archive:f.id,code:inp.value})}catch(_){}
+      fm.querySelector('button').disabled=false;inp.value='';
+      if(r.ok&&!r.bad){const w=open[f.id];if(w){w.remove();delete open[f.id]}apply(r)}
+      else{d.querySelector('.lkout').textContent=(r.out&&r.out[0])||'> code refusé.';replay(w2(d),'shake')}}};
+  const w2=d=>d.closest('.win');
+  /* ---------- Protocole Override ---------- */
+  let shown=null;
+  const scramble=(el,t)=>{if(reduce){el.textContent=t;return}let s=0;const iv=setInterval(()=>{s++;const k=Math.floor(s/14*t.length);el.textContent=[...t].map((c,i)=>i<k||c===' '?c:NOISE[(i*5+s*3)%NOISE.length]).join('');if(s>=14)clearInterval(iv)},45)};
+  const renderOvr=gained=>{const o=VW.override;if(!o)return;$('ovc').textContent=o.count+'/5';$('ovp').style.width=(o.count*20)+'%';
+    $('ovs').innerHTML=o.slots.map(x=>`<div class="${x.w?'on':''}${gained.includes(x.n)?' new':''}" data-n="${x.n}"><i>${x.n}</i><b>${x.w?'':'🔒 VERROUILLÉ'}</b></div>`).join('');
+    o.slots.forEach(x=>{if(!x.w)return;const b=$('ovs').querySelector(`[data-n="${x.n}"] b`);if(gained.includes(x.n))scramble(b,x.w);else b.textContent=x.w});
+    $('ovfin').hidden=!o.mat};
+  const toast=(t,sm)=>{const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=esc(t)+(sm?`<small>${esc(sm)}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),3700)};
+  const showFin=()=>{const o=VW.override;if(!o||!o.mat||document.querySelector('.fin'))return;
+    const f=document.createElement('div');f.className='fin';f.setAttribute('role','dialog');f.setAttribute('aria-label','Recrutement validé');
+    f.innerHTML=`<div class="fbox"><p class="fk">&gt; PROTOCOLE OVERRIDE — 5/5</p><b class="fbig">Recrutement validé</b>
+<p>Vous avez prouvé votre valeur. D. reconnaît désormais votre allégeance.</p>
+<h3>Phrase secrète</h3><p class="fph">${esc(o.phrase.toUpperCase())}</p>
+<h3>Votre matricule unique</h3><p class="fmat">${esc(o.mat)}</p>
+<h3>Dernière étape — transmission</h3>
+<p>Copiez votre dossier de validation à l'aide du bouton ci-dessous et transmettez-le intégralement à @mhd_2tns en message privé sur Discord.</p>
+<p class="fwarn">ATTENTION : toute transmission dépourvue d'un matricule valide sera considérée comme incomplète. Ne modifiez pas le contenu du dossier.</p>
+<button type="button" class="fcopy">Copier mon dossier de validation</button>
+<p class="fmsg" aria-live="polite"></p>
+<pre class="fdos" tabindex="0" aria-label="dossier de validation">${esc(o.dossier)}</pre>
+<a class="fdis" href="https://discord.com/app" target="_blank" rel="noopener">Ouvrir Discord</a>
+<p class="fend">« Le 16 décembre, un nouveau règne commencera. »<br>— D.</p>
+<button type="button" class="fclose">fermer</button></div>`;
+    document.body.appendChild(f);replay(document.body,'striking');
+    const msg=f.querySelector('.fmsg'),pre=f.querySelector('.fdos');
+    const selectPre=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r)};
+    f.querySelector('.fcopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(o.dossier);ok=true}catch(_){try{selectPre();ok=document.execCommand('copy')}catch(__){}}
+      if(ok){msg.className='fmsg fok';msg.textContent='Dossier copié. Envoyez-le maintenant à @mhd_2tns en message privé sur Discord.'}
+      else{selectPre();msg.className='fmsg fbad';msg.textContent='Copie automatique impossible : le dossier ci-dessous est sélectionné, copie-le manuellement (Ctrl+C ou appui long → Copier).'}};
+    pre.onclick=selectPre;f.querySelector('.fclose').onclick=()=>f.remove()};
+  $('ovfin').onclick=showFin;
+  /* ---------- réponse du serveur ---------- */
+  const apply=r=>{if(r.badge)saveBadge(r.badge);if(r.files){VW=r;renderList();renderOvr(r.gained||[])}
+    if(r.effet==='glitch')replay(screen,'glitch');else if(r.effet==='secousse')replay(term,'shake');else if(r.effet==='flash')replay(document.body,'striking');
+    if(r.ouvrir)openWin(r.ouvrir);
+    (r.gained||[]).forEach((n,k)=>setTimeout(()=>{replay(screen,'glitch');toast('Fragment '+n+' déverrouillé','> Protocole Override : '+VW.override.count+'/5')},k*900));
+    if((r.gained||[]).length&&VW.override.mat)setTimeout(showFin,1600)};
+  renderOvr([]);
+  /* ---------- ligne de commande ---------- */
+  {const cl=$('cmdl'),ci=$('cmdin'),co=$('cout');let busy=false;
+   const out=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;co.appendChild(d);co.scrollTop=co.scrollHeight};
+   cl.onsubmit=async e=>{e.preventDefault();const v=ci.value.trim();if(!v||busy)return;busy=true;ci.value='';out('> '+v,'mut');
+     let r={};try{r=await api('cmd',{badge:BADGE,cmd:v})}catch(_){r={out:['> signal perdu. réessaie.']}}
+     (r.out||[]).forEach(t=>out(t,r.bad?'err':'ok'));if(r.st===401)out('> session invalide. rafraîchis la page.','err');
+     if(r.ok)apply(r);busy=false;ci.focus({preventScroll:true})};}
   $('term').scrollIntoView({block:'start',behavior:'smooth'});
  }catch(err){done=false;resetSeq()}};
 const seqClick=async o=>{if(done)return;if(o.classList.contains('edge'))return;const t=o.querySelector('b').dataset.t;if(!t||SEL.includes(t))return;
   document.querySelectorAll('.orb').forEach(x=>{if(x.querySelector('b')?.dataset.t===t)x.classList.add('got')});SEL.push(t);step=SEL.length;dots();
   if(step<NP)return;done=true;let r={};try{r=await api('seq',{code:CODE,seq:SEL})}catch(_){}
-  if(r.ok)openGranted(r.files);else{done=false;resetSeq()}};
+  if(r.ok)openGranted(r);else{done=false;resetSeq()}};
 document.addEventListener('click',e=>{const o=e.target.closest('.orb');document.querySelectorAll('.orb.on').forEach(x=>{if(x!==o)x.classList.remove('on')});if(o&&isOpen()){const touch=matchMedia('(hover:none)').matches;if(touch&&!o.classList.contains('on')){o.classList.add('on');decode(o);return}if(!touch){o.classList.add('on');decode(o)}seqClick(o)}});
 
 const fill=words=>{
@@ -545,7 +665,7 @@ form.addEventListener('submit',async e=>{
   const p=pw.value;if(!norm(p))return;
   go.disabled=true;line('> vérification…','mut');
   let r={};try{r=await api('unlock',{code:p})}catch(_){r={st:0}}
-  if(r.ok&&r.admin){CODE=p;log.hidden=true;form.hidden=true;fill([...r.parts,...r.decoys]);SEL=[...r.parts];document.querySelectorAll('.orb').forEach(o=>{if(r.parts.includes(o.querySelector('b').dataset.t))o.classList.add('got')});step=NP;dots();line('> accès administrateur.','ok');openGranted(r.files);go.disabled=false;return}
+  if(r.ok&&r.admin){CODE=p;log.hidden=true;form.hidden=true;fill([...r.parts,...r.decoys]);SEL=[...r.parts];document.querySelectorAll('.orb').forEach(o=>{if(r.parts.includes(o.querySelector('b').dataset.t))o.classList.add('got')});step=NP;dots();line('> accès administrateur.','ok');openGranted(r);go.disabled=false;return}
   try{
     if(!r.ok)throw r;CODE=p;
     replay(screen,'glitch');
@@ -564,7 +684,10 @@ form.addEventListener('submit',async e=>{
   go.disabled=false;
 });
 
-(async()=>{for(const [t,c] of boot){await typeLine(t,c);await wait(260)}form.hidden=false;if(matchMedia('(pointer:fine)').matches)pw.focus({preventScroll:true})})();
+(async()=>{if(BADGE){let r={};try{r=await api('state',{badge:BADGE})}catch(_){}
+  if(r.ok){log.hidden=true;form.hidden=true;fill([...r.parts,...r.decoys]);SEL=[...r.parts];document.querySelectorAll('.orb').forEach(o=>{if(r.parts.includes(o.querySelector('b').dataset.t))o.classList.add('got')});step=NP;dots();openGranted(r);return}
+  if(r.st===401){try{localStorage.removeItem('d_badge')}catch(e){}BADGE=''}}
+ for(const [t,c] of boot){await typeLine(t,c);await wait(260)}form.hidden=false;if(matchMedia('(pointer:fine)').matches)pw.focus({preventScroll:true})})();
 }
 </script>
 </body>
