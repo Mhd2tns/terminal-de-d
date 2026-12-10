@@ -358,6 +358,48 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 @media(prefers-reduced-motion:reduce){.ovs.reo .mv{animation:none}}
 
 .doc .hl{display:inline-block;padding:2px 10px;margin:2px 0;border:1px solid #2f8a4f;background:#04150a;color:#c9f5d6;letter-spacing:.32em;font-weight:700;text-shadow:0 0 10px rgba(120,240,150,.55);box-shadow:0 0 14px rgba(80,220,120,.18)}
+
+/* ---------- effets des commandes bonus ---------- */
+.fxo{position:fixed;inset:0;z-index:1150;display:grid;place-items:center;pointer-events:none;animation:fadein .25s both;text-align:center;padding:20px}
+.fxo.blk{pointer-events:auto;cursor:wait}
+.fxo.out{animation:fxout .3s both}@keyframes fxout{to{opacity:0}}
+.fxt b{display:block;font:400 clamp(40px,10vw,96px)/.95 var(--cap);text-transform:uppercase;color:#d6f7e0;text-shadow:0 0 24px rgba(80,220,120,.6),4px 4px 0 #000;animation:slam .45s cubic-bezier(.2,.9,.3,1) both}
+.fxt small{display:block;margin-top:12px;font:clamp(14px,2.6vw,20px)/1.3 var(--mono);color:#9fd8b2;letter-spacing:.12em;text-transform:uppercase}
+.fxt.red b{color:#ffd9d2;text-shadow:0 0 26px rgba(214,80,60,.8),4px 4px 0 #000}.fxt.red small{color:#f0a394}
+.fx-red{background:radial-gradient(circle,rgba(140,20,10,.55),rgba(30,0,0,.85))}
+.fx-dark{background:rgba(0,0,0,.86)}
+.fx-black{background:#000;animation:none}
+.fx-white{background:#fff;animation:fxwhite .5s ease-out both}@keyframes fxwhite{from{opacity:.85}to{opacity:0}}
+.fxbox{width:min(460px,90vw);border:1px solid #1d3a26;background:#020604;padding:18px;font:14px/1.5 var(--mono);color:#a9c6b2;box-shadow:0 0 40px rgba(63,180,100,.25)}
+.fxbox .bar{height:12px;border:1px solid #163a22;border-radius:6px;background:#0d2214;overflow:hidden;margin:12px 0 8px}
+.fxbox .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8a4f,#6fd892);box-shadow:0 0 10px rgba(111,216,146,.6)}
+.fxbox .bar.ko i{background:linear-gradient(90deg,#8f1f14,#e0725f)}
+.fxbox h4{margin:0;font:400 26px/1 var(--cap);text-transform:uppercase;color:#7fe0a0}
+.fxbox .ko{color:#e0725f}
+.fx-alarm{animation:alarm 1.6s ease-in-out infinite;background:rgba(120,10,0,.45)}@keyframes alarm{50%{background:rgba(200,20,0,.6)}}
+.fx-art{background:#000 repeating-linear-gradient(0deg,rgba(80,220,120,.12) 0 2px,transparent 2px 7px)}
+.fx-art i{position:absolute;background:#4fae6e;opacity:.5;mix-blend-mode:screen}
+.fx-cnt{font:700 clamp(60px,16vw,150px)/1 var(--mono);color:#e0725f;text-shadow:0 0 30px rgba(214,80,60,.7)}
+.fx-cnt.g{color:#7fe0a0;text-shadow:0 0 30px rgba(80,220,120,.7)}
+.fx-burst{width:40vmin;height:40vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(127,224,160,.5) 30%,transparent 65%);animation:burst .6s ease-out both}
+.fx-burst.o{background:radial-gradient(circle,rgba(255,240,200,.95),rgba(255,140,40,.6) 30%,rgba(214,80,60,.3) 50%,transparent 70%)}
+@keyframes burst{from{transform:scale(.2);opacity:1}to{transform:scale(2.4);opacity:0}}
+.fx-ring{position:absolute;left:50%;top:50%;width:20vmin;height:20vmin;margin:-10vmin;border-radius:50%;border:2px solid var(--c,#7fe0a0);animation:ring 1.5s ease-out both}
+@keyframes ring{from{transform:scale(.2);opacity:.9}to{transform:scale(6);opacity:0}}
+.fx-water{background:radial-gradient(circle,rgba(30,110,200,.25),rgba(0,20,60,.55))}
+.fx-fire{box-shadow:inset 0 0 120px 30px rgba(255,120,30,.55),inset 0 0 30px 6px rgba(255,200,80,.6);animation:fire .5s ease-in-out infinite alternate}
+@keyframes fire{to{box-shadow:inset 0 0 150px 40px rgba(255,90,20,.6),inset 0 0 40px 8px rgba(255,220,120,.7)}}
+.fx-bolt{position:absolute;inset:0;background:rgba(200,230,255,.12)}
+.fx-bolt svg{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);filter:drop-shadow(0 0 14px #bfe4ff)}
+.fx-moon{width:28vmin;height:28vmin;border-radius:50%;box-shadow:-5vmin 2vmin 0 0 #e9f2ff;transform:translateX(2.5vmin);filter:drop-shadow(0 0 20px rgba(220,235,255,.7));animation:fadein 1s both}
+.fx-vf{position:absolute;inset:8vmin;border:2px solid transparent;background:linear-gradient(#fff,#fff) top left/40px 2px,linear-gradient(#fff,#fff) top left/2px 40px,linear-gradient(#fff,#fff) top right/40px 2px,linear-gradient(#fff,#fff) top right/2px 40px,linear-gradient(#fff,#fff) bottom left/40px 2px,linear-gradient(#fff,#fff) bottom left/2px 40px,linear-gradient(#fff,#fff) bottom right/40px 2px,linear-gradient(#fff,#fff) bottom right/2px 40px;background-repeat:no-repeat;opacity:.85}
+.fx-lines{background:repeating-conic-gradient(from 0deg,rgba(214,80,60,.0) 0 6deg,rgba(214,80,60,.35) 6deg 9deg),radial-gradient(circle,rgba(160,20,10,.75),rgba(30,0,0,.9))}
+.fx-img img{max-width:min(720px,92vw);max-height:78vh;box-shadow:0 0 60px rgba(63,180,100,.35);animation:slam .5s cubic-bezier(.2,.9,.3,1) both}
+.fx-blason svg{width:min(52vmin,360px);height:auto;filter:drop-shadow(0 0 30px rgba(80,220,120,.6));animation:slam .5s cubic-bezier(.2,.9,.3,1) both}
+body.fx-dist main{animation:dist 1.6s ease-in-out both}@keyframes dist{20%{filter:hue-rotate(120deg) saturate(2);transform:skewX(4deg) scaleY(.98)}50%{filter:hue-rotate(260deg) invert(.15);transform:skewX(-5deg) scaleX(1.02)}80%{filter:hue-rotate(40deg);transform:skewY(1.5deg)}}
+.term.fx-corrupt{animation:corrupt .18s steps(2) infinite;filter:hue-rotate(-60deg) contrast(1.4)}@keyframes corrupt{50%{transform:translate(3px,-2px) skewX(3deg)}}
+.term.fx-corrupt .screen{filter:blur(.6px)}
+@media(prefers-reduced-motion:reduce){.fxo,.fxo *,.term.fx-corrupt,body.fx-dist main,.fx-fire,.fx-alarm{animation:none!important}.fx-white{opacity:0}}
 </style>
 </head>
 <body>
@@ -737,6 +779,59 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     (r.gained||[]).forEach((n,k)=>setTimeout(()=>{replay(screen,'glitch');toast('Fragment '+n+' déverrouillé','> Protocole Override : '+VW.override.count+'/5')},k*900));
     if((r.gained||[]).length&&VW.override.mat)setTimeout(showFin,1600)};
   renderOvr([]);
+  /* ---------- effets des commandes bonus (génériques et réutilisables) ---------- */
+  const ABSOLUTE_IMG='absolute-fatalis.png'; // visuel « Absolute Fatalis » du décret : déposer le fichier dans public/
+  const layer=(html,cls,ms,block)=>new Promise(res=>{const o=document.createElement('div');o.className='fxo '+(cls||'')+(block?' blk':'');o.setAttribute('aria-hidden','true');o.innerHTML=html||'';document.body.appendChild(o);
+    setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();res()},300)},ms)});
+  const big=(t,sm,c)=>`<div class="fxt ${c||''}"><b>${t}</b>${sm?`<small>${sm}</small>`:''}</div>`;
+  const shk=()=>{if(!reduce)replay(term,'shake')},gli=()=>{if(!reduce)replay(screen,'glitch')};
+  const tmp=(el,c,ms)=>{el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms)};
+  const live2=(o,ms,fn)=>{const t0=performance.now();return new Promise(res=>{const k=t=>{const p=Math.min(1,(t-t0)/ms);fn(p);if(p<1)requestAnimationFrame(k);else res()};requestAnimationFrame(k)})};
+  const click=()=>{try{const A=new(window.AudioContext||window.webkitAudioContext)();[0,.09].forEach(t0=>{const n=A.createBuffer(1,A.sampleRate*.06,A.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);const s=A.createBufferSource(),g=A.createGain();g.gain.value=.22;s.buffer=n;s.connect(g).connect(A.destination);s.start(A.currentTime+t0)});setTimeout(()=>A.close(),600)}catch(_){}};
+  const ring=(c,n,gap)=>Array.from({length:n},(_,i)=>`<i class="fx-ring" style="--c:${c};animation-delay:${i*gap}s"></i>`).join('');
+  const bolt='<div class="fx-bolt"><svg viewBox="0 0 120 400" preserveAspectRatio="none"><polyline points="74,0 60,70 76,80 46,170 64,178 34,280 52,288 30,400" fill="none" stroke="#e8f6ff" stroke-width="3"/></svg></div>';
+  const counter=async(label,cls,block)=>{const o=document.createElement('div');o.className='fxo fx-dark'+(block?' blk':'');o.setAttribute('aria-hidden','true');
+    o.innerHTML=`<div>${big(label,'',cls==='g'?'':'red')}<div class="fx-cnt ${cls||''}">5</div></div>`;document.body.appendChild(o);const c=o.querySelector('.fx-cnt');
+    for(let n=5;n>=1;n--){c.textContent=n;await wait(1000)}o.remove()};
+  const FX={
+    glitch:{run:()=>{gli();replay(document.body,'striking')}},
+    secousse:{run:shk},
+    flash:{run:()=>replay(document.body,'striking')},
+    nass:{run:async()=>{if(!reduce)layer('','fx-white',450);shk();gli();await layer(big('Usurpateur détecté','Corruption impossible','red'),'fx-red',2300)}},
+    corruption:{mode:'after',run:async()=>{if(!reduce)term.classList.add('fx-corrupt');const o=document.createElement('div');o.className='fxo fx-dark';o.setAttribute('aria-hidden','true');
+      o.innerHTML='<div><div class="fx-cnt">0 %</div><div class="fxt red"><small>corruption du terminal</small></div></div>';document.body.appendChild(o);const c=o.querySelector('.fx-cnt');
+      await live2(o,1500,p=>{const v=Math.round(3451*p*p);c.textContent=v+' %';if(!reduce&&Math.random()<.3)c.textContent=c.textContent.replace(/[0-9]/g,m=>'▓▒░'[m%3])});
+      c.textContent='3451 %';o.querySelector('.fxt').innerHTML='<b>C0RRUPT1ON CR1T1QUE</b>';await wait(1100);term.classList.remove('fx-corrupt');o.remove()}},
+    crash:{mode:'after',run:async()=>{gli();const art=Array.from({length:14},()=>`<i style="left:${Math.random()*90}%;top:${Math.random()*95}%;width:${10+Math.random()*30}%;height:${2+Math.random()*10}px"></i>`).join('');
+      await layer(art+big('System failure','erreur fatale — sujet instable','red'),'fx-art',1500,1);await layer('','fx-black',420,1);
+      await layer('<div class="fxbox"><div>&gt; redémarrage du terminal…</div><div>&gt; restauration de la session…</div><div style="color:#7fe0a0">&gt; intégrité : 100 %</div></div>','fx-dark',1300,1)}},
+    uk0:{mode:'after',run:async()=>{shk();await layer(big('Niveau de menace maximal','appel à Reed Richards en cours…','red'),'fx-alarm',2400,1);
+      await layer('<div class="fxbox"><h4 class="ko">📞 appel d\'urgence</h4><div>&gt; composition : R. RICHARDS…</div><div>&gt; tonalité… tonalité…</div><div class="ko">&gt; aucune réponse.</div></div>','fx-red',1600,1)}},
+    photo:{run:async()=>{click();if(!reduce)layer('','fx-white',500);await layer('<div class="fx-vf"></div>'+big('Âme capturée'),'',1700)}},
+    timeout:{mode:'after',run:async()=>{await counter('Timeout','g',1)}},
+    selfdestruct:{mode:'after',run:async()=>{shk();await counter('Autodestruction imminente','',1);await layer('','fx-black',450,1)}},
+    absolute:{run:()=>new Promise(res=>{const im=new Image();im.onload=()=>layer(`<div class="fx-img"><img src="${ABSOLUTE_IMG}" alt=""></div>`,'fx-dark',2600).then(res);im.onerror=()=>layer(big('Absolute Fatalis'),'fx-dark',2200).then(res);im.src=ABSOLUTE_IMG})},
+    objection:{run:async()=>{shk();await layer(big('Objection','rejetée','red'),'fx-lines',1900)}},
+    shaddap:{run:async()=>{shk();await layer(big('Shaddap'),'fx-dark',1500)}},
+    impact:{run:async()=>{shk();await layer('<div class="fx-burst"></div>','',650)}},
+    eau:{run:()=>layer(ring('#5fb6ff',4,.25),'fx-water',1700)},
+    foudre:{run:async()=>{if(!reduce)layer('','fx-white',350);await layer(bolt,'',1100)}},
+    feu:{run:()=>layer('','fx-fire',1700)},
+    doyens:{run:async()=>{await FX.eau.run();await FX.foudre.run();await FX.feu.run()}},
+    lune:{run:()=>layer('<div class="fx-moon"></div>','fx-dark',2300)},
+    explosion:{run:async()=>{shk();await layer('<div class="fx-burst o"></div>','',700)}},
+    distorsion:{run:()=>{if(!reduce)tmp(document.body,'fx-dist',1600)}},
+    ondes:{run:()=>layer(ring('#7fe0a0',5,.22),'',1700)},
+    kaiser:{mode:'pre',run:()=>toast('Je savais que tu allais faire ça.')},
+    rougail:{run:()=>toast('Rougail saucisse — livraison confirmée')},
+    deadgod:{run:()=>toast('Succès débloqué','DEAD GOD ×7')},
+    blason:{run:()=>{const e=document.querySelector('svg[viewBox="-20 -20 140 140"]');return layer(`<div class="fx-blason">${e?e.outerHTML:''}</div>`,'fx-dark',1900)}},
+    hack:{mode:'after',run:async()=>{const o=document.createElement('div');o.className='fxo fx-dark blk';o.setAttribute('aria-hidden','true');
+      o.innerHTML='<div class="fxbox"><h4>Piratage en cours</h4><div class="bar"><i></i></div><div class="st">&gt; injection… <span>0</span> %</div></div>';document.body.appendChild(o);
+      const b=o.querySelector('.bar i'),sp=o.querySelector('.st span');await live2(o,1500,p=>{const v=Math.round(99*(1-Math.pow(1-p,3)));b.style.width=v+'%';sp.textContent=v});
+      await wait(1000);o.querySelector('.bar').classList.add('ko');o.querySelector('h4').innerHTML='<span class="ko">Échec du piratage</span>';o.querySelector('.st').innerHTML='<span class="ko">&gt; contre-mesure de D. activée.</span>';shk();await wait(1300);o.remove()}},
+    win:{mode:'after',run:async()=>{await layer('<div class="fxbox" style="text-align:center"><div>&gt; PROTOCOLE OVERRIDE — ?/5</div><h4 style="font-size:40px;margin:8px 0">Recrutement validé</h4><div class="fxt red"><b style="font-size:clamp(34px,8vw,64px);transform:rotate(-6deg)">Bien essayé</b></div></div>','fx-dark',2400,1)}},
+  };
   /* ---------- ligne de commande ---------- */
   {const cl=$('cmdl'),ci=$('cmdin'),co=$('cout'),cb=$('cbody'),mir=cl.querySelector('.mirror'),cur=cl.querySelector('.cur');let busy=false,H=[],hi=0;
    const PR='D:\\citadelle>';
@@ -749,8 +844,10 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
    cl.onsubmit=async e=>{e.preventDefault();const v=ci.value.trim();if(busy)return;out(PR+ci.value,'ce');ci.value='';caret();if(!v)return;
      H.push(v);hi=H.length;busy=true;caret();
      let r={};try{r=await api('cmd',{badge:BADGE,cmd:v})}catch(_){r={out:['> signal perdu. réessaie.']}}
+     const fx=r.ok&&r.effet&&FX[r.effet];
+     try{if(fx&&fx.mode==='after')await fx.run();else if(fx&&fx.mode==='pre'){fx.run();await wait(900)}else if(fx)fx.run()}catch(_){}
      (r.out||[]).forEach(t=>out(t,r.bad?'err':'ok'));if(r.st===401)out('> session invalide. rafraîchis la page.','err');
-     out('');if(r.ok)apply(r);busy=false;ci.focus({preventScroll:true});caret()};
+     out('');if(r.ok)apply({...r,effet:null});busy=false;ci.focus({preventScroll:true});caret()};
    caret();}
   $('term').scrollIntoView({block:'start',behavior:'smooth'});
  }catch(err){done=false;resetSeq()}};

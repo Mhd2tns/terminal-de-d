@@ -4,6 +4,7 @@ const C = require('./contenu');
 const S = require('./secret');
 const store = require('./store');
 const { norm } = require('./guard');
+const X = require('./bonus');
 
 const ROM = ['I', 'II', 'III', 'IV', 'V'];
 // 'AAAA-MM-JJ HH:MM' = heure de Paris (décembre : UTC+1)
@@ -68,6 +69,17 @@ const view = b => {
   };
 };
 
+// ---------- recherche d'une commande ----------
+// 1) forme stricte (accents, casse, espaces, tirets, underscores ignorés ; la ponctuation compte : « D » ≠ « D. »)
+// 2) sinon forme large (seuls lettres et chiffres comptent)
+const strict = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s_\-]/g, '');
+const find = (list, q) => {
+  const a = strict(q), b = norm(q);
+  if (!a) return null;
+  return list.find(x => (x.mots || []).some(w => strict(w) === a)) || (b ? list.find(x => (x.mots || []).some(w => norm(w) === b)) : null) || null;
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
 // ---------- actions : commande, code d'archive, réponse d'énigme ----------
 const act = async (b, q) => {
   const r = { out: [], gained: [] };
@@ -79,9 +91,10 @@ const act = async (b, q) => {
     r.ouvrir = 'a:' + a.id;
   };
   if (q.cmd != null) {
-    const k = norm(q.cmd);
-    const c = k && live(C.commandes).find(x => (x.mots || []).some(w => norm(w) === k));
-    if (!c) { r.out = ['> commande inconnue.']; r.bad = 1; }
+    const c = find(live(C.commandes), q.cmd);              // vraies commandes : toujours prioritaires
+    const e = !c && find(X.bonus, q.cmd);                   // Easter eggs : texte + effet, jamais de fragment
+    if (e) { r.out = [pick(e.reponses)]; if (e.effet) r.effet = e.effet; r.bonus = 1; }
+    else if (!c) { const u = X.inconnues; r.out = [Math.random() < u.frequenceVariantes ? pick(u.variantes) : u.standard]; r.bad = 1; }
     else {
       const a = c.action || {};
       r.out = [].concat(a.texte || []);
