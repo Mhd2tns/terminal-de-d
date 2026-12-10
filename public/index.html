@@ -447,6 +447,18 @@ body.disco::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:non
   animation:discolights 8s linear infinite}
 @keyframes discolights{to{background-position:180px 90px,-140px 140px,220px -110px}}
 @media(prefers-reduced-motion:reduce){body.disco .orb::before,body.disco::after,.win.yglitch{animation:none}}
+
+/* ---------- BAYEK : coup de poing dans l'écran ---------- */
+.fx-punch{background:radial-gradient(circle,rgba(0,0,0,0),rgba(0,0,0,.35));overflow:hidden}
+.fx-punch .glove{position:absolute;left:50%;top:50%;width:min(70vmin,560px);height:auto;transform:translate(-50%,-30%) scale(.08) rotate(-18deg);transform-origin:50% 40%;filter:drop-shadow(0 20px 30px rgba(0,0,0,.7));animation:punch .33s cubic-bezier(.55,0,.9,.4) forwards}
+@keyframes punch{to{transform:translate(-50%,-48%) scale(1) rotate(0)}}
+.fx-punch.hit .glove{animation:punchback .9s .35s cubic-bezier(.2,.8,.3,1) forwards;transform:translate(-50%,-48%) scale(1)}
+@keyframes punchback{to{transform:translate(-50%,-10%) scale(.35) rotate(14deg);opacity:0}}
+.fx-punch .crack{position:absolute;left:50%;top:50%;width:min(110vmin,900px);height:auto;transform:translate(-50%,-50%) scale(.6);opacity:0;filter:drop-shadow(0 0 6px rgba(255,255,255,.6))}
+.fx-punch.hit .crack{animation:crack .25s ease-out forwards}
+@keyframes crack{to{opacity:.95;transform:translate(-50%,-50%) scale(1)}}
+.fx-punch.hit::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 45%);animation:fxout .5s forwards}
+@media(prefers-reduced-motion:reduce){.fx-punch .glove,.fx-punch.hit .glove{animation:none;transform:translate(-50%,-48%) scale(.8)}.fx-punch.hit .crack{animation:none;opacity:.9;transform:translate(-50%,-50%)}.fx-punch.hit::before{display:none}}
 </style>
 </head>
 <body>
@@ -883,6 +895,10 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     objection:{run:async()=>{shk();await layer(big('Objection','rejetée','red'),'fx-lines',1900)}},
     shaddap:{run:async()=>{shk();await layer(big('Shaddap'),'fx-dark',1500)}},
     impact:{run:async()=>{shk();await layer('<div class="fx-burst"></div>','',650)}},
+    punch:{run:async()=>{const o=document.createElement('div');o.className='fxo fx-punch';o.setAttribute('aria-hidden','true');
+      o.innerHTML='<svg class="glove" viewBox="0 0 200 220" aria-hidden="true"><defs><radialGradient id="gl1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b5a"/><stop offset=".55" stop-color="#d32a1f"/><stop offset="1" stop-color="#7a0f0a"/></radialGradient></defs><path d="M58 150c-26-10-42-36-40-70 2-40 32-68 74-68 46 0 82 30 84 74 2 30-12 52-34 64z" fill="url(#gl1)" stroke="#3a0604" stroke-width="4"/><path d="M40 92c-14 4-22 18-18 32 4 16 20 22 34 16" fill="#e0372a" stroke="#3a0604" stroke-width="4"/><path d="M70 40c20-10 52-10 74 6" fill="none" stroke="#ffb3a8" stroke-width="6" stroke-linecap="round" opacity=".55"/><rect x="56" y="146" width="88" height="56" rx="10" fill="#f2f2f2" stroke="#3a0604" stroke-width="4"/><path d="M76 156l48 36M124 156l-48 36M76 174h48" stroke="#b5b5b5" stroke-width="4" stroke-linecap="round"/></svg><svg class="crack" viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#e8fff0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M200 200l-60-40-30-70M200 200l70-50 40-80M200 200l90 10 90-30M200 200l60 70 20 90M200 200l-20 90-50 70M200 200l-80 40-100 10M200 200l-90-10-70-60"/><path d="M140 160l-40 10M270 150l30 20M290 210l10 40M260 270l-40 10M180 290l-30-10M120 240l-10-40M110 190l20-30" stroke-width="1.4" opacity=".8"/><circle cx="200" cy="200" r="26" stroke-width="1.6" opacity=".7"/></g></svg>';document.body.appendChild(o);
+      await wait(reduce?0:330);o.classList.add('hit');if(!reduce){shk();replay(screen,'glitch')}
+      await wait(1300);o.classList.add('out');await wait(300);o.remove()}},
     eau:{run:()=>layer(ring('#5fb6ff',4,.25),'fx-water',1700)},
     foudre:{run:async()=>{if(!reduce)layer('','fx-white',350);await layer(bolt,'',1100)}},
     feu:{run:()=>layer('','fx-fire',1700)},

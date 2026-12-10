@@ -80,7 +80,7 @@ module.exports = {
 
     // ---------- 3. les 32 membres ----------
     B('communautaire', ['NASS', 'NASSIM', 'NASS_SKN', 'NASS SKN'], 'ALERTE — USURPATEUR DÉTECTÉ. CORRUPTION IMPOSSIBLE.', 'nass'),
-    B('communautaire', ['BAYEK'], 'Il a vaincu Hulk à mains nues. Je ne lui proposerai pas de poignée de main.', 'impact'),
+    B('communautaire', ['BAYEK'], 'Il a vaincu Hulk à mains nues. Je ne lui proposerai pas de poignée de main.', 'punch'),
     B('communautaire', ['MHD', 'MHD_2TNS', 'MHD 2TNS'], 'Mon premier fidèle. Souris, il pourrait prendre une photo.', 'photo'),
     B('communautaire', ['FUJIWARA'], 'Le rougail saucisse devrait être classé comme arme de destruction massive.', 'rougail'),
     B('communautaire', ['LACRO'], 'Même Strange lui demande son chemin.'),
