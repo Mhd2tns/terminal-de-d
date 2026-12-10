@@ -11,13 +11,17 @@
 module.exports = {
 
   // Clôture : après cette date, plus aucun fragment ni matricule n'est attribué.
+  // Le matricule est généré quand le joueur valide l'ordre des 5 fragments.
   cloture: '2026-12-14 23:59',
 
   // ---------------------------------------------------------------
   //  PROTOCOLE OVERRIDE — les 5 mots (révélés un par un, jamais avant)
   // ---------------------------------------------------------------
   override: {
-    fragments: { I: 'LE', II: 'TRÔNE', III: 'TOMBERA', IV: 'DANS', V: "L'OMBRE" },
+    // fragments dans l'ordre de déverrouillage
+    fragments: { I: "L'OMBRE", II: 'LE', III: 'DANS', IV: 'TRÔNE', V: 'TOMBERA' },
+    // ordre final à reconstituer (jamais envoyé au navigateur) : LE TRÔNE TOMBERA DANS L'OMBRE
+    ordre: ['II', 'IV', 'V', 'III', 'I'],
     phrase: "Le trône tombera dans l'ombre.",
     adresse: 'https://www.terminal-doom-override.com',
     motDePasse: '2015',

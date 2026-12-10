@@ -277,7 +277,7 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 .ovs .on b{font:400 clamp(15px,2.6vw,22px)/1 var(--cap);color:#d6f7e0;text-shadow:0 0 12px rgba(120,240,150,.6)}
 .ovs .new{animation:frag 1.1s cubic-bezier(.2,.9,.3,1)}
 @keyframes frag{0%{transform:scale(1.25);filter:brightness(3) blur(2px)}35%{transform:translateX(-3px)}55%{transform:translateX(3px)}100%{transform:none;filter:none}}
-@media(max-width:520px){.ovs{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px}.ovs b{font-size:11px}}
+@media(max-width:520px){.ovs{gap:4px}.ovs div:not(.on) b{font-size:9px;white-space:normal;word-break:break-word}.ovs .on b{font-size:clamp(10px,3vw,16px)}.ovs i{font-size:13px}}
 .ovs .on b{word-break:normal;overflow-wrap:normal;hyphens:none;white-space:nowrap}
 .ovfin{all:unset;cursor:pointer;display:block;margin-top:12px;color:#7fe0a0;font:14px var(--mono)}
 .ovfin:hover{color:#fff}
@@ -333,6 +333,29 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 .dl .dlp{color:#cfe6d6;font:15px var(--mono);margin:12px 0 6px}
 .dl .dld{color:#9fb8a8;font:14px var(--mono);margin:0}
 @media(prefers-reduced-motion:reduce){.dlbar i::after,.dlbar.stall i{animation:none}}
+
+/* ---------- Override : reconstitution de l'ordre ---------- */
+.ovs{position:relative}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.ovs.reo .mv{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-style:dashed;border-color:#4fae6e;position:relative;will-change:transform;animation:reo 2.8s ease-in-out infinite}
+.ovs.reo .mv .grip{font:12px/1 var(--mono);color:#5fbf80;opacity:.75;letter-spacing:.1em}
+.ovs.reo .mv:hover{background:#03140a}
+.ovs.reo .mv:focus-visible{outline:2px solid #7fe0a0;outline-offset:2px}
+.ovs.reo .mv.drag{cursor:grabbing;z-index:3;animation:none;background:#04180c;border-style:solid;border-color:#7fe0a0;box-shadow:0 0 24px rgba(120,240,150,.55),0 8px 18px rgba(0,0,0,.6)}
+.ovs.reo .mv.sel{border-style:solid;border-color:#7fe0a0;box-shadow:0 0 16px rgba(120,240,150,.45)}
+@keyframes reo{0%,100%{box-shadow:0 0 10px rgba(80,220,120,.15)}50%{box-shadow:0 0 18px rgba(80,220,120,.4)}}
+.ovs.okv .on{animation:okv 1.1s cubic-bezier(.2,.9,.3,1) both;border-color:#7fe0a0}
+.ovs.okv .on:nth-child(2){animation-delay:.08s}.ovs.okv .on:nth-child(3){animation-delay:.16s}.ovs.okv .on:nth-child(4){animation-delay:.24s}.ovs.okv .on:nth-child(5){animation-delay:.32s}
+@keyframes okv{0%{transform:none}30%{transform:translateY(-6px);background:#0c3a1c;box-shadow:0 0 30px rgba(120,240,150,.8)}100%{transform:none;box-shadow:0 0 18px rgba(120,240,150,.45)}}
+.ovs.bad{animation:s .42s}
+.ovre{text-align:center}
+.ovhint{color:#5fbf80;font:12px var(--mono);margin:10px 0 0}
+.ovmsg{color:#cfe6d6;font:14px/1.5 var(--mono);margin:8px 0 12px}
+.ovauth{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;text-align:center;padding:13px 12px;background:#2f8a4f;color:#010302;font:400 clamp(18px,4.4vw,24px)/1 var(--cap);text-transform:uppercase;border-radius:4px;box-shadow:0 0 22px rgba(80,220,120,.45)}
+.ovauth:hover,.ovauth:focus-visible{background:#7fe0a0}
+.ovauth[disabled]{opacity:.6;cursor:wait}
+.overr{color:#e0725f;font:700 14px var(--mono);margin:10px 0 0;letter-spacing:.03em;text-shadow:0 0 10px rgba(214,80,60,.4)}
+@media(prefers-reduced-motion:reduce){.ovs.reo .mv{animation:none}}
 </style>
 </head>
 <body>
@@ -439,7 +462,7 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
             <form class="cln" id="cmdl" autocomplete="off"><label for="cmdin">D:\citadelle&gt;</label><span class="cin"><input id="cmdin" maxlength="120" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="commande"><span class="mirror" aria-hidden="true"></span><b class="cur" aria-hidden="true"></b></span></form>
           </div>
         </div>
-        <section class="ovr" id="ovr" aria-label="Protocole Override"><div class="ovh"><b>Protocole Override</b><span id="ovc">0/5</span></div><div class="ovbar"><i id="ovp"></i></div><div class="ovs" id="ovs"></div><button type="button" class="ovfin" id="ovfin" hidden>&gt; ouvrir mon dossier de validation</button></section>
+        <section class="ovr" id="ovr" aria-label="Protocole Override"><div class="ovh"><b>Protocole Override</b><span id="ovc">0/5</span></div><div class="ovbar"><i id="ovp"></i></div><div class="ovs" id="ovs"></div><p class="vh" id="ovlive" aria-live="polite"></p><div class="ovre" id="ovre" hidden><p class="ovhint">⇆ glisse les fragments — ou sélectionne-en un et utilise ← → au clavier</p><p class="ovmsg">Les fragments ont été réunis. Rétablissez l'ordre de la transmission.</p><button type="button" class="ovauth" id="ovauth">Authentifier la transmission</button><p class="overr" id="overr" role="alert" hidden></p></div><button type="button" class="ovfin" id="ovfin" hidden>&gt; ouvrir mon dossier de validation</button></section>
       </div>
      </div>
     </div>
@@ -638,10 +661,49 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   /* ---------- Protocole Override ---------- */
   let shown=null;
   const scramble=(el,t)=>{if(reduce){el.textContent=t;return}let s=0;const iv=setInterval(()=>{s++;const k=Math.floor(s/14*t.length);el.textContent=[...t].map((c,i)=>i<k||c===' '?c:NOISE[(i*5+s*3)%NOISE.length]).join('');if(s>=14)clearInterval(iv)},45)};
-  const renderOvr=gained=>{const o=VW.override;if(!o)return;$('ovc').textContent=o.count+'/5';$('ovp').style.width=(o.count*20)+'%';
-    $('ovs').innerHTML=o.slots.map(x=>`<div class="${x.w?'on':''}${gained.includes(x.n)?' new':''}" data-n="${x.n}"><i>${x.n}</i><b>${x.w?'':'🔒 VERROUILLÉ'}</b></div>`).join('');
-    o.slots.forEach(x=>{if(!x.w)return;const b=$('ovs').querySelector(`[data-n="${x.n}"] b`);if(gained.includes(x.n))scramble(b,x.w);else b.textContent=x.w});
+  let REO=null;
+  const renderOvr=gained=>{const o=VW.override;if(!o)return;$('ovc').textContent=o.count+'/5';$('ovp').style.width=(o.count*20)+'%';const box=$('ovs');
+    const reo=!!o.reordonner;box.classList.toggle('reo',reo);$('ovre').hidden=!reo;
+    if(reo){const ids=o.slots.map(x=>x.n);if(!REO||REO.length!==5||!REO.every(n=>ids.includes(n)))REO=ids;
+      const W=Object.fromEntries(o.slots.map(x=>[x.n,x.w]));
+      box.setAttribute('role','list');box.setAttribute('aria-label','fragments à remettre dans l\'ordre');
+      box.innerHTML=REO.map(n=>`<div class="on mv${gained.includes(n)?' new':''}" data-n="${n}" tabindex="0" role="listitem" aria-roledescription="fragment déplaçable"><b></b><span class="grip" aria-hidden="true">⇆</span></div>`).join('');
+      REO.forEach(n=>{const b=box.querySelector(`[data-n="${n}"] b`),el=b.parentNode;el.setAttribute('aria-label',W[n]+', déplaçable avec les flèches gauche et droite');if(gained.includes(n))scramble(b,W[n]);else b.textContent=W[n]})}
+    else{box.removeAttribute('role');box.removeAttribute('aria-label');
+      box.innerHTML=o.slots.map(x=>`<div class="${x.w?'on':''}${gained.includes(x.n)?' new':''}" data-n="${x.n}">${o.mat?'':`<i>${x.n}</i>`}<b>${x.w?'':'🔒 VERROUILLÉ'}</b></div>`).join('');
+      o.slots.forEach(x=>{if(!x.w)return;const b=box.querySelector(`[data-n="${x.n}"] b`);if(gained.includes(x.n))scramble(b,x.w);else b.textContent=x.w})}
     $('ovfin').hidden=!o.mat};
+  /* glisser-déposer horizontal + clavier */
+  {const box=$('ovs');let dr=null;
+   const kids=()=>[...box.children];
+   const flip=(fn,skip)=>{const els=kids(),r0=new Map(els.map(e=>[e,e.getBoundingClientRect().left]));fn();
+     els.forEach(e=>{if(e===skip)return;const d=r0.get(e)-e.getBoundingClientRect().left;if(Math.abs(d)<1)return;e.style.transition='none';e.style.transform=`translateX(${d}px)`;
+       requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transition='transform .26s cubic-bezier(.2,.9,.3,1)';e.style.transform=''}))})};
+   const sync=()=>{REO=kids().map(e=>e.dataset.n);$('overr').hidden=true};
+   const say=el=>{$('ovlive').textContent=el.querySelector('b').textContent+' : position '+(kids().indexOf(el)+1)+' sur 5'};
+   const moveTo=(el,idx)=>{const rest=kids().filter(k=>k!==el);rest.slice(0,idx).forEach(n=>box.insertBefore(n,el));rest.slice(idx).forEach(n=>box.appendChild(n))}; // l'élément tiré ne quitte jamais le DOM (garde la capture du pointeur)
+   box.addEventListener('pointerdown',e=>{if(!box.classList.contains('reo')||e.button>0)return;const el=e.target.closest('.mv');if(!el)return;
+     e.preventDefault();el.focus({preventScroll:true});try{el.setPointerCapture(e.pointerId)}catch(_){}
+     const br=box.getBoundingClientRect();dr={el,id:e.pointerId,grab:e.clientX-br.left-el.offsetLeft};el.classList.add('drag');el.style.transition='none'});
+   box.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const el=dr.el,br=box.getBoundingClientRect(),w=el.offsetWidth;
+     const x=Math.max(0,Math.min(br.width-w,e.clientX-br.left-dr.grab));const col=br.width/5;
+     const idx=Math.max(0,Math.min(4,Math.floor((x+w/2)/col)));
+     if(idx!==kids().indexOf(el))flip(()=>moveTo(el,idx),el);
+     el.style.transform=`translateX(${x-el.offsetLeft}px)`});
+   const end=e=>{if(!dr||(e&&e.pointerId!==dr.id))return;const el=dr.el;dr=null;el.classList.remove('drag');
+     el.style.transition='transform .26s cubic-bezier(.2,.9,.3,1)';el.style.transform='';sync();say(el)};
+   box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);box.addEventListener('lostpointercapture',end);
+   box.addEventListener('keydown',e=>{if(!box.classList.contains('reo'))return;const el=e.target.closest('.mv');if(!el)return;
+     const i=kids().indexOf(el);let j=i;
+     if(e.key==='ArrowLeft')j=Math.max(0,i-1);else if(e.key==='ArrowRight')j=Math.min(4,i+1);else if(e.key==='Home')j=0;else if(e.key==='End')j=4;else return;
+     e.preventDefault();if(j===i)return;flip(()=>moveTo(el,j));el.focus({preventScroll:true});sync();say(el)});
+   $('ovauth').onclick=async()=>{const bt=$('ovauth'),er=$('overr');if(bt.disabled)return;bt.disabled=true;er.hidden=true;
+     let r={};try{r=await api('cmd',{badge:BADGE,ordre:kids().map(e=>e.dataset.n)})}catch(_){r={out:['> signal perdu. réessaie.']}}
+     bt.disabled=false;if(r.badge)saveBadge(r.badge);
+     if(r.ok&&r.valide){box.classList.add('okv');replay(screen,'glitch');replay(document.body,'striking');toast('Transmission authentifiée','> Protocole Override : ordre rétabli');
+       setTimeout(()=>{box.classList.remove('okv');VW=r;REO=null;renderList();renderOvr([]);showFin()},1500)}
+     else{er.hidden=false;er.textContent=r.st===429?(r.out&&r.out[0])||'> trop de tentatives.':'ORDRE INCORRECT — TRANSMISSION REJETÉE';
+       box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');replay(screen,'glitch')}};}
   const toast=(t,sm)=>{const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=esc(t)+(sm?`<small>${esc(sm)}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),3700)};
   const showFin=()=>{const o=VW.override;if(!o||!o.mat||document.querySelector('.fin'))return;
     const f=document.createElement('div');f.className='fin';f.setAttribute('role','dialog');f.setAttribute('aria-label','Recrutement validé');

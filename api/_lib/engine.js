@@ -44,7 +44,8 @@ const grant = (b, ref, gained) => {
   if (!ref || !ROM.includes(ref) || closed() || b.fr.includes(ref)) return;
   b.fr.push(ref); gained.push(ref);
 };
-const finish = async b => { if (ROM.every(r => b.fr.includes(r)) && !b.m && !closed()) await issue(b); };
+const all5 = b => ROM.every(r => b.fr.includes(r));
+const finish = async () => {}; // le matricule n'est plus donné automatiquement : il faut valider l'ordre
 
 // ---------- ce que le joueur a le droit de voir ----------
 const doc = (id, n, c) => ({ id, n, ...(c.list ? { list: c.list } : { t: c.t || '' }) });
@@ -55,12 +56,13 @@ const view = b => {
     .filter(a => !a.cache || b.ar.includes(a.id))
     .map(a => b.ar.includes(a.id) ? { ...doc('a:' + a.id, a.nom, a.contenu || {}), arc: 1 } : { id: 'a:' + a.id, n: a.nom, arc: 1, lock: 1, code: !!a.code });
   const o = C.override;
-  const done = ROM.every(r => b.fr.includes(r)) && b.m;
+  const done = all5(b) && b.m;
   return {
     files, archives,
     override: {
-      slots: ROM.map(n => ({ n, w: b.fr.includes(n) ? o.fragments[n] : null })),
+      slots: (done ? o.ordre : ROM).map(n => ({ n, w: b.fr.includes(n) ? o.fragments[n] : null })),
       count: ROM.filter(r => b.fr.includes(r)).length,
+      ...(all5(b) && !b.m ? { reordonner: true } : {}),
       ...(done ? { mat: b.m, phrase: o.phrase, dossier: `Adresse : ${o.adresse}\nMot de passe : ${o.motDePasse}\nPhrase secrète : ${o.phrase}\nMatricule : ${b.m}` } : {}),
     },
   };
@@ -92,12 +94,18 @@ const act = async (b, q) => {
     const a = live(C.archives).find(x => 'a:' + x.id === q.archive || x.id === q.archive);
     if (a && a.code && norm(q.code) && norm(q.code) === norm(a.code)) { openArchive(a.id); r.out = ['> archive déverrouillée.']; }
     else { r.out = ['> code refusé.']; r.bad = 1; }
+  } else if (q.ordre != null) {
+    const ok = Array.isArray(q.ordre) && q.ordre.length === 5 && q.ordre.every((n, i) => n === C.override.ordre[i]);
+    if (!all5(b)) { r.out = ['> fragments incomplets.']; r.bad = 1; }
+    else if (b.m) r.valide = 1;
+    else if (closed()) { r.out = ['> le protocole est clos.']; r.bad = 1; }
+    else if (ok) { await issue(b); r.valide = 1; }
+    else { r.out = ['ORDRE INCORRECT — TRANSMISSION REJETÉE']; r.bad = 1; }
   } else if (q.enigme != null) {
     const e = live(C.enigmes).find(x => x.id === q.enigme);
     if (e && norm(q.reponse) && (e.reponses || []).some(x => norm(x) === norm(q.reponse))) grant(b, e.debloque, r.gained);
     else r.bad = 1;
   }
-  await finish(b);
   if (r.gained.length && closed()) r.gained = [];
   return r;
 };
