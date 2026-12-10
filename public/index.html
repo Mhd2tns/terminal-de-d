@@ -401,12 +401,12 @@ body.fx-dist main{animation:dist 1.6s ease-in-out both}@keyframes dist{20%{filte
 .term.fx-corrupt .screen{filter:blur(.6px)}
 @media(prefers-reduced-motion:reduce){.fxo,.fxo *,.term.fx-corrupt,body.fx-dist main,.fx-fire,.fx-alarm{animation:none!important}.fx-white{opacity:0}}
 
-.ach{position:fixed;left:50%;bottom:28px;z-index:1250;display:flex;align-items:center;gap:14px;padding:10px 30px 10px 10px;min-width:min(420px,90vw);max-width:92vw;box-sizing:border-box;background:linear-gradient(180deg,#4a4c4f,#353739);border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12);color:#f2f2f2;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;animation:ach 5.2s cubic-bezier(.2,.9,.3,1) both}
+.ach{position:fixed;left:50%;top:24px;z-index:1250;display:flex;align-items:center;gap:14px;padding:10px 30px 10px 10px;min-width:min(420px,90vw);max-width:92vw;box-sizing:border-box;background:linear-gradient(180deg,#4a4c4f,#353739);border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12);color:#f2f2f2;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;animation:ach 5.2s cubic-bezier(.2,.9,.3,1) both}
 .achi{flex:none;width:52px;height:52px;border-radius:50%;background:#2a2b2d;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #1d1e1f}
 .achi svg{width:44px;height:44px}
 .acht b{display:block;font-weight:400;font-size:clamp(17px,3.6vw,22px);line-height:1.15}
 .acht small{display:block;font-size:clamp(17px,3.6vw,22px);line-height:1.15;color:#f2f2f2}
-@keyframes ach{0%{opacity:0;transform:translate(-50%,30px) scaleX(.2)}8%{opacity:1;transform:translate(-50%,0) scaleX(1)}88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,20px)}}
+@keyframes ach{0%{opacity:0;transform:translate(-50%,-30px) scaleX(.2)}8%{opacity:1;transform:translate(-50%,0) scaleX(1)}88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-20px)}}
 @media(prefers-reduced-motion:reduce){.ach{animation:none}}
 
 /* ---------- récupération d'un fragment ---------- */
