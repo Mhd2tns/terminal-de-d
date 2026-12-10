@@ -314,8 +314,25 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 .xclose{all:unset;box-sizing:border-box;position:absolute;top:0;right:0;display:grid;place-items:center;width:46px;height:34px;color:#9db3a3;cursor:pointer;transition:background .12s,color .12s;z-index:2}
 .xclose svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1;shape-rendering:crispEdges}
 .xclose:hover,.xclose:focus-visible{background:#c42b1c;color:#fff}
-.dvid .xclose{position:fixed;width:52px;height:40px}
+.dvid .xclose{position:fixed;top:0;right:0;width:52px;height:40px;border:0;border-radius:0;padding:0;display:grid;place-items:center;color:#9db3a3}
+.dvid .xclose:hover,.dvid .xclose:focus-visible{background:#c42b1c;color:#fff;border:0}
 .cbar .cwc{margin:-6px -8px -6px auto}.cbar .cwc>*{min-height:30px}.cbar .cwc>.cx:hover{background:#c42b1c;color:#fff}
+
+/* ---------- téléchargement de la transmission (sceau) ---------- */
+.dl{width:min(620px,92vw);margin:0 auto;text-align:center;position:relative;padding-top:8px}
+.dl .dlk{display:block;width:44px;height:44px;margin:0 auto 10px;fill:none;stroke:#5fbf80;stroke-width:1.8;stroke-linecap:round;color:#5fbf80;filter:drop-shadow(0 0 10px rgba(80,220,120,.45))}
+.dl b{display:block;font:400 clamp(30px,6vw,46px)/1 var(--cap);text-transform:uppercase;color:#7fe0a0;letter-spacing:.03em;margin:4px 0 14px;text-shadow:0 0 18px rgba(80,220,120,.45)}
+.dl hr{border:0;height:1px;background:linear-gradient(90deg,transparent,#2f8a4f,transparent);margin:0 0 16px}
+.dl .dls{font:400 clamp(18px,3.6vw,24px)/1.1 var(--cap);text-transform:uppercase;color:#6fcf8f;letter-spacing:.04em;margin:0 0 14px}
+.dlbar{height:12px;border-radius:6px;background:#0d2214;border:1px solid #163a22;overflow:hidden;box-shadow:inset 0 0 8px rgba(0,0,0,.8)}
+.dlbar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#2f8a4f,#6fd892);box-shadow:0 0 12px rgba(111,216,146,.6);position:relative;overflow:hidden}
+.dlbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:dlsh 1.4s linear infinite}
+@keyframes dlsh{to{transform:translateX(100%)}}
+.dlbar.stall i{animation:dlst 2.4s steps(1) infinite}
+@keyframes dlst{0%,92%{opacity:1}93%{opacity:.45}96%{opacity:1}}
+.dl .dlp{color:#cfe6d6;font:15px var(--mono);margin:12px 0 6px}
+.dl .dld{color:#9fb8a8;font:14px var(--mono);margin:0}
+@media(prefers-reduced-motion:reduce){.dlbar i::after,.dlbar.stall i{animation:none}}
 </style>
 </head>
 <body>
@@ -586,8 +603,11 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   addEventListener('resize',kick);
   const playD=VIDEO=>{replay(document.body,'striking');const o=document.createElement('div');o.className='dvid';o.setAttribute('role','dialog');
     o.innerHTML=VIDEO?`<video src="${VIDEO}" autoplay playsinline controls></video><b>D. vous parle</b><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`
-      :`<div><svg class="sigfull" viewBox="0 0 220 220" width="220" height="220" style="overflow:visible;filter:drop-shadow(0 0 20px rgba(80,220,120,.8))"><g fill="none" stroke="#4fae6e" stroke-width="3" stroke-linecap="round">${PIECES.join('')}</g></svg><b>Le sceau est complet</b><p>&gt; transmission de D. en attente...<br>&gt; signal trop faible. reviens plus tard.</p></div><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`;
-    document.body.appendChild(o);o.querySelector('button').onclick=()=>{o.remove();$('sig').classList.remove('lock')}};
+      :`<div><svg class="sigfull" viewBox="0 0 220 220" width="220" height="220" style="overflow:visible;filter:drop-shadow(0 0 20px rgba(80,220,120,.8))"><g fill="none" stroke="#4fae6e" stroke-width="3" stroke-linecap="round">${PIECES.join('')}</g></svg><div class="dl"><svg class="dlk" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><path d="M12 16.4v2.2"/></svg>
+<b>Sceau authentifié</b><hr><p class="dls">Transmission classifiée détectée</p><div class="dlbar"><i></i></div><p class="dlp">Synchronisation : <span>0</span> %</p><p class="dld">La transmission sera disponible le 11/12.</p></div></div><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`;
+    document.body.appendChild(o);o.querySelector('button').onclick=()=>{o.remove();$('sig').classList.remove('lock')};
+    const bar=o.querySelector('.dlbar i'),pc=o.querySelector('.dlp span');if(bar){const T=78,t0=performance.now(),D=reduce?1:4200;
+      const tick=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=Math.round(T*e);bar.style.width=v+'%';pc.textContent=v;if(k<1&&o.isConnected)requestAnimationFrame(tick);else o.querySelector('.dlbar').classList.add('stall')};requestAnimationFrame(tick)}};
   const open={};let zTop=60,nOpen=0;
   const front=w=>{w.style.zIndex=++zTop;document.querySelectorAll('.win').forEach(x=>x.classList.toggle('on',x===w))};
   const openWin=i=>{if(open[i]){front(open[i]);return}
