@@ -69,6 +69,7 @@ module.exports = {
     B('easter egg', ['JOIN MY ARMY', 'JOINMYARMY'], 'Ta candidature est toujours à l\'étude.'),
     B('easter egg', ['ABSOLUTE'], 'ABSOLUTE FATALIS.', 'absolute'),
     B('easter egg', ['ABSOLUTE CINEMA', 'ABSOLUTECINEMA'], "Enfin quelqu'un qui reconnaît l'art.", 'absolute'),
+    B('easter egg', ['FATALIS', 'ABSOLUTE FATALIS'], 'ABSOLUTE FATALIS.', 'absolute'),
     B('easter egg', ['CERCLE', 'CERCLES'], 'La magie ne se résume pas à un mot.'),
     B('easter egg', ['PENTAGRAMME'], 'Ne pratique pas ce que tu ne comprends pas.'),
     B('easter egg', ['SEAL', 'SCEAU'], 'Les sceaux ont déjà reconnu ton allégeance.'),

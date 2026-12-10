@@ -44,9 +44,9 @@ module.exports = {
   //  },
   commandes: [
     {
-      id: 'fatalis',
-      mots: ['FATALIS'],
-      action: { texte: ['COMMANDE RECONNUE.', 'ARCHIVE CONFIDENTIELLE DÉVERROUILLÉE.'], archive: 'fatalis' },
+      id: 'domination',
+      mots: ['DOMINATION'],
+      action: { texte: ['COMMANDE RECONNUE.', 'ARCHIVE CONFIDENTIELLE DÉVERROUILLÉE.'], archive: 'domination' },
       debloque: 'I',
     },
   ],
@@ -66,8 +66,8 @@ module.exports = {
   //  },
   archives: [
     {
-      id: 'fatalis',
-      nom: 'archives_fatalis.txt',
+      id: 'domination',
+      nom: 'archives_domination.txt',
       cache: true,
       contenu: { t: '[ARCHIVE AUTHENTIFIÉE]\n\nTransmission complémentaire en attente.' },
     },

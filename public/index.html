@@ -780,7 +780,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     if((r.gained||[]).length&&VW.override.mat)setTimeout(showFin,1600)};
   renderOvr([]);
   /* ---------- effets des commandes bonus (génériques et réutilisables) ---------- */
-  const ABSOLUTE_IMG='absolute-fatalis.png'; // visuel « Absolute Fatalis » du décret : déposer le fichier dans public/
+  const ABSOLUTE_IMG='absolute-fatalis.jpg',ABSOLUTE_SND='boom.mp3'; // visuel et son « Absolute Fatalis » (dans public/)
   const layer=(html,cls,ms,block)=>new Promise(res=>{const o=document.createElement('div');o.className='fxo '+(cls||'')+(block?' blk':'');o.setAttribute('aria-hidden','true');o.innerHTML=html||'';document.body.appendChild(o);
     setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();res()},300)},ms)});
   const big=(t,sm,c)=>`<div class="fxt ${c||''}"><b>${t}</b>${sm?`<small>${sm}</small>`:''}</div>`;
@@ -810,7 +810,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     photo:{run:async()=>{click();if(!reduce)layer('','fx-white',500);await layer('<div class="fx-vf"></div>'+big('Âme capturée'),'',1700)}},
     timeout:{mode:'after',run:async()=>{await counter('Timeout','g',1)}},
     selfdestruct:{mode:'after',run:async()=>{shk();await counter('Autodestruction imminente','',1);await layer('','fx-black',450,1)}},
-    absolute:{run:()=>new Promise(res=>{const im=new Image();im.onload=()=>layer(`<div class="fx-img"><img src="${ABSOLUTE_IMG}" alt=""></div>`,'fx-dark',2600).then(res);im.onerror=()=>layer(big('Absolute Fatalis'),'fx-dark',2200).then(res);im.src=ABSOLUTE_IMG})},
+    absolute:{run:()=>new Promise(res=>{try{const au=new Audio(ABSOLUTE_SND);au.volume=.6;au.play().catch(()=>{})}catch(_){}const im=new Image();im.onload=()=>layer(`<div class="fx-img"><img src="${ABSOLUTE_IMG}" alt=""></div>`,'fx-dark',2600).then(res);im.onerror=()=>layer(big('Absolute Fatalis'),'fx-dark',2200).then(res);im.src=ABSOLUTE_IMG})},
     objection:{run:async()=>{shk();await layer(big('Objection','rejetée','red'),'fx-lines',1900)}},
     shaddap:{run:async()=>{shk();await layer(big('Shaddap'),'fx-dark',1500)}},
     impact:{run:async()=>{shk();await layer('<div class="fx-burst"></div>','',650)}},
