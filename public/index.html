@@ -463,9 +463,11 @@ body.disco::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:non
 .fx-punch.hit .crack{animation:crack .25s ease-out forwards}
 @keyframes crack{to{opacity:.95;transform:translate(-50%,-50%) scale(1)}}
 .fx-punch.hit::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 45%);animation:fxout .5s forwards}
+@media(prefers-reduced-motion:reduce){.flagbg video{display:none}.flagbg{background:url(drapeau.jpg) center top/cover no-repeat}}
 @media(prefers-reduced-motion:reduce){.fx-punch .glove,.fx-punch.hit .glove{animation:none;transform:translate(-50%,-48%) scale(.8)}.fx-punch.hit .crack{animation:none;opacity:.9;transform:translate(-50%,-50%)}.fx-punch.hit::before{display:none}}
 
-.flagbg{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(drapeau.jpg) center top/cover no-repeat;opacity:.16;filter:saturate(.85);-webkit-mask-image:linear-gradient(to bottom,#000 25%,rgba(0,0,0,.7) 55%,transparent 90%);mask-image:linear-gradient(to bottom,#000 25%,rgba(0,0,0,.7) 55%,transparent 90%)}
+.flagbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.16;filter:saturate(.85);-webkit-mask-image:linear-gradient(to bottom,#000 25%,rgba(0,0,0,.7) 55%,transparent 90%);mask-image:linear-gradient(to bottom,#000 25%,rgba(0,0,0,.7) 55%,transparent 90%)}
+.flagbg video{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 
 /* page sans défilement sur ordinateur : seul l'écran du terminal défile */
 @media(min-width:1000px){html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -552,7 +554,7 @@ body.disco::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:non
 <div class="debris" id="debris" aria-hidden="true"></div><div class="field" id="field"></div>
 <div class="scan" aria-hidden="true"></div><div class="strike" aria-hidden="true"></div>
 
-<div class="flagbg" aria-hidden="true"></div>
+<div class="flagbg" aria-hidden="true"><video src="drapeau.mp4" poster="drapeau.jpg" autoplay muted loop playsinline disablepictureinpicture></video></div>
 <main class="wrap">
   <div class="top"><span>Protocole Doomsday · nœud 16.12</span><span class="live"><i></i>Intrusion active</span></div>
   <p class="cap">Le royaume est tombé. Seules ses ruines se souviennent…</p>
