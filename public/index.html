@@ -982,6 +982,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     distorsion:{run:()=>{if(!reduce)tmp(document.body,'fx-dist',1600)}},
     ondes:{run:()=>layer(ring('#7fe0a0',5,.22),'',1700)},
     yessi:{run:()=>vidWin('yessi.mp4','funky_yessi.mp4',true)},
+    bureau:{run:()=>{try{const a=new Audio('bureau.mp3');a.volume=.8;a.play().catch(()=>{})}catch(_){}}},
     kaiser:{mode:'pre',run:()=>toast('Je savais que tu allais faire ça.')},
     rougail:{run:()=>toast('Rougail saucisse — livraison confirmée')},
     deadgod:{run:()=>{try{const au=new Audio('achievement.mp3');au.volume=.6;au.play().catch(()=>{})}catch(_){}

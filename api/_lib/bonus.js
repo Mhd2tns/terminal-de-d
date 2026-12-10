@@ -56,7 +56,7 @@ module.exports = {
     // ---------- 2. anciens indices et fausses pistes ----------
     B('easter egg', ['1020'], 'Combien de temps as-tu perdu sur ce nombre ?'),
     B('easter egg', ['1750'], 'Un nombre. Rien de plus.'),
-    B('easter egg', ['1012'], 'Je constate que tu as étudié mes gribouillages.'),
+    B('easter egg', ['1012'], '10-12-14 BUREAU 10-12-14 BUREAU', 'bureau'),
     B('easter egg', ['1019'], 'Tu accordes trop d\'importance à mes distractions.'),
     B('easter egg', ['919'], 'Les apparences sont trompeuses.'),
     B('easter egg', ['2015'], 'Accréditation initiale déjà confirmée.'),
