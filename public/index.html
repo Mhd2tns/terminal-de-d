@@ -190,7 +190,7 @@ body.dead{overflow:hidden}
 .dots .d1:hover{color:#d6503c;background:rgba(214,80,60,.12)}
 
 .win.on .dots button{color:#9db3a3}
-.wt{flex:1;text-align:center;color:var(--dim);font:13px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:22px}
+.wt{flex:1;text-align:left;color:var(--dim);font:13px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .win.on .wt{color:#b9d4bf}
 .wbody{flex:1;overflow:auto;margin:0;border:0;padding:18px 20px;border-radius:0}
 @media(max-width:700px){.win{left:calc(8px + var(--ox,0px)/2);top:calc(56px + var(--oy,0px)/2);width:calc(100vw - 16px - var(--ox,0px)/2);height:calc(100dvh - 72px - var(--oy,0px)/2);animation:none}}
@@ -286,7 +286,7 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-14px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
 /* ---------- écran final ---------- */
 .fin{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.94);overflow:auto;padding:24px 14px;animation:fadein .5s}
-.fbox{max-width:640px;margin:0 auto;border:1px solid #1d3a26;background:#020604;padding:22px 18px;box-shadow:0 0 60px rgba(63,180,100,.25),inset 0 0 30px rgba(0,0,0,.9);font:14px/1.55 var(--mono);color:#a9c6b2}
+.fbox{position:relative;max-width:640px;margin:0 auto;border:1px solid #1d3a26;background:#020604;padding:22px 18px;box-shadow:0 0 60px rgba(63,180,100,.25),inset 0 0 30px rgba(0,0,0,.9);font:14px/1.55 var(--mono);color:#a9c6b2}
 .fbox .fk{color:#7fe0a0;margin:0 0 6px;letter-spacing:.06em}
 .fbox .fbig{display:block;font:400 clamp(38px,9vw,64px)/.95 var(--cap);text-transform:uppercase;color:#7fe0a0;text-shadow:0 0 22px rgba(80,220,120,.45),3px 3px 0 #000;margin:4px 0 12px;animation:slam .5s cubic-bezier(.2,.9,.3,1) both}
 .fbox h3{font:400 18px/1 var(--cap);text-transform:uppercase;color:#9be0b0;margin:20px 0 6px;letter-spacing:.05em}
@@ -301,7 +301,21 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 .fdis{display:inline-block;margin:6px 0 4px;color:#9be0b0;border:1px solid #1d3a26;padding:8px 14px;border-radius:4px;text-decoration:none}
 .fdis:hover{color:#fff;border-color:#4fae6e}
 .fend{margin:22px 0 0;color:#cfeedb;font-style:italic}
-.fclose{all:unset;cursor:pointer;display:block;margin:18px auto 0;color:#8fa597;font:13px var(--mono)}
+
+/* ---------- boutons de fenêtre façon Windows ---------- */
+.wcap{display:flex;flex:none;align-self:stretch;margin:-10px -14px -10px auto}
+.wcap>*{all:unset;box-sizing:border-box;display:grid;place-items:center;width:46px;min-height:36px;color:#9db3a3;cursor:default;transition:background .12s,color .12s}
+.wcap svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1;shape-rendering:crispEdges}
+.wcap>i:hover{background:rgba(255,255,255,.07)}
+.wcap>button{cursor:pointer}
+.wcap>button:hover,.wcap>button:focus-visible{background:#c42b1c;color:#fff}
+.wcap>button:active{background:#8f1f14;color:#fff}
+.win:not(.on) .wcap>*{color:#557060}
+.xclose{all:unset;box-sizing:border-box;position:absolute;top:0;right:0;display:grid;place-items:center;width:46px;height:34px;color:#9db3a3;cursor:pointer;transition:background .12s,color .12s;z-index:2}
+.xclose svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1;shape-rendering:crispEdges}
+.xclose:hover,.xclose:focus-visible{background:#c42b1c;color:#fff}
+.dvid .xclose{position:fixed;width:52px;height:40px}
+.cbar .cwc{margin:-6px -8px -6px auto}.cbar .cwc>*{min-height:30px}.cbar .cwc>.cx:hover{background:#c42b1c;color:#fff}
 </style>
 </head>
 <body>
@@ -402,7 +416,7 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
         <ul class="files" id="gfiles"></ul>
         <p class="pcnote">&gt; certains fragments ne s'affichent que sur ordinateur.</p>
         <div class="cmdw" id="cmdw" role="region" aria-label="invite de commandes">
-          <div class="cbar"><span class="cic">&gt;_</span><span class="ctt">D:\citadelle\cmd.exe — invite de commandes</span><span class="cbt" aria-hidden="true"><i>—</i><i>▢</i><i>✕</i></span></div>
+          <div class="cbar"><span class="cic">&gt;_</span><span class="ctt">D:\citadelle\cmd.exe — invite de commandes</span><span class="wcap cwc" aria-hidden="true"><i><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></i><i><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></i><i class="cx"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></i></span></div>
           <div class="cbody" id="cbody">
             <div class="cout" id="cout" aria-live="polite"><div class="ban">Terminal de D. [version 16.12.2026]</div><div class="ce">(c) Citadelle de D. Toute commande est enregistrée.</div><div></div></div>
             <form class="cln" id="cmdl" autocomplete="off"><label for="cmdin">D:\citadelle&gt;</label><span class="cin"><input id="cmdin" maxlength="120" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="commande"><span class="mirror" aria-hidden="true"></span><b class="cur" aria-hidden="true"></b></span></form>
@@ -571,15 +585,15 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const kick=()=>{if(!raf)raf=requestAnimationFrame(sigLoop)};
   addEventListener('resize',kick);
   const playD=VIDEO=>{replay(document.body,'striking');const o=document.createElement('div');o.className='dvid';o.setAttribute('role','dialog');
-    o.innerHTML=VIDEO?`<video src="${VIDEO}" autoplay playsinline controls></video><b>D. vous parle</b><button type="button">fermer</button>`
-      :`<div><svg class="sigfull" viewBox="0 0 220 220" width="220" height="220" style="overflow:visible;filter:drop-shadow(0 0 20px rgba(80,220,120,.8))"><g fill="none" stroke="#4fae6e" stroke-width="3" stroke-linecap="round">${PIECES.join('')}</g></svg><b>Le sceau est complet</b><p>&gt; transmission de D. en attente...<br>&gt; signal trop faible. reviens plus tard.</p><button type="button">fermer</button></div>`;
+    o.innerHTML=VIDEO?`<video src="${VIDEO}" autoplay playsinline controls></video><b>D. vous parle</b><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`
+      :`<div><svg class="sigfull" viewBox="0 0 220 220" width="220" height="220" style="overflow:visible;filter:drop-shadow(0 0 20px rgba(80,220,120,.8))"><g fill="none" stroke="#4fae6e" stroke-width="3" stroke-linecap="round">${PIECES.join('')}</g></svg><b>Le sceau est complet</b><p>&gt; transmission de D. en attente...<br>&gt; signal trop faible. reviens plus tard.</p></div><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`;
     document.body.appendChild(o);o.querySelector('button').onclick=()=>{o.remove();$('sig').classList.remove('lock')}};
   const open={};let zTop=60,nOpen=0;
   const front=w=>{w.style.zIndex=++zTop;document.querySelectorAll('.win').forEach(x=>x.classList.toggle('on',x===w))};
   const openWin=i=>{if(open[i]){front(open[i]);return}
     const f=DOC(i);if(!f)return;markSeen(i);renderList();const w=document.createElement('div');w.className='win';w.setAttribute('role','dialog');w.setAttribute('aria-label',f.n);
     const k=nOpen++%5;w.style.setProperty('--ox',(k*28)+'px');w.style.setProperty('--oy',(k*26)+'px');
-    w.innerHTML=`<div class="wbar"><span class="dots"><button type="button" class="d1" aria-label="fermer">✕</button></span><span class="wt">${esc(f.n)} — terminal de D.</span></div><div class="wbody doc"></div>`;
+    w.innerHTML=`<div class="wbar"><span class="wt">${esc(f.n)} — terminal de D.</span><span class="wcap"><i aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></i><button type="button" class="d1" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></span></div><div class="wbody doc"></div>`;
     (f.lock?renderLock:renderBody)(f,w.querySelector('.wbody'));$('wins').appendChild(w);open[i]=w;front(w);kick();
     w.addEventListener('pointerdown',()=>front(w));
     w.querySelector('.d1').onclick=()=>{w.remove();delete open[i];if(!Object.keys(open).length)nOpen=0;kick()};
@@ -622,7 +636,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
 <pre class="fdos" tabindex="0" aria-label="dossier de validation">${esc(o.dossier)}</pre>
 <a class="fdis" href="https://discord.com/app" target="_blank" rel="noopener">Ouvrir Discord</a>
 <p class="fend">« Le 16 décembre, un nouveau règne commencera. »<br>— D.</p>
-<button type="button" class="fclose">fermer</button></div>`;
+<button type="button" class="xclose fclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div>`;
     document.body.appendChild(f);replay(document.body,'striking');
     const msg=f.querySelector('.fmsg'),pre=f.querySelector('.fdos');
     const selectPre=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r)};
