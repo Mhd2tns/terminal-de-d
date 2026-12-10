@@ -52,7 +52,7 @@ body.striking .strike{animation:strike 1.3s ease-out both}
 @keyframes bz{0%,100%{opacity:1}31%{opacity:.55}32%{opacity:1}77%{opacity:.4}78%{opacity:.9}}
 
 /* ---------- colonne ---------- */
-.wrap{position:relative;z-index:3;max-width:760px;margin:0 auto;padding:clamp(18px,4vw,48px) max(4vw,14px) 40px}
+.wrap{position:relative;z-index:3;max-width:960px;margin:0 auto;padding:clamp(18px,4vw,48px) max(4vw,14px) 40px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:13px;margin-bottom:18px;letter-spacing:.02em}
 .live{display:flex;align-items:center;gap:8px;color:var(--red)}
 .live i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(210,64,47,.6);animation:p 1.6s infinite}
@@ -229,8 +229,8 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 .orbs-in{display:none;position:relative;height:clamp(820px,212vw,1000px);margin:26px -14px 0}
 .orbs-in .orb{position:absolute}
 .edge{display:none;position:fixed;z-index:2;pointer-events:none;opacity:.35}
-@media(max-width:1260px){.field{display:none}.orbs-in{display:block}.edge{display:block}}
-@media(min-width:701px) and (max-width:1260px){.orbs-in{height:1100px}}
+@media(max-width:1440px){.field{display:none}.orbs-in{display:block}.edge{display:block}}
+@media(min-width:701px) and (max-width:1440px){.orbs-in{height:1100px}}
 @media(max-width:700px){.scrap{opacity:.5;scale:.8}.num{opacity:.3}.debris span{opacity:.14}}
 @media(prefers-reduced-motion:reduce){.live i,.term.shake,.seal h1,.flash,.bolt,.ruins .lit,.debris span.f,.bar b:first-child,.denied,body.open .orb,.screen.glitch,.log .cur::after{animation:none!important}.flash,.bolt{display:none}}
 
@@ -459,6 +459,8 @@ body.disco::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:non
 @keyframes crack{to{opacity:.95;transform:translate(-50%,-50%) scale(1)}}
 .fx-punch.hit::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 45%);animation:fxout .5s forwards}
 @media(prefers-reduced-motion:reduce){.fx-punch .glove,.fx-punch.hit .glove{animation:none;transform:translate(-50%,-48%) scale(.8)}.fx-punch.hit .crack{animation:none;opacity:.9;transform:translate(-50%,-50%)}.fx-punch.hit::before{display:none}}
+
+.flagbg{position:absolute;left:0;right:0;top:0;height:min(78vh,760px);z-index:1;pointer-events:none;background:url(drapeau.jpg) center top/cover no-repeat;opacity:.16;filter:saturate(.85);-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent);mask-image:linear-gradient(to bottom,#000 35%,transparent)}
 </style>
 </head>
 <body>
@@ -493,6 +495,7 @@ body.disco::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:non
 <div class="debris" id="debris" aria-hidden="true"></div><div class="field" id="field"></div>
 <div class="scan" aria-hidden="true"></div><div class="strike" aria-hidden="true"></div>
 
+<div class="flagbg" aria-hidden="true"></div>
 <main class="wrap">
   <div class="top"><span>Protocole Doomsday · nœud 16.12</span><span class="live"><i></i>Intrusion active</span></div>
   <p class="cap">Le royaume est tombé. Seules ses ruines se souviennent…</p>
@@ -637,8 +640,8 @@ const DECOYS=[
  {type:'rings', broken:true, side:'r',f:.8, y:'56vh',w:115},
  {type:'penta', broken:false,side:'r',f:.3, y:'90vh',w:110},
 ];
-const place=o=>{const W=`min(${o.w}px, calc(50vw - 415px))`,free=`(50vw - 400px - ${W})`;
-  const x=o.side==='l'?`calc(${free} * ${o.f})`:`calc(50vw + 400px + ${free} * ${o.f})`;
+const place=o=>{const W=`min(${o.w}px, calc(50vw - 495px))`,free=`(50vw - 480px - ${W})`;
+  const x=o.side==='l'?`calc(${free} * ${o.f})`:`calc(50vw + 480px + ${free} * ${o.f})`;
   return `left:${x};top:${o.y};width:${W};`};
 const IGN=[4,0,9,2,6,11,1,7,3,10,5,8];
 const orbEl=(o,i,pos,dec)=>`<div class="orb${o.broken?' broken':''}" ${dec?`data-d="${i}"`:`data-i="${i}"`} tabindex="-1" role="button" aria-label="cercle" style="${pos?place(o):''}--d:${400+IGN[(dec?6:0)+i]*180}ms">${sigil((dec?40:0)+i+(pos?0:10),o.type,o.broken)}</div>`;
