@@ -86,7 +86,7 @@ module.exports = {
     B('communautaire', ['LACRO'], 'Même Strange lui demande son chemin.'),
     B('communautaire', ['JADE'], "Richards n'apprécie guère la concurrence. Tant mieux."),
     B('communautaire', ['NAWARMA'], 'Le premier mutant du Liban. Xavier est arrivé bien trop tard.'),
-    B('communautaire', ['YESSIII', 'YESSI'], "Mes remparts n'ont plus besoin de vibranium."),
+    B('communautaire', ['YESSIII', 'YESSI'], "Mes remparts n'ont plus besoin de vibranium.", 'yessi'),
     B('communautaire', ['SHADI'], 'ERR0R — C0RRUPT1ON : 3451 %.', 'corruption'),
     B('communautaire', ['TAOBIGZ'], "L'Entité a tenté de le retenir. Elle attend toujours."),
     B('communautaire', ['WOLF'], 'Livraison de vibranium en provenance de Downtown. Ne posez pas de questions.'),
