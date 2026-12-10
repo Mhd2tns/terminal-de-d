@@ -49,7 +49,7 @@ const finish = async b => { if (ROM.every(r => b.fr.includes(r)) && !b.m && !clo
 // ---------- ce que le joueur a le droit de voir ----------
 const doc = (id, n, c) => ({ id, n, ...(c.list ? { list: c.list } : { t: c.t || '' }) });
 const view = b => {
-  const files = S.files.map((f, i) => ({ id: 'f' + i, ...f }))
+  const files = S.files.map((f, i) => ({ id: f.id || 'f' + i, ...f }))
     .concat(live(C.transmissions).map(x => doc('t:' + x.id, x.nom, x)));
   const archives = live(C.archives)
     .filter(a => !a.cache || b.ar.includes(a.id))

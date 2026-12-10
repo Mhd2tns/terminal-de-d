@@ -1,5 +1,5 @@
 // Badge de progression : chiffré et signé (AES-256-GCM). Illisible et infalsifiable côté navigateur.
-// Contenu : { v, sid, lvl ('j' joueur | 'a' accès admin du jeu), fr: fragments, ar: archives ouvertes, m: matricule, mt: date }
+// Contenu : { v, sid, lvl ('j' joueur), fr: fragments, ar: archives ouvertes, m: matricule, mt: date }
 const crypto = require('crypto');
 const S = require('./secret');
 const KEY = crypto.createHash('sha256').update(process.env.BADGE_SECRET || S.badgeKey).digest();

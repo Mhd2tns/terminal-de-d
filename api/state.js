@@ -9,5 +9,5 @@ module.exports = async (req, res) => {
   const b = B.open(body(req).badge);
   if (!b) return send(res, 401, { ok: false });
   await E.finish(b);
-  send(res, 200, { ok: true, admin: b.lvl === 'a', parts: S.parts, decoys: S.decoys, ...E.view(b), badge: B.seal(b) });
+  send(res, 200, { ok: true, parts: S.parts, decoys: S.decoys, ...E.view(b), badge: B.seal(b) });
 };

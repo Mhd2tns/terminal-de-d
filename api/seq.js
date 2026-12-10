@@ -2,11 +2,10 @@ const S = require('./_lib/secret');
 const B = require('./_lib/badge');
 const E = require('./_lib/engine');
 const { limited, wait, norm, body, send } = require('./_lib/guard');
-// accès valide : badge de session, code admin du jeu, ou code + bonne séquence
+// accès valide : badge de session, ou code + bonne séquence
 const good = b => {
   if (b.badge && B.open(b.badge)) return true;
   const code = norm(b.code);
-  if (code === norm(S.admin)) return true;
   if (code !== norm(S.code) || !Array.isArray(b.seq) || b.seq.length !== S.parts.length) return false;
   return b.seq.every((w, i) => norm(w) === norm(S.parts[i]));
 };
