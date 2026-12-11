@@ -33,23 +33,34 @@ const compte = () => ({
 });
 
 // Données envoyées uniquement après déclassification. Aucune solution, aucune logique de critère.
+// ---------- registres relationnels calculés depuis les archives ----------
+// Chaque entrée : { id | avec[], type, sens: 'reciproque' | 'sortant' | 'entrant' | 'groupe', archive }
+const REL = {};
+const pousse = (x, e) => { if (x !== NASS) (REL[x] = REL[x] || []).push(e); };
+HISTOIRES.forEach(h => (h.relations || []).forEach(r => {
+  if (r.sens === 'groupe') r.groupe.forEach(x => pousse(x, { avec: r.groupe.filter(y => y !== x), type: r.type, sens: 'groupe', archive: h.id }));
+  else if (r.sens === 'reciproque') { pousse(r.a, { id: r.b, type: r.type, sens: 'reciproque', archive: h.id }); pousse(r.b, { id: r.a, type: r.type, sens: 'reciproque', archive: h.id }); }
+  else { pousse(r.a, { id: r.b, type: r.type, sens: 'sortant', archive: h.id }); pousse(r.b, { id: r.a, type: r.type, sens: 'entrant', archive: h.id }); }
+}));
+const ROLE = (h, id) => (h.roles && h.roles[id]) || 'participant';
+
 const donnees = b => {
   const sujets = REGISTRE.map(p => {
     if (p.id === NASS) return { id: p.id, pseudo: p.pseudo, ...DOSSIER_NASS };
     const d = PERSOS[p.id];
-    const rapports = HISTOIRES.filter(h => h.personnages.includes(p.id)).map(h => h.id);
+    const rapports = HISTOIRES.filter(h => h.personnages.includes(p.id)).map(h => ({ id: h.id, role: ROLE(h, p.id) }));
     if (!d) return { id: p.id, pseudo: p.pseudo, terre: p.terre, statut: p.statut, enAttente: true, rapports };
     return {
       id: p.id, pseudo: p.pseudo, terre: p.terre, statut: d.statut || p.statut,
       nomCode: d.nomCode || '', nature: d.nature || '', classe: d.classe || '', origine: d.origine || '', specialisation: d.specialisation || '',
       stats: Object.fromEntries(STATS.map(k => [k, d.stats && d.stats[k] != null ? d.stats[k] : '?'])),
       capacites: { principaux: [], secondaires: [], techniques: [], equipements: [], limitations: [], ...(d.capacites || {}) },
-      historique: d.historique || '', relations: d.relations || [], annotation: d.annotation || '', rapports,
+      historique: d.historique || '', relations: REL[p.id] || [], annotation: d.annotation || '', rapports,
       ...(d.portrait ? { portrait: d.portrait } : {}),
       ...(d.theme ? { theme: d.theme } : {}),
     };
   });
-  const histoires = HISTOIRES.map(h => ({ id: h.id, titre: h.titre, personnages: h.personnages, terre: h.terre || '', type: h.type || '', resume: h.resume || '', donnees: h.donnees || [], relations: h.relations || [], rapport: h.rapport || '', annotation: h.annotation || '' }));
+  const histoires = HISTOIRES.map(h => ({ id: h.id, titre: h.titre, personnages: h.personnages, roles: h.roles || {}, note: h.note || '', terre: h.terre || '', type: h.type || '', resume: h.resume || '', donnees: (h.donnees || []).map(x => Array.isArray(x) ? x : [x.cle, x.valeur]), relations: h.relations || [], rapport: h.rapport || '', annotation: h.annotation || '' }));
   const operations = OPS.map(o => ({ id: o.id, nom: o.nom, titre: o.titre || '', mission: o.mission || '', taille: o.taille, criteres: (o.criteres || []).map(c => c.texte) }));
   return { sujets, histoires, operations, interdits: [NASS], escouades: { actif: cfg.escouades.actif, faites: b.fr.includes(cfg.escouades.fragment) }, src: cfg.transmission.src || '', compte: compte() };
 };
@@ -58,7 +69,7 @@ const donnees = b => {
 const valeur = (d, stat) => { const v = d && d.stats ? d.stats[stat] : null; return typeof v === 'number' ? v : norm(v) === 'incommensurable' ? 99 : null; };
 const relie = (a, b, type) => {
   const t = norm(type);
-  const r = (x, y) => ((PERSOS[x] && PERSOS[x].relations) || []).some(l => l.id === y && norm(l.type) === t);
+  const r = (x, y) => (REL[x] || []).some(l => (l.id === y || (l.avec || []).includes(y)) && norm(l.type).includes(t));
   return r(a, b) || r(b, a);
 };
 const critere = (c, ids) => {
