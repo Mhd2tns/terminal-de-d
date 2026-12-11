@@ -61,7 +61,7 @@ const donnees = b => {
     };
   });
   const histoires = HISTOIRES.map(h => ({ id: h.id, titre: h.titre, personnages: h.personnages, roles: h.roles || {}, note: h.note || '', terre: h.terre || '', type: h.type || '', resume: h.resume || '', donnees: (h.donnees || []).map(x => Array.isArray(x) ? x : [x.cle, x.valeur]), relations: h.relations || [], rapport: h.rapport || '', annotation: h.annotation || '' }));
-  const operations = OPS.map(o => ({ id: o.id, nom: o.nom, titre: o.titre || '', mission: o.mission || '', taille: o.taille, criteres: (o.criteres || []).map(c => c.texte) }));
+  const operations = OPS.map(o => ({ id: o.id, nom: o.nom, titre: o.titre || '', type: o.type || '', mission: o.mission || '', annotation: o.annotation || '', taille: o.taille, criteres: (o.criteres || []).map(c => c.texte) }));
   return { sujets, histoires, operations, interdits: [NASS], escouades: { actif: cfg.escouades.actif, faites: b.fr.includes(cfg.escouades.fragment) }, src: cfg.transmission.src || '', compte: compte() };
 };
 
@@ -76,10 +76,10 @@ const critere = (c, ids) => {
   const ds = ids.map(id => PERSOS[id]);
   const n = c.auMoins || 1;
   switch (c.type) {
-    case 'stat': return ds.filter(d => (valeur(d, c.stat) ?? -1) >= (c.min ?? 0) && (c.max == null || (valeur(d, c.stat) ?? 99) <= c.max)).length >= n;
+    case 'stat': return ds.filter(d => { const v = valeur(d, c.stat); return v != null && v >= (c.min ?? 0) && (c.max == null || v <= c.max); }).length >= n;
     case 'champ': return ds.filter(d => d && norm(d[c.champ]) === norm(c.valeur)).length >= n;
     case 'tag': return ds.filter(d => d && (d.tags || []).some(t => norm(t) === norm(c.valeur))).length >= n;
-    case 'histoire': { const h = HISTOIRES.find(x => x.id === c.id); return !!h && ids.filter(id => h.personnages.includes(id)).length >= n; }
+    case 'histoire': { const h = HISTOIRES.find(x => x.id === c.id); return !!h && ids.filter(id => h.personnages.includes(id) && ROLE(h, id) === 'participant').length >= n; }
     case 'relationInterdite': return !ids.some((a, i) => ids.slice(i + 1).some(b => relie(a, b, c.relation)));
     case 'relationRequise': { let k = 0; ids.forEach((a, i) => ids.slice(i + 1).forEach(b => { if (relie(a, b, c.relation)) k++; })); return k >= n; }
     case 'inclut': return (c.ids || []).every(id => ids.includes(id));

@@ -24,7 +24,8 @@ module.exports = {
     archive: 'phase3',  // archive (contenu.js) ouverte en même temps que le fragment II
     // retour affiché au joueur après « Authentifier »
     retour: { conditions: true, accepte: true, progression: true },
-    essaisParMinute: 10,
+    essaisParMinute: 20,   // par adresse IP (plusieurs joueurs peuvent partager une IP)
+    delaiEssai: 5,         // secondes minimales entre deux authentifications d'un même joueur (contrôlé côté serveur)
   },
 
   // Données de démonstration : uniquement hors production

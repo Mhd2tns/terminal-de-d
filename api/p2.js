@@ -4,6 +4,7 @@ const B = require('./_lib/badge');
 const E = require('./_lib/engine');
 const P2 = require('./_lib/phase2');
 const { limited, wait, body, send } = require('./_lib/guard');
+const store = require('./_lib/store');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false });
@@ -27,7 +28,13 @@ module.exports = async (req, res) => {
 
   if (q.action === 'valider') {
     if (!P2.cfg.escouades.actif) return send(res, 200, { ok: false, inactif: true });
-    if (await limited(req, 'esc', P2.cfg.escouades.essaisParMinute, 60000)) { await wait(800); return send(res, 429, { ok: false, slow: true }); }
+    if (!b.fr.includes('I')) return send(res, 403, { ok: false });            // fragment I requis
+    if (b.fr.includes(P2.cfg.escouades.fragment)) {                            // déjà obtenu : rien à regagner
+      return send(res, 200, { ok: true, deja: true, resultat: P2.valider(q.escouades), gained: [], ...E.view(b), badge: B.seal(b) });
+    }
+    const d5 = P2.cfg.escouades.delaiEssai || 5;
+    if (await store.hit('rl:esc-cd:' + b.sid, d5).then(n => n > 1).catch(() => false)) return send(res, 429, { ok: false, slow: true, attente: d5 });
+    if (await limited(req, 'esc', P2.cfg.escouades.essaisParMinute, 60000)) { await wait(800); return send(res, 429, { ok: false, slow: true, attente: d5 }); }
     const v = P2.valider(q.escouades);
     let gained = [], ouvrir;
     if (v.tous) { const d = E.debloquer(b, P2.cfg.escouades.fragment, P2.cfg.escouades.archive); gained = d.gained; ouvrir = d.ouvrir; }

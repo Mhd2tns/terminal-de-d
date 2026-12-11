@@ -73,7 +73,7 @@ module.exports = {
     },
     {
       id: 'phase3',
-      nom: 'transmission_003.txt',   // nom provisoire : document d'introduction de la 3e énigme
+      nom: 'transmission_03.txt',    // annonce de la prochaine étape — contenu définitif à fournir
       cache: true,                   // ouvert avec le fragment II (Phase II, escouades)
       contenu: { t: '[CONTENU À FOURNIR]' },
     },

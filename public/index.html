@@ -969,6 +969,16 @@ body.tx-on{overflow:hidden}
 .rln li{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 8px}
 .rln li .rt{grid-column:2/-1;justify-self:start;border:0!important;background:none!important;padding:0!important;font:italic 400 13px/1.4 var(--sans)!important;color:var(--tx2)!important;letter-spacing:0!important}
 .rln li .ra{margin-left:0;grid-column:3;grid-row:1}
+/* opérations définitives */
+.dcbody .cmdi{margin:0;font:500 13.5px/1.5 var(--sans);color:#ffe2a6;padding:9px 13px;border:1px solid rgba(224,194,122,.35);border-left:3px solid #e0c27a;border-radius:var(--rs);background:rgba(40,30,6,.35)}
+.dcbody .otp{margin:0;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+.opd .op-annot{margin-top:4px}.opd .op-annot blockquote{font-size:15px}
+.refus{border:1px solid #7a2a20;border-left:3px solid #e0725f;border-radius:var(--r);background:linear-gradient(135deg,#2a0806,#120403);padding:12px 16px;display:grid;gap:2px}
+.refus b{font:400 24px/1 var(--cap);letter-spacing:.06em;text-transform:uppercase;color:#ffd9d2}
+.refus span{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#e0725f;margin-bottom:6px}
+.refus ul{margin:0;padding:0;list-style:none}.dcbody .refus li{font:600 13px/1.7 var(--mono);color:#f3c4ba}
+.dcbody .obs{margin:0;font-size:12px}
+.pop-annot{margin:8px 0 4px}
 @media(prefers-reduced-motion:reduce){.vs.new,.vs.out{animation:none}.sc,.vs,.optab{transition:none}}
 </style>
 
@@ -1596,11 +1606,12 @@ ${h.rapport?(P2S.rapport?`<section class="full"><div class="fh"><h4>Rapport int�
     if(!ops.length)return '<div class="cmdv dc-main"><div class="empty-s"><h4>Commandement tactique</h4><p class="dcl-wait">Opérations en cours de planification</p></div></div>';
     if(!ops.some(o=>o.id===P2S.op))P2S.op=ops[0].id;
     const used={};ops.forEach(o=>(ESC[o.id]||[]).forEach(id=>{if(id)used[id]=o}));
-    const res=ESCR&&ESCR.operations?Object.fromEntries(ESCR.operations.map(x=>[x.id,x])):{};
+    const live=ESCR&&ESCR.operations&&!ESCR.obsolete;const res=live?Object.fromEntries(ESCR.operations.map(x=>[x.id,x])):{};
+    const tot=ops.reduce((n,x)=>n+x.taille,0),rempli=ops.reduce((n,x)=>n+(ESC[x.id]||[]).slice(0,x.taille).filter(Boolean).length,0),ok13=pret();
     const lock=!E.actif||E.faites;const o=ops.find(x=>x.id===P2S.op);const sel=ESC[o.id]||[];const r=res[o.id];
-    const head=E.faites?'<p class="okb">Opérations accomplies. Fragment II récupéré.</p>':!E.actif?'<p class="mut">&gt; opérations en attente de configuration.</p>':'';
+    const head=E.faites?'<p class="okb">Opérations authentifiées. Fragment II récupéré. Compositions en lecture seule.</p>':!E.actif?'<p class="mut">&gt; opérations en attente de configuration.</p>':'';
     const tabs=ops.map(x=>{const xs=ESC[x.id]||[];const n=xs.slice(0,x.taille).filter(Boolean).length;const rr=res[x.id];
-      return `<button type="button" class="optab${x.id===o.id?' on':''}${rr&&rr.ok!=null?(rr.ok?' acc':' ref'):''}" data-op="${ea(x.id)}" aria-pressed="${x.id===o.id}"><b>${esc(opShort(x))}</b><small>${esc(x.titre||'')}</small><span class="pips">${Array.from({length:x.taille},(_,i)=>`<em class="${xs[i]?'f':''}"></em>`).join('')}<span>${n}/${x.taille}</span></span>${rr&&rr.ok!=null?`<i class="ost">${rr.ok?'ACCEPTÉE':'REFUSÉE'}</i>`:''}</button>`}).join('');
+      return `<button type="button" class="optab${x.id===o.id?' on':''}${rr&&rr.ok!=null?(rr.ok?' acc':' ref'):''}" data-op="${ea(x.id)}" aria-pressed="${x.id===o.id}"><b>${esc(opShort(x))}</b><small>${esc(x.titre||'')}</small><span class="pips">${Array.from({length:x.taille},(_,i)=>`<em class="${xs[i]?'f':''}"></em>`).join('')}<span>${n}/${x.taille}</span></span>${rr&&rr.ok!=null?`<i class="ost">${rr.ok?'CONFORME':'NON CONFORME'}</i>`:''}</button>`}).join('');
     const slot=i=>{const id=sel[i];const su=id&&S_(id);
       return su?`<div class="vs full${P2S.neuf===id?' new':''}" data-slot="${i}"><span class="vi">${esc(ini(su.pseudo))}</span><span class="vt"><b>${esc(su.pseudo)}</b><small>${esc(su.classe||su.terre||'')}</small></span>${mst(su)}<span class="vb"><button type="button" class="mini" data-s="${ea(id)}">dossier</button>${lock?'':`<button type="button" class="mini x" data-rm="${ea(o.id)}:${i}" aria-label="retirer ${ea(su.pseudo)}">✕</button>`}</span></div>`
         :`<div class="vs" data-slot="${i}"><span class="vi">+</span><span class="vt"><b>Emplacement ${i+1}</b><small>${lock?'—':'choisis un sujet'}</small></span></div>`};
@@ -1608,23 +1619,26 @@ ${h.rapport?(P2S.rapport?`<section class="full"><div class="fh"><h4>Rapport int�
     const card=su=>{if(P2D.interdits.includes(su.id))return `<div class="sc ban"><span class="vi">✕</span><span class="vt"><b>${esc(su.pseudo)}</b><small>non affectable</small></span></div>`;
       const u=used[su.id],here=u&&u.id===o.id;
       return `<div class="sc${u?' u':''}${here?' here':''}"${lock?'':` draggable="true"`} data-id="${ea(su.id)}"><button type="button" class="sca" data-add="${ea(su.id)}"${lock?' disabled':''} aria-label="${ea(here?'retirer '+su.pseudo+' de '+opShort(o):'affecter '+su.pseudo+' à '+opShort(o))}"><span class="vi">${esc(ini(su.pseudo))}</span><span class="vt"><b>${esc(su.pseudo)}</b><small>${esc(su.classe||su.terre||'')}</small></span>${mst(su)}${u?`<em class="tg">${esc(opShort(u))}</em>`:''}</button><button type="button" class="sci" data-s="${ea(su.id)}" aria-label="dossier de ${ea(su.pseudo)}">i</button></div>`};
-    return `<div class="cmdv dc-main"><div class="cmdh"><h4>Commandement tactique</h4>${ESCR&&ESCR.sur?`<span class="prog">opérations validées : <b>${ESCR.validees}/${ESCR.sur}</b></span>`:''}${head}</div>
+    return `<div class="cmdv dc-main"><div class="cmdh"><h4>Commandement tactique</h4>${head}</div><p class="cmdi">Un sujet ne peut être affecté qu'à une seule opération. Les trois escouades doivent être authentifiées simultanément.</p>
 <div class="cmdg"><div class="cmdl">
 <div class="optabs" role="group" aria-label="escouades">${tabs}</div>
-<section class="opd${r&&r.ok!=null?(r.ok?' acc':' ref'):''}">${o.titre?`<p class="ot">${cens(o.titre)}</p>`:''}<p class="om">${cens(o.mission)}</p>
+<section class="opd${r&&r.ok!=null?(r.ok?' acc':' ref'):''}">${o.type?`<p class="otp">${esc(o.type)} · ${o.taille} sujets</p>`:''}${o.titre?`<p class="ot">${cens(o.titre)}</p>`:''}<h5>Ordre de mission</h5><p class="om">${cens(o.mission)}</p>
 <div class="vslots">${Array.from({length:o.taille},(_,i)=>slot(i)).join('')}</div>
 <h5>Conditions de mission</h5><ol class="crit">${o.criteres.map((c,k)=>`<li><i>${String(k+1).padStart(2,'0')}</i><span>${cens(c)}</span></li>`).join('')}</ol>
-${r?`<p class="res">${r.erreur?{incomplete:'Composition incomplète.',doublon:'Sujet affecté deux fois.',invalide:'Sujet non autorisé.'}[r.erreur]||'':''}${r.ok!=null?(r.ok?' <b class="okb">ACCEPTÉE</b>':' <b class="ko">REFUSÉE</b>'):''}${r.total!=null?` · conditions satisfaites : ${r.satisfaits}/${r.total}`:''}</p>`:''}</section>
-<div class="cmdf"><button type="button" class="auth"${lock?' disabled':''}>Authentifier les opérations</button><p class="mut cmdmsg" aria-live="polite"></p></div></div>
+${r&&r.total!=null?`<p class="res">${r.ok?'<b class="okb">CONFORME</b> · ':''}${r.satisfaits}/${r.total} conditions satisfaites</p>`:''}${o.annotation?`<aside class="annot op-annot"><h5><span class="ad">D.</span> Annotation personnelle</h5><blockquote>${cens(o.annotation)}</blockquote><p class="dsig">— D.</p></aside>`:''}</section>
+${live&&!ESCR.tous&&!E.faites?`<div class="refus" role="alert"><b>Authentification refusée</b><span>Compositions opérationnelles non conformes</span><ul>${ESCR.operations.map(x=>{const oo=ops.find(y=>y.id===x.id);return `<li>${esc(opShort(oo||{nom:x.id}))} : ${x.satisfaits}/${x.total} conditions satisfaites</li>`}).join('')}</ul></div>`:''}${ESCR&&ESCR.obsolete&&!E.faites?'<p class="mut obs">&gt; compositions modifiées : les résultats précédents sont obsolètes.</p>':''}
+<div class="cmdf"><button type="button" class="auth"${lock||!ok13?' disabled':''}>Authentifier les opérations</button><p class="mut cmdmsg" aria-live="polite">${!lock&&!ok13?`&gt; ${rempli}/${tot} emplacements remplis.`:''}</p></div></div>
 <div class="rost"><div class="rbar">${ops.map(x=>{const xs=ESC[x.id]||[];return `<button type="button" class="rbo${x.id===o.id?' on':''}" data-op="${ea(x.id)}"><b>${esc(opShort(x))}</b><span class="pips">${Array.from({length:x.taille},(_,i)=>`<em class="${xs[i]?'f':''}"></em>`).join('')}</span></button>`}).join('')}</div><div class="rh"><h5>Sujets</h5><input type="search" class="in" data-f="cq" placeholder="rechercher" value="${ea(P2S.cq||'')}" aria-label="rechercher un sujet"></div>
 <p class="mlg" aria-hidden="true"><span>Légende des jauges</span>${STATL.map(([k,l])=>`<b title="${ea(l)}">${({intelligence:'INT',force:'FOR',vitesse:'VIT',resistance:'RÉS',energie:'ÉNE',combat:'COM',magie:'MAG'})[k]}</b>`).join('')}</p><p class="mut rhint">${lock?'':`Touche un sujet pour l'affecter à <b>${esc(opShort(o))}</b>, ou fais-le glisser sur un emplacement.`}</p>
 <div class="rgrid">${L.map(card).join('')}</div></div></div></div>`};
+  const pret=()=>{const ops=P2D.operations;const all=ops.flatMap(o=>(ESC[o.id]||[]).slice(0,o.taille));return ops.length&&ops.every(o=>(ESC[o.id]||[]).slice(0,o.taille).filter(Boolean).length===o.taille)&&new Set(all).size===all.length&&!all.some(id=>P2D.interdits.includes(id))};
+  const obsolete=()=>{if(ESCR&&ESCR.frais){ESCR.frais=false;ESCR.obsolete=true}};
   const affecter=(id,idx)=>{const E=P2D.escouades;if(!E.actif||E.faites)return;const o=P2D.operations.find(x=>x.id===P2S.op);if(!o)return;
     const cur=ESC[o.id]=(ESC[o.id]||[]).slice(0,o.taille);while(cur.length<o.taille)cur.push('');
-    if(idx==null&&cur.includes(id)){const k=cur.indexOf(id);const v=document.querySelector(`.vs[data-slot="${k}"]`);const go=()=>{cur[k]='';saveEsc();render(false)};if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.classList.add('out');setTimeout(go,170)}else go();return}
+    if(idx==null&&cur.includes(id)){const k=cur.indexOf(id);const v=document.querySelector(`.vs[data-slot="${k}"]`);const go=()=>{cur[k]='';obsolete();saveEsc();render(false)};if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.classList.add('out');setTimeout(go,170)}else go();return}
     if(idx==null){idx=cur.indexOf('');if(idx<0){const m=document.querySelector('.cmdmsg');if(m)m.textContent=`> ${opShort(o)} est complète. retire un sujet d'abord.`;return}}
     P2D.operations.forEach(x=>{const a=ESC[x.id];if(a)a.forEach((v,k)=>{if(v===id)a[k]=''})});
-    cur[idx]=id;P2S.neuf=id;saveEsc();render(false);P2S.neuf=''};
+    cur[idx]=id;P2S.neuf=id;obsolete();saveEsc();render(false);P2S.neuf=''};
   const onInput=e=>{const t=e.target;if(t.dataset.f){P2S[t.dataset.f]=t.value;if(t.tagName==='INPUT'){const pos=t.selectionStart;render(false);const n=document.querySelector(`.dcapp [data-f="${t.dataset.f}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}else render(false);return}};
   const onBody=async e=>{const t=e.target.closest('button');if(!t)return;
     if(t.dataset.op){P2S.op=t.dataset.op;render(false);return}
@@ -1632,14 +1646,23 @@ ${r?`<p class="res">${r.erreur?{incomplete:'Composition incomplète.',doublon:'S
     if(t.dataset.s){nav({tab:'sujets',sujet:t.dataset.s});return}
     if(t.dataset.h){nav({tab:'arch',arch:t.dataset.h});return}
     if(t.dataset.rap){P2S.rapport=t.dataset.rap==='1';render(false);if(P2S.rapport){const f=document.querySelector('.dcapp .full');if(f)f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}return}
-    if(t.dataset.rm){const [op,i]=t.dataset.rm.split(':');const v=t.closest('.vs');const go=()=>{(ESC[op]||[])[+i]='';saveEsc();render(false)};if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.classList.add('out');setTimeout(go,170)}else go();return}
-    if(t.classList.contains('auth')){const msg=document.querySelector('.cmdmsg');t.disabled=true;msg.textContent='> authentification en cours…';
+    if(t.dataset.rm){const [op,i]=t.dataset.rm.split(':');const v=t.closest('.vs');const go=()=>{(ESC[op]||[])[+i]='';obsolete();saveEsc();render(false)};if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.classList.add('out');setTimeout(go,170)}else go();return}
+    if(t.classList.contains('auth')){if(!pret())return;const msg=document.querySelector('.cmdmsg');t.disabled=true;msg.textContent='> authentification en cours…';
       const escs=Object.fromEntries(P2D.operations.map(o=>[o.id,(ESC[o.id]||[]).slice(0,o.taille).filter(Boolean)]));
       let r={};try{r=await api('p2',{action:'valider',badge:BADGE,escouades:escs})}catch(_){r={}}
-      t.disabled=false;if(r.st===429){msg.textContent='> trop de tentatives. patiente une minute.';return}
+      t.disabled=false;
+      if(r.st===429){msg.textContent=r.attente?`> patiente ${r.attente} secondes entre deux authentifications.`:'> trop de tentatives. patiente un instant.';return}
       if(!r.ok){msg.textContent=r.inactif?'> opérations en attente de configuration.':'> échec de la liaison.';return}
-      ESCR=r.resultat;saveEsc();if(r.badge)saveBadge(r.badge);
-      if(r.gained&&r.gained.length){P2D.escouades.faites=true;render(false);closeApp();apply(r)}else{render(false);const m2=document.querySelector('.cmdmsg');if(m2)m2.textContent=r.resultat.tous?'> opérations déjà validées.':'> composition refusée.'}}};
+      ESCR=r.resultat;if(ESCR)ESCR.frais=true;saveEsc();if(r.badge)saveBadge(r.badge);
+      if(r.gained&&r.gained.length){P2D.escouades.faites=true;render(false);await succesEsc();closeApp();apply(r)}
+      else{render(false);const m2=document.querySelector('.cmdmsg');if(m2)m2.textContent=r.deja?'> opérations déjà authentifiées.':''}}};
+  const succesEsc=async()=>{const o=document.createElement('div');o.className='dcl';o.setAttribute('role','status');
+    o.innerHTML='<div class="dcl-in"><i class="dcl-line"></i>'+['Analyse des compositions terminée','Escouade Alpha — conforme','Escouade Bêta — conforme','Escouade Gamma — conforme','13 sujets affectés'].map(t=>`<p>${t}</p>`).join('')+'<p class="hi">3 opérations autorisées</p></div>';
+    document.body.appendChild(o);chime('');for(const p of o.querySelectorAll('p')){await wait(reduce?120:850);p.classList.add('on')}
+    await wait(reduce?400:1400);o.classList.add('out');await wait(500);o.remove();
+    await new Promise(ok=>{const n=document.createElement('div');n.className='dcpop';n.setAttribute('role','dialog');n.setAttribute('aria-label','Opérations autorisées');
+      n.innerHTML='<div class="dcpop-in"><p class="k">Commandement tactique</p><h3>Opérations autorisées</h3><aside class="annot pop-annot"><h5><span class="ad">D.</span> Annotation personnelle</h5><blockquote>« Vous avez démontré que vous saviez reconnaître la valeur de ceux qui vous entourent. Peut-être êtes-vous finalement dignes de servir un véritable souverain. »</blockquote><p class="dsig">— D.</p></aside><div class="btns"><button type="button" class="go">Continuer</button></div></div>';
+      document.body.appendChild(n);const b=n.querySelector('.go');b.focus();b.onclick=()=>{n.remove();ok()}})};
   const p2init=()=>{p2sync();if(VW.p2&&VW.p2.tx&&!document.querySelector('.txp'))txPlay({src:VW.p2.src||'',revoir:false})};
   p2init();
   /* ---------- ligne de commande ---------- */
