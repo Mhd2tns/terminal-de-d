@@ -26,22 +26,22 @@ module.exports = {
   },
 
   mhd: {
-    nomCode: "L'OBJECTIF", nature: 'Humain', classe: 'Chasseur d\'âmes', origine: 'Pacte (Méphisto)', specialisation: "Capture d'âmes", statut: 'PREMIER FIDÈLE · DÉJÀ À MOI',
-    stats: { intelligence: 4, force: 2, vitesse: 4, resistance: 3, energie: 5, combat: 3, magie: 6 },
+    nomCode: "L'OBJECTIF", nature: 'Humain (pacte infernal)', classe: "Chasseur d'âmes", origine: 'Pacte (Méphisto)', specialisation: "Capture d'âmes", statut: 'PREMIER FIDÈLE · BRAS DROIT DE D.',
+    stats: { intelligence: 6, force: 5, vitesse: 6, resistance: 6, energie: 7, combat: 6, magie: 7 },
     capacites: {
-      principaux: ["Chaque cliché capture l'âme de son sujet sur pellicule."],
-      secondaires: ['Développe ses pellicules dans le noir absolu. Les âmes y restent.', "Messager des élus : c'est à lui qu'ils confient leur réponse."],
-      techniques: ['Rafale : douze déclenchements en une seconde.'],
-      equipements: ['Un boîtier argentique noir, offert par Méphisto.', 'Des pellicules numérotées. Beaucoup.'],
-      limitations: ["Ne peut rien capturer sans lumière.", 'Le pacte réclame une âme par semaine.'],
+      principaux: ["Chaque cliché arrache l'âme de son sujet et l'enferme sur pellicule. Héros, dieux, sorciers : aucune âme n'a jamais résisté à l'objectif.", "Peut libérer les âmes capturées et les commander comme une armée."],
+      secondaires: ["Absorbe la force de chaque âme qu'il capture. Plus il déclenche, plus il devient puissant.", "Messager des élus : c'est à lui qu'ils confient leur réponse."],
+      techniques: ["Rafale : douze âmes en une seconde.", "Surexposition : un flash qui fige une armée entière sur place.", "Négatif : il renvoie l'âme d'un ennemi contre lui."],
+      equipements: ["Un boîtier argentique noir forgé dans les flammes de l'Enfer, offert par Méphisto.", "Des pellicules numérotées. Plus de mille. Toutes pleines."],
+      limitations: ["Ne peut rien capturer sans lumière.", "Le pacte réclame une âme par semaine. Il n'a jamais été en retard."],
     },
-    historique: "Sur Terre-0666, MHD photographiait les matchs, les visages, les foules. Un soir, Méphisto est venu poser devant son objectif. Il est reparti avec un contrat signé.\n\nDepuis, l'appareil ne capture plus des images. Les pellicules sont rangées par date, dans une pièce que personne d'autre n'a le droit d'ouvrir.\n\nIl a été le premier à me rejoindre. Je ne lui ai rien promis. Il n'a rien demandé.",
+    historique: "Sur Terre-0666, MHD photographiait les matchs, les visages, les foules. Un soir, Méphisto est venu poser devant son objectif. Il est reparti avec un contrat signé. Et il a laissé un peu de lui-même dans la pellicule.\n\nDepuis, l'appareil ne capture plus des images. Il capture des âmes, et chaque âme capturée le rend plus fort. Les relevés de sa chambre noire dépassent ceux de ███ sorciers suprêmes réunis. Méphisto lui-même évite de passer devant l'objectif.\n\nC'est pour cette puissance que je l'ai recruté avant tous les autres. Je n'ai pas eu besoin de le corrompre : il est venu à moi, il a posé son appareil sur la table, et il a dit qu'il voulait photographier la chute du faux roi.\n\nIl est devenu mon bras droit. Les autres fidèles lui obéissent comme ils m'obéissent.",
     relations: [
-      { id: 'wassko', type: 'Allié', note: 'Fidèles de la première heure.' },
+      { id: 'wassko', type: 'Allié', note: "Il l'a recruté après lui." },
       { id: 'akumae', type: 'Allié', note: 'Un pacte comprend un pacte.' },
     ],
-    tags: ['fidele', 'pacte'],
-    annotation: "Chaque âme qu'il capture finit dans mon armée. Quand le faux roi posera devant son objectif, ce sera la dernière photo de son règne.",
+    tags: ['fidele', 'pacte', 'bras-droit'],
+    annotation: "Le premier. Le plus puissant. Mon bras droit. Quand le faux roi posera devant son objectif, ce sera la dernière photo de son règne.",
   },
 
   wassko: {
