@@ -46,6 +46,7 @@ const donnees = b => {
       capacites: { principaux: [], secondaires: [], techniques: [], equipements: [], limitations: [], ...(d.capacites || {}) },
       historique: d.historique || '', relations: d.relations || [], annotation: d.annotation || '', rapports,
       ...(d.portrait ? { portrait: d.portrait } : {}),
+      ...(d.theme ? { theme: d.theme } : {}),
     };
   });
   const histoires = HISTOIRES.map(h => ({ id: h.id, titre: h.titre, personnages: h.personnages, terre: h.terre || '', type: h.type || '', resume: h.resume || '', donnees: h.donnees || [], relations: h.relations || [], rapport: h.rapport || '', annotation: h.annotation || '' }));
