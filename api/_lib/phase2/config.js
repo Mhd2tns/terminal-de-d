@@ -9,7 +9,7 @@ module.exports = {
 
   // Commande secrète (post-it du live). Valeur TEMPORAIRE à remplacer.
   // Majuscules, accents et espaces autour ignorés.
-  commande: { mots: ['POSTIT-TEMP'], actif: true },
+  commande: { mots: ['MANETTE'], actif: true },
 
   // Transmission vidéo prioritaire
   transmission: {

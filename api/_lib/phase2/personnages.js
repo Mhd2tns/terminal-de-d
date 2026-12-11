@@ -41,7 +41,7 @@ module.exports = {
       { id: 'akumae', type: 'Allié', note: 'Un pacte comprend un pacte.' },
     ],
     tags: ['fidele', 'pacte'],
-    annotation: "Je lui fais confiance comme à moi-même. Ce n'est pas une façon de parler.",
+    annotation: "Chaque âme qu'il capture finit dans mon armée. Quand le faux roi posera devant son objectif, ce sera la dernière photo de son règne.",
   },
 
   wassko: {
