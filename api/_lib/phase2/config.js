@@ -5,7 +5,7 @@ const PROD = process.env.VERCEL_ENV === 'production';
 
 module.exports = {
   // Interrupteur général de la phase. En production : rester à false tant que tout n'est pas prêt.
-  actif: !PROD,
+  actif: true,
 
   // Commande secrète (post-it du live). Valeur TEMPORAIRE à remplacer.
   // Majuscules, accents et espaces autour ignorés.
@@ -19,7 +19,7 @@ module.exports = {
 
   // Commandement tactique : déverrouillage du fragment II
   escouades: {
-    actif: !PROD,       // en production : true seulement quand les vraies missions sont configurées
+    actif: true,        // vraies missions configurées
     fragment: 'II',
     archive: 'phase3',  // archive (contenu.js) ouverte en même temps que le fragment II
     // retour affiché au joueur après « Authentifier »

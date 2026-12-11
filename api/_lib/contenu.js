@@ -75,7 +75,7 @@ module.exports = {
       id: 'phase3',
       nom: 'transmission_03.txt',    // annonce de la prochaine étape — contenu définitif à fournir
       cache: true,                   // ouvert avec le fragment II (Phase II, escouades)
-      contenu: { t: '[CONTENU À FOURNIR]' },
+      contenu: { t: '[TRANSMISSION EN COURS DE DÉCHIFFREMENT]\n\nContenu indisponible pour le moment.\n\n— D.' },   // texte d'attente : contenu définitif à fournir
     },
   ],
 
