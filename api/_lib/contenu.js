@@ -71,6 +71,12 @@ module.exports = {
       cache: true,
       contenu: { t: "[RAPPORT DE SURVEILLANCE — TERRE-001]\n\nL'usurpateur ignore encore l'étendue de mon infiltration.\n\nSon environnement immédiat est désormais compromis. Il continue pourtant de s'adresser à ses fidèles, inconscient de ce qui l'entoure.\n\nLors de sa prochaine apparition, ne prêtez aucune attention à ses paroles.\n\nObservez plutôt ce qui se trouve autour de lui.\n\nPROCHAINE OPÉRATION : 11/12/2026\nSTATUT : EN ATTENTE\n\n— D." },
     },
+    {
+      id: 'phase3',
+      nom: 'transmission_03.txt',    // annonce de la prochaine étape — contenu définitif à fournir
+      cache: true,                   // ouvert avec le fragment II (Phase II, escouades)
+      contenu: { t: '[TRANSMISSION EN COURS DE DÉCHIFFREMENT]\n\nContenu indisponible pour le moment.\n\n— D.' },   // texte d'attente : contenu définitif à fournir
+    },
   ],
 
   // ---------------------------------------------------------------
