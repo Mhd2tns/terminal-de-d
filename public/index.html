@@ -642,6 +642,47 @@ body.tx-on{overflow:hidden}
 .op.acc{border-color:#2f8a4f;box-shadow:inset 0 0 0 1px rgba(127,224,160,.2)}.op.ref{border-color:#6a1f17}
 .crit{font-size:12px}.slots{display:grid;gap:5px;margin-top:4px}
 .slot{display:flex;gap:4px}.slot select{flex:1;min-width:0}
+.cmdg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;min-height:0;flex:1}
+.cmdl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.optabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.optab{all:unset;cursor:pointer;box-sizing:border-box;border:1px solid #1d3a26;background:#020604;padding:8px 10px;display:flex;flex-direction:column;gap:3px;position:relative;transition:border-color .15s,background .15s}
+.optab b{font:400 20px/1 var(--cap);letter-spacing:.05em;color:#9fbfa9}.optab small{color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.optab.on{border-color:#7fe0a0;background:#06140b;box-shadow:inset 0 -2px 0 #7fe0a0}.optab.on b{color:#e6fff0}
+.optab:hover,.optab:focus-visible{border-color:#3d8a5a}
+.optab.acc{border-color:#2f8a4f}.optab.ref{border-color:#6a1f17}
+.optab .st{position:absolute;top:7px;right:8px;font:10px var(--mono);font-style:normal;letter-spacing:.08em;color:#7fe0a0}.optab.ref .st{color:#d98a7b}
+.pips{display:flex;align-items:center;gap:4px;margin-top:2px}.pips em{width:14px;height:5px;background:#10251a;border:1px solid #1d3a26}.pips em.f{background:#7fe0a0;border-color:#7fe0a0;box-shadow:0 0 6px rgba(127,224,160,.5)}.pips span{font:11px var(--mono);color:var(--dim);margin-left:4px}
+.opd{border:1px solid #1d3a26;background:#020604;padding:10px 12px;display:flex;flex-direction:column;gap:7px}.opd.acc{border-color:#2f8a4f}.opd.ref{border-color:#6a1f17}
+.opd .ot{margin:0;font:400 22px/1 var(--cap);letter-spacing:.04em;color:#d6f7e0}.opd .om{margin:0;font-size:12px;color:#9fbfa9}.opd h5{margin:4px 0 0}
+.vslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;margin-top:2px}
+.vs{border:1px dashed #2a5236;background:#010402;min-height:64px;padding:8px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 9px;transition:border-color .15s,background .15s,transform .15s}
+.vs .vi{color:#3d6b4b}.vs.over{border-color:#7fe0a0;background:#082014;transform:scale(1.02)}
+.vs.full{border-style:solid;border-color:#2f8a4f;background:#04110a}.vs.new{animation:vsin .3s ease-out}
+.vs.full .mst{grid-column:1/-1}.vs .vb{grid-column:1/-1;display:flex;gap:5px}
+@keyframes vsin{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}
+.vi{width:34px;height:34px;display:grid;place-items:center;border:1px solid #2f8a4f;background:#06140b;color:#bff5d0;font:400 17px/1 var(--cap);letter-spacing:.04em;flex:none}
+.vt{display:flex;flex-direction:column;min-width:0}.vt b{color:#e6fff0;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt small{color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mst{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;height:16px;align-items:end}.mst i{display:block;height:100%;background:#0b1d12;position:relative}.mst em{position:absolute;left:0;right:0;bottom:0;background:#4fbf7a}.mst i.inf em{background:#d6f7e0;box-shadow:0 0 6px #7fe0a0}.mst i.unk{background:repeating-linear-gradient(45deg,#0b1d12 0 2px,#15301f 2px 4px)}
+.rost{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;border:1px solid #13281a;background:#010402;padding:10px}
+.rh{display:flex;align-items:center;gap:10px}.rh h5{margin:0}.rh .in{flex:1;background:#020a05;border:1px solid #1d3a26;color:#d6f7e0;font:12px var(--mono);padding:6px 7px}
+.rbar{display:none}
+.rhint{margin:0;font-size:11px}.rhint b{color:#bff5d0;font-weight:400}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px;overflow:auto;min-height:0;flex:1;padding-right:2px;align-content:start}
+.sc{position:relative;border:1px solid #1d3a26;background:#020604;transition:border-color .15s,background .15s,opacity .15s}
+.sc .sca{all:unset;cursor:pointer;box-sizing:border-box;width:100%;padding:7px 7px 6px;display:grid;grid-template-columns:auto 1fr;gap:5px 7px;align-items:center}
+.sc .sca .mst{grid-column:1/-1}.sc .vi{width:28px;height:28px;font-size:14px}
+.sc:hover,.sc:focus-within{border-color:#7fe0a0;background:#06140b}
+.sc .sca[disabled]{cursor:default}
+.sc .sci{all:unset;cursor:pointer;position:absolute;top:4px;right:4px;width:17px;height:17px;display:grid;place-items:center;border:1px solid #1d3a26;color:#6f9a80;font:11px var(--mono)}.sc .sci:hover,.sc .sci:focus-visible{border-color:#7fe0a0;color:#fff}
+.sc.u{opacity:.5}.sc.u.here{opacity:1;border-color:#7fe0a0;box-shadow:inset 0 0 0 1px rgba(127,224,160,.25)}
+.sc .tg{position:absolute;bottom:5px;right:5px;font:10px var(--mono);font-style:normal;letter-spacing:.06em;padding:1px 4px;background:#7fe0a0;color:#010302}
+.sc.u:not(.here) .tg{background:#1d3a26;color:#9fbfa9}
+.sc.ban{opacity:.55;border-color:#4a1610;padding:7px;display:grid;grid-template-columns:auto 1fr;gap:7px;align-items:center}.sc.ban .vi{border-color:#6a1f17;color:#d98a7b;background:#140504}
+.sc.drag{opacity:.35}
+@media (max-width:1100px){.cmdg{grid-template-columns:1fr;flex:none}.rost{min-height:auto}.rgrid{max-height:none;overflow:visible}.rost{overflow:visible}
+ .rbar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;position:sticky;top:-12px;z-index:3;background:#010402;padding:6px 0;margin:-4px 0 2px;border-bottom:1px solid #13281a}
+ .rbo{all:unset;cursor:pointer;border:1px solid #1d3a26;padding:5px 7px;display:flex;flex-direction:column;gap:3px}.rbo b{font:400 15px/1 var(--cap);color:#9fbfa9;letter-spacing:.05em}.rbo.on{border-color:#7fe0a0;background:#06140b}.rbo.on b{color:#e6fff0}.rbo .pips em{width:10px}}
+@media (max-width:820px){.optabs{gap:5px}.optab{padding:7px}.optab small{display:none}.optab b{font-size:17px}.vslots{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mini{all:unset;cursor:pointer;padding:3px 7px;border:1px solid #1d3a26;color:#9fbfa9;font:11px var(--mono)}.mini:hover,.mini:focus-visible{border-color:#7fe0a0;color:#fff}.mini.x{color:#d98a7b}
 .res{margin:4px 0 0;font-size:12px}
 .cmdf{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -1204,7 +1245,13 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
       a.querySelector('.dctabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)nav({tab:b.dataset.t})};
       a.querySelector('.dcback').onclick=()=>{const s=P2H.pop();if(s){Object.assign(P2S,s);render(true)}};
       a.querySelector('.dcrev').onclick=()=>{if(P2D)txPlay({src:P2D.src,revoir:true})};
-      a.querySelector('.dcbody').addEventListener('click',onBody);a.querySelector('.dcbody').addEventListener('input',onInput);a.querySelector('.dcbody').addEventListener('change',onInput)}
+      a.querySelector('.dcbody').addEventListener('click',onBody);a.querySelector('.dcbody').addEventListener('input',onInput);a.querySelector('.dcbody').addEventListener('change',onInput);
+      const bd=a.querySelector('.dcbody');let dragId='';
+      bd.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.sc[data-id]');if(!c)return;dragId=c.dataset.id;try{e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move'}catch(_){}c.classList.add('drag')});
+      bd.addEventListener('dragend',()=>{dragId='';bd.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
+      bd.addEventListener('dragover',e=>{const v=e.target.closest&&e.target.closest('.vs');if(!v||!dragId)return;e.preventDefault();bd.querySelectorAll('.vs.over').forEach(x=>x!==v&&x.classList.remove('over'));v.classList.add('over')});
+      bd.addEventListener('dragleave',e=>{const v=e.target.closest&&e.target.closest('.vs');if(v&&!v.contains(e.relatedTarget))v.classList.remove('over')});
+      bd.addEventListener('drop',e=>{const v=e.target.closest&&e.target.closest('.vs');if(!v||!dragId)return;e.preventDefault();const id=dragId;dragId='';affecter(id,+v.dataset.slot)})}
     a.hidden=false;document.body.classList.add('dc-on');
     if(!P2D){let r={};try{r=await api('p2',{action:'donnees',badge:BADGE})}catch(_){}
       if(!r.ok){a.querySelector('.dcbody').innerHTML='<p class="ko" style="padding:20px">&gt; accès refusé aux archives.</p>';return}P2D=r}
@@ -1220,7 +1267,9 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     a.querySelectorAll('.dctabs [data-t]').forEach(b=>{const on=b.dataset.t===P2S.tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
     a.querySelector('.dcback').hidden=!P2H.length;const body=a.querySelector('.dcbody');
     const keep=!top&&body.querySelector('.dc-main')?body.querySelector('.dc-main').scrollTop:0;
+    const rg=body.querySelector('.rgrid'),keepR=rg?rg.scrollTop:0;
     body.innerHTML=P2S.tab==='arch'?vArch():P2S.tab==='cmd'?vCmd():vSujets();
+    {const r2=body.querySelector('.rgrid');if(r2&&!top)r2.scrollTop=keepR}
     const mn=body.querySelector('.dc-main');if(mn)mn.scrollTop=top?(P2S.scroll||0):keep;P2S.scroll=0};
   /* --- registre des sujets --- */
   const statNum=(s,k)=>{const v=s.stats&&s.stats[k];return typeof v==='number'?v:-1};
@@ -1263,20 +1312,46 @@ ${h.relations.length?`<h4>Relations établies</h4><ul class="ln">${h.relations.m
 ${annot(h.annotation)}
 ${h.rapport?(P2S.rapport?`<section class="full"><div class="fh"><h4>Rapport intégral</h4><button type="button" class="tg" data-rap="0">Refermer le rapport</button></div><div class="scr">${paras(h.rapport)}</div></section>`:`<button type="button" class="tg big" data-rap="1">Lire le rapport intégral</button>`):''}</article>`};
   /* --- commandement tactique --- */
-  const vCmd=()=>{const ops=P2D.operations,E=P2D.escouades;const used={};ops.forEach(o=>(ESC[o.id]||[]).forEach(id=>{if(id)used[id]=o.id}));
-    const pick=P2D.sujets.filter(s=>!P2D.interdits.includes(s.id));
+  const opShort=o=>String(o.nom||o.id).replace(/^ESCOUADE\s+/i,'');
+  const ini=p=>{const w=String(p||'').replace(/[^A-Za-z0-9À-ÿ ]/g,' ').trim().split(/\s+/);return ((w[0]||'?')[0]+(w[1]?w[1][0]:(w[0]||'')[1]||'')).toUpperCase()};
+  const mst=s=>`<span class="mst" aria-hidden="true">${STATL.map(([k,l])=>{const v=s.stats?s.stats[k]:null;const inf=norm(String(v))==='incommensurable';const h=typeof v==='number'?Math.max(0,Math.min(7,v))/7*100:inf?100:0;return `<i title="${ea(l)} : ${ea(typeof v==='number'?v:(SPEC[String(v).toLowerCase()]||v||'?'))}" class="${inf?'inf':typeof v==='number'?'':'unk'}"><em style="height:${h}%"></em></i>`}).join('')}</span>`;
+  const vCmd=()=>{const ops=P2D.operations,E=P2D.escouades;
+    if(!ops.length)return '<div class="cmdv dc-main"><p class="mut">&gt; aucune opération configurée.</p></div>';
+    if(!ops.some(o=>o.id===P2S.op))P2S.op=ops[0].id;
+    const used={};ops.forEach(o=>(ESC[o.id]||[]).forEach(id=>{if(id)used[id]=o}));
     const res=ESCR&&ESCR.operations?Object.fromEntries(ESCR.operations.map(x=>[x.id,x])):{};
+    const lock=!E.actif||E.faites;const o=ops.find(x=>x.id===P2S.op);const sel=ESC[o.id]||[];const r=res[o.id];
     const head=E.faites?'<p class="okb">Opérations accomplies. Fragment II récupéré.</p>':!E.actif?'<p class="mut">&gt; opérations en attente de configuration.</p>':'';
-    return `<div class="cmdv"><div class="cmdh"><h4>Commandement tactique</h4>${ESCR&&ESCR.sur?`<span class="prog">opérations validées : <b>${ESCR.validees}/${ESCR.sur}</b></span>`:''}${head}</div>
-<div class="ops">${ops.map(o=>{const sel=ESC[o.id]||[];const r=res[o.id];
-  return `<section class="op${r?(r.ok?' acc':' ref'):''}"><header><b>${esc(o.nom)}</b><small>${o.taille} sujets</small></header>${o.titre?`<p class="ot">${cens(o.titre)}</p>`:''}<p class="om">${cens(o.mission)}</p>
+    const tabs=ops.map(x=>{const xs=ESC[x.id]||[];const n=xs.slice(0,x.taille).filter(Boolean).length;const rr=res[x.id];
+      return `<button type="button" class="optab${x.id===o.id?' on':''}${rr&&rr.ok!=null?(rr.ok?' acc':' ref'):''}" data-op="${ea(x.id)}" aria-pressed="${x.id===o.id}"><b>${esc(opShort(x))}</b><small>${esc(x.titre||'')}</small><span class="pips">${Array.from({length:x.taille},(_,i)=>`<em class="${xs[i]?'f':''}"></em>`).join('')}<span>${n}/${x.taille}</span></span>${rr&&rr.ok!=null?`<i class="st">${rr.ok?'ACCEPTÉE':'REFUSÉE'}</i>`:''}</button>`}).join('');
+    const slot=i=>{const id=sel[i];const su=id&&S_(id);
+      return su?`<div class="vs full${P2S.neuf===id?' new':''}" data-slot="${i}"><span class="vi">${esc(ini(su.pseudo))}</span><span class="vt"><b>${esc(su.pseudo)}</b><small>${esc(su.classe||su.terre||'')}</small></span>${mst(su)}<span class="vb"><button type="button" class="mini" data-s="${ea(id)}">dossier</button>${lock?'':`<button type="button" class="mini x" data-rm="${ea(o.id)}:${i}" aria-label="retirer ${ea(su.pseudo)}">✕</button>`}</span></div>`
+        :`<div class="vs" data-slot="${i}"><span class="vi">+</span><span class="vt"><b>Emplacement ${i+1}</b><small>${lock?'—':'choisis un sujet'}</small></span></div>`};
+    const q=norm(P2S.cq||'');const L=P2D.sujets.filter(su=>!q||norm(su.pseudo).includes(q));
+    const card=su=>{if(P2D.interdits.includes(su.id))return `<div class="sc ban"><span class="vi">✕</span><span class="vt"><b>${esc(su.pseudo)}</b><small>non affectable</small></span></div>`;
+      const u=used[su.id],here=u&&u.id===o.id;
+      return `<div class="sc${u?' u':''}${here?' here':''}"${lock?'':` draggable="true"`} data-id="${ea(su.id)}"><button type="button" class="sca" data-add="${ea(su.id)}"${lock?' disabled':''} aria-label="${ea(here?'retirer '+su.pseudo+' de '+opShort(o):'affecter '+su.pseudo+' à '+opShort(o))}"><span class="vi">${esc(ini(su.pseudo))}</span><span class="vt"><b>${esc(su.pseudo)}</b><small>${esc(su.classe||su.terre||'')}</small></span>${mst(su)}${u?`<em class="tg">${esc(opShort(u))}</em>`:''}</button><button type="button" class="sci" data-s="${ea(su.id)}" aria-label="dossier de ${ea(su.pseudo)}">i</button></div>`};
+    return `<div class="cmdv dc-main"><div class="cmdh"><h4>Commandement tactique</h4>${ESCR&&ESCR.sur?`<span class="prog">opérations validées : <b>${ESCR.validees}/${ESCR.sur}</b></span>`:''}${head}</div>
+<div class="cmdg"><div class="cmdl">
+<div class="optabs" role="group" aria-label="escouades">${tabs}</div>
+<section class="opd${r&&r.ok!=null?(r.ok?' acc':' ref'):''}">${o.titre?`<p class="ot">${cens(o.titre)}</p>`:''}<p class="om">${cens(o.mission)}</p>
+<div class="vslots">${Array.from({length:o.taille},(_,i)=>slot(i)).join('')}</div>
 <h5>Conditions</h5><ul class="crit">${o.criteres.map(c=>`<li>${cens(c)}</li>`).join('')}</ul>
-<div class="slots">${Array.from({length:o.taille},(_,i)=>{const cur=sel[i]||'';return `<div class="slot"><select data-op="${ea(o.id)}" data-i="${i}" aria-label="${ea(o.nom)} emplacement ${i+1}"><option value="">— emplacement ${i+1}</option>${pick.map(s=>`<option value="${ea(s.id)}"${s.id===cur?' selected':''}${used[s.id]&&s.id!==cur?' disabled':''}>${esc(s.pseudo)}${used[s.id]&&s.id!==cur?' ('+esc(used[s.id])+')':''}</option>`).join('')}</select>${cur?`<button type="button" class="mini" data-s="${ea(cur)}" title="ouvrir le dossier">dossier</button><button type="button" class="mini x" data-rm="${ea(o.id)}:${i}" aria-label="retirer">✕</button>`:''}</div>`}).join('')}</div>
-${r?`<p class="res">${r.erreur?{incomplete:'Composition incomplète.',doublon:'Sujet affecté deux fois.',invalide:'Sujet non autorisé.'}[r.erreur]||'':''}${r.ok!=null?(r.ok?' <b class="okb">ACCEPTÉE</b>':' <b class="ko">REFUSÉE</b>'):''}${r.total!=null?` · conditions satisfaites : ${r.satisfaits}/${r.total}`:''}</p>`:''}</section>`}).join('')}</div>
-<div class="cmdf"><button type="button" class="auth"${!E.actif||E.faites?' disabled':''}>Authentifier les opérations</button><p class="mut cmdmsg" aria-live="polite"></p></div></div>`};
-  const onInput=e=>{const t=e.target;if(t.dataset.f){P2S[t.dataset.f]=t.value;if(t.tagName==='INPUT'){const pos=t.selectionStart;render(false);const n=document.querySelector(`.dcapp [data-f="${t.dataset.f}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}else render(false);return}
-    if(t.dataset.op&&e.type==='change'){const op=t.dataset.op,i=+t.dataset.i;ESC[op]=ESC[op]||[];ESC[op][i]=t.value;saveEsc();render(false)}};
+${r?`<p class="res">${r.erreur?{incomplete:'Composition incomplète.',doublon:'Sujet affecté deux fois.',invalide:'Sujet non autorisé.'}[r.erreur]||'':''}${r.ok!=null?(r.ok?' <b class="okb">ACCEPTÉE</b>':' <b class="ko">REFUSÉE</b>'):''}${r.total!=null?` · conditions satisfaites : ${r.satisfaits}/${r.total}`:''}</p>`:''}</section>
+<div class="cmdf"><button type="button" class="auth"${lock?' disabled':''}>Authentifier les opérations</button><p class="mut cmdmsg" aria-live="polite"></p></div></div>
+<div class="rost"><div class="rbar">${ops.map(x=>{const xs=ESC[x.id]||[];return `<button type="button" class="rbo${x.id===o.id?' on':''}" data-op="${ea(x.id)}"><b>${esc(opShort(x))}</b><span class="pips">${Array.from({length:x.taille},(_,i)=>`<em class="${xs[i]?'f':''}"></em>`).join('')}</span></button>`}).join('')}</div><div class="rh"><h5>Sujets</h5><input type="search" class="in" data-f="cq" placeholder="rechercher" value="${ea(P2S.cq||'')}" aria-label="rechercher un sujet"></div>
+<p class="mut rhint">${lock?'':`Touche un sujet pour l'affecter à <b>${esc(opShort(o))}</b>, ou fais-le glisser sur un emplacement.`}</p>
+<div class="rgrid">${L.map(card).join('')}</div></div></div></div>`};
+  const affecter=(id,idx)=>{const E=P2D.escouades;if(!E.actif||E.faites)return;const o=P2D.operations.find(x=>x.id===P2S.op);if(!o)return;
+    const cur=ESC[o.id]=(ESC[o.id]||[]).slice(0,o.taille);while(cur.length<o.taille)cur.push('');
+    if(idx==null&&cur.includes(id)){cur[cur.indexOf(id)]='';saveEsc();render(false);return}
+    if(idx==null){idx=cur.indexOf('');if(idx<0){const m=document.querySelector('.cmdmsg');if(m)m.textContent=`> ${opShort(o)} est complète. retire un sujet d'abord.`;return}}
+    P2D.operations.forEach(x=>{const a=ESC[x.id];if(a)a.forEach((v,k)=>{if(v===id)a[k]=''})});
+    cur[idx]=id;P2S.neuf=id;saveEsc();render(false);P2S.neuf=''};
+  const onInput=e=>{const t=e.target;if(t.dataset.f){P2S[t.dataset.f]=t.value;if(t.tagName==='INPUT'){const pos=t.selectionStart;render(false);const n=document.querySelector(`.dcapp [data-f="${t.dataset.f}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}else render(false);return}};
   const onBody=async e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.op){P2S.op=t.dataset.op;render(false);return}
+    if(t.dataset.add){affecter(t.dataset.add);return}
     if(t.dataset.s){nav({tab:'sujets',sujet:t.dataset.s});return}
     if(t.dataset.h){nav({tab:'arch',arch:t.dataset.h});return}
     if(t.dataset.rap){P2S.rapport=t.dataset.rap==='1';render(false);return}
