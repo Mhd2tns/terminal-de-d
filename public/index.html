@@ -1006,6 +1006,8 @@ body.tx-on{overflow:hidden}
 .refus ul{margin:0;padding:0;list-style:none}.dcbody .refus li{font:600 13px/1.7 var(--mono);color:#f3c4ba}
 .dcbody .obs{margin:0;font-size:12px}
 .pop-annot{margin:8px 0 4px}
+.dcbody p.cblk{line-height:1.9!important;word-spacing:.15em;margin-bottom:20px!important}.dcbody p.cblk .cens{line-height:1.25}
+.dcbody p.retire{font:400 clamp(22px,2vw,28px)/1.1 var(--cap)!important;letter-spacing:.06em;color:#ff5a45!important;text-shadow:0 0 18px rgba(255,70,50,.45);text-align:center;margin:26px 0 30px!important;padding:12px 0;border-top:1px solid rgba(255,90,69,.35);border-bottom:1px solid rgba(255,90,69,.35)}
 @media(prefers-reduced-motion:reduce){.vs.new,.vs.out{animation:none}.sc,.vs,.optab{transition:none}}
 </style>
 
@@ -1491,7 +1493,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const ea=t=>esc(t).replace(/"/g,'&quot;');
   // censure : les blocs █ sont déjà dans les données ; on ne fait que les styler (aucun texte caché derrière)
   const cens=t=>esc(t||'').replace(/█+/g,m=>`<span class="cens">${m}</span>`);
-  const paras=t=>String(t||'').split(/\n{2,}/).map(x=>`<p>${cens(x).replace(/\n/g,'<br>')}</p>`).join('');
+  const paras=t=>String(t||'').split(/\n{2,}/).map(x=>`<p${/^[█\s]+$/.test(x)?' class="cblk"':/^DONNÉES RETIRÉES SUR ORDRE/.test(x)?' class="retire"':''}>${cens(x).replace(/\n/g,'<br>')}</p>`).join('');
   const STATL=[['intelligence','Intelligence'],['force','Force'],['vitesse','Vitesse'],['resistance','Résistance'],['energie',"Projection d'énergie"],['combat','Combat'],['magie','Magie']];
   const SPEC={'?':'?','inconnu':'INCONNU','classifié':'CLASSIFIÉ','classifie':'CLASSIFIÉ','corrompu':'C0RR0MPU','incommensurable':'∞','nonmesurable':'NON MESURABLE'};
   let P2D=null,P2S={tab:'sujets',sujet:null,arch:null,rapport:false,q:'',fn:'',fc:'',fs:'',tri:'pseudo',aq:'',ap:'',at:'',ae:''},P2H=[];
