@@ -7,7 +7,7 @@
 module.exports = {
   bayek: {
     nomCode: 'LE DERNIER POING', nature: 'Humain', classe: 'Combattant', origine: 'Entraînement', specialisation: 'Combat à mains nues', statut: 'Corruption nécessaire',
-    stats: { intelligence: 3, force: 6, vitesse: 5, resistance: 6, energie: 1, combat: 7, magie: 1 },
+    stats: { intelligence: 4, force: 7, vitesse: 6, resistance: 7, energie: 2, combat: 7, magie: 1 },
     capacites: {
       principaux: ["A vaincu à mains nues Shang-Chi, Daredevil, Deadpool, Iron Fist, Captain America, Hulk et le Soldat de l'Hiver."],
       secondaires: ["Comprend le style d'un adversaire après un seul échange.", 'Encaisse sans reculer.'],
@@ -46,7 +46,7 @@ module.exports = {
 
   wassko: {
     nomCode: 'ARCHITECTE DU RÉEL', nature: 'Humain', classe: 'Scientifique', origine: "Pierre de l'Infini", specialisation: 'Manipulation de la réalité', statut: 'DEUXIÈME FIDÈLE · DÉJÀ À MOI',
-    stats: { intelligence: 6, force: 2, vitesse: 3, resistance: 3, energie: 7, combat: 2, magie: 4 },
+    stats: { intelligence: 7, force: 3, vitesse: 4, resistance: 5, energie: 'incommensurable', combat: 3, magie: 6 },
     capacites: {
       principaux: ['Porte la Pierre de la Réalité.', 'Peut réécrire la matière, les lois physiques et les souvenirs.'],
       secondaires: ['Calcule les conséquences avant de modifier quoi que ce soit. Presque toujours.'],
@@ -66,7 +66,7 @@ module.exports = {
 
   akumae: {
     nomCode: "L'HÉRITIER DU BARON", nature: 'Humain', classe: 'Nécromancien', origine: 'Pacte (Baron Samedi)', specialisation: 'Contrôle de la mort', statut: 'TROISIÈME FIDÈLE · DÉJÀ À MOI',
-    stats: { intelligence: 4, force: 3, vitesse: 3, resistance: 6, energie: 5, combat: 4, magie: 7 },
+    stats: { intelligence: 5, force: 5, vitesse: 5, resistance: 7, energie: 7, combat: 6, magie: 7 },
     capacites: {
       principaux: ['Marche entre les vivants et les morts.', 'Décide qui reste et qui part.'],
       secondaires: ['Peut relever une armée de défunts pour une nuit.', 'Ne craint ni les poisons ni les maladies.'],
@@ -123,7 +123,7 @@ module.exports = {
 
   jade: {
     nomCode: 'LA PREMIÈRE', nature: 'Humaine', classe: 'Scientifique', origine: 'Génie', specialisation: 'Ingénierie urbaine', statut: 'Corruption nécessaire',
-    stats: { intelligence: 7, force: 1, vitesse: 2, resistance: 2, energie: 3, combat: 1, magie: 1 },
+    stats: { intelligence: 'incommensurable', force: 1, vitesse: 2, resistance: 2, energie: 3, combat: 1, magie: 1 },
     capacites: {
       principaux: ['Ses équations ont bâti des cités entières.', 'Résout en une nuit ce que Reed Richards abandonne en un an.'],
       secondaires: ['Repère la faille d\'une structure en un regard.'],
@@ -142,7 +142,7 @@ module.exports = {
 
   nawarma: {
     nomCode: 'PATIENT ZÉRO', nature: 'Mutant', classe: 'Leader', origine: 'Mutation', specialisation: 'Influence mutante', statut: 'Corruption nécessaire',
-    stats: { intelligence: 5, force: 3, vitesse: 3, resistance: 5, energie: 4, combat: 4, magie: 1 },
+    stats: { intelligence: 6, force: 4, vitesse: 4, resistance: 6, energie: 6, combat: 5, magie: 2 },
     capacites: {
       principaux: ['Premier porteur connu du gène X.', 'Réveille le gène X dormant chez ceux qu\'il touche.'],
       secondaires: ['Toute une lignée mutante descend de lui et l\'écoute.'],
@@ -161,7 +161,7 @@ module.exports = {
 
   yessiii: {
     nomCode: 'LE MUR', nature: 'Altéré', classe: 'Colosse', origine: 'Rayons cosmiques', specialisation: 'Défense', statut: 'Corruption nécessaire',
-    stats: { intelligence: 3, force: 6, vitesse: 2, resistance: 7, energie: 1, combat: 5, magie: 1 },
+    stats: { intelligence: 3, force: 7, vitesse: 3, resistance: 'incommensurable', energie: 1, combat: 6, magie: 1 },
     capacites: {
       principaux: ['Peau de pierre quasi indestructible.', 'Encaisse des coups capables de pulvériser une montagne.'],
       secondaires: ['Force colossale.'],
@@ -255,7 +255,7 @@ module.exports = {
 
   zakenemaru: {
     nomCode: 'LE BENJAMIN', nature: 'Élémentaire', classe: 'Doyen', origine: 'Héritage élémentaire', specialisation: 'Hydrokinésie', statut: 'Corruption nécessaire',
-    stats: { intelligence: 5, force: 3, vitesse: 4, resistance: 4, energie: 6, combat: 4, magie: 5 },
+    stats: { intelligence: 6, force: 4, vitesse: 5, resistance: 5, energie: 7, combat: 5, magie: 6 },
     capacites: {
       principaux: ["Commande l'eau sous toutes ses formes."],
       secondaires: ['Les rivières se taisent quand il passe.', 'Respire sous l\'eau.'],
@@ -275,7 +275,7 @@ module.exports = {
 
   'kaiser-mbe': {
     nomCode: 'OMEGA', nature: 'Mutant', classe: 'Observateur', origine: 'Mutation', specialisation: 'Clairvoyance', statut: 'Corruption nécessaire',
-    stats: { intelligence: 6, force: 1, vitesse: 4, resistance: 2, energie: 6, combat: 2, magie: 4 },
+    stats: { intelligence: 7, force: 2, vitesse: 4, resistance: 3, energie: 7, combat: 3, magie: 5 },
     capacites: {
       principaux: ['Champ de vision de niveau OMEGA : passé, présent, et ce qui vient.'],
       secondaires: ['Aucun mouvement ne lui échappe dans un rayon de plusieurs kilomètres.'],
@@ -294,7 +294,7 @@ module.exports = {
 
   skull: {
     nomCode: 'LA BATTE', nature: 'Humain', classe: 'Combattant', origine: 'Rue', specialisation: 'Frappe lourde', statut: 'Corruption nécessaire',
-    stats: { intelligence: 3, force: 6, vitesse: 4, resistance: 5, energie: 1, combat: 6, magie: 1 },
+    stats: { intelligence: 3, force: 7, vitesse: 5, resistance: 6, energie: 1, combat: 7, magie: 1 },
     capacites: {
       principaux: ['Brise des boucliers réputés indestructibles.'],
       secondaires: ['Ne recule jamais.', 'Caracas tremble encore à son nom.'],
@@ -313,7 +313,7 @@ module.exports = {
 
   bennyuf: {
     nomCode: 'VISÉE ABSOLUE', nature: 'Humain', classe: 'Tireur', origine: 'Entraînement', specialisation: 'Précision', statut: 'Corruption nécessaire',
-    stats: { intelligence: 4, force: 2, vitesse: 5, resistance: 3, energie: 1, combat: 6, magie: 1 },
+    stats: { intelligence: 5, force: 3, vitesse: 6, resistance: 3, energie: 1, combat: 7, magie: 1 },
     capacites: {
       principaux: ['Ne manque jamais sa cible. Flèche, balle ou pièce lancée.'],
       secondaires: ['Calcule le vent, la distance et le mouvement sans y penser.'],
@@ -388,7 +388,7 @@ module.exports = {
 
   'jeddzeh-remi': {
     nomCode: 'LE TRAITÉ', nature: 'Mutant', classe: 'Élémentaire', origine: 'Mutation', specialisation: 'Contrôle marin', statut: 'Corruption nécessaire',
-    stats: { intelligence: 4, force: 5, vitesse: 4, resistance: 5, energie: 6, combat: 4, magie: 2 },
+    stats: { intelligence: 5, force: 6, vitesse: 5, resistance: 6, energie: 7, combat: 5, magie: 3 },
     capacites: {
       principaux: ["Contrôle l'eau et tous les animaux marins."],
       secondaires: ['Coule des flottes sans lever la main.'],
@@ -406,7 +406,7 @@ module.exports = {
 
   malcolm: {
     nomCode: "L'ÉLÈVE", nature: 'Humain', classe: 'Mage', origine: 'Magie du Chaos', specialisation: 'Altération de la réalité', statut: 'Corruption nécessaire',
-    stats: { intelligence: 6, force: 1, vitesse: 3, resistance: 3, energie: 6, combat: 2, magie: 7 },
+    stats: { intelligence: 7, force: 2, vitesse: 4, resistance: 4, energie: 7, combat: 3, magie: 'incommensurable' },
     capacites: {
       principaux: ['Réécrit la réalité d\'un geste, sans en payer le prix.'],
       secondaires: ['Formé par Wanda Maximoff, qui n\'a jamais eu d\'autre élève.', 'Lit les grimoires dans toutes les langues.'],
@@ -425,7 +425,7 @@ module.exports = {
 
   mickysh: {
     nomCode: "L'AÎNÉ", nature: 'Élémentaire', classe: 'Doyen', origine: 'Héritage élémentaire', specialisation: 'Électrokinésie', statut: 'Corruption nécessaire',
-    stats: { intelligence: 5, force: 4, vitesse: 6, resistance: 4, energie: 7, combat: 4, magie: 5 },
+    stats: { intelligence: 5, force: 5, vitesse: 7, resistance: 5, energie: 7, combat: 6, magie: 6 },
     capacites: {
       principaux: ['La foudre dans les veines.', 'Fend le ciel en deux quand il s\'énerve.'],
       secondaires: ['Se déplace à la vitesse de l\'éclair sur de courtes distances.'],
@@ -444,7 +444,7 @@ module.exports = {
 
   moonstoness: {
     nomCode: "L'ÉLUE DE KHONSHU", nature: 'Humaine', classe: 'Justicière', origine: 'Divine', specialisation: 'Combat nocturne', statut: 'Corruption nécessaire',
-    stats: { intelligence: 4, force: 4, vitesse: 5, resistance: 5, energie: 4, combat: 6, magie: 5 },
+    stats: { intelligence: 5, force: 6, vitesse: 6, resistance: 6, energie: 5, combat: 7, magie: 6 },
     capacites: {
       principaux: ['Choisie par Khonshu, le dieu de la lune.', 'Frappe ceux qui marchent la nuit.'],
       secondaires: ['Sa force augmente avec la pleine lune.', 'Invisible dans l\'obscurité totale.'],
@@ -464,7 +464,7 @@ module.exports = {
 
   nirm: {
     nomCode: 'DÉTONATEUR', nature: 'Altéré', classe: 'Démolisseur', origine: 'Morsure', specialisation: 'Explosifs biologiques', statut: 'Corruption nécessaire',
-    stats: { intelligence: 3, force: 4, vitesse: 6, resistance: 3, energie: 5, combat: 4, magie: 1 },
+    stats: { intelligence: 3, force: 5, vitesse: 7, resistance: 4, energie: 7, combat: 5, magie: 1 },
     capacites: {
       principaux: ['Chaque toile est une charge explosive.', 'Chaque saut est un détonateur.'],
       secondaires: ['Agilité et réflexes d\'araignée.'],
@@ -483,7 +483,7 @@ module.exports = {
 
   oka: {
     nomCode: 'LE CADET', nature: 'Élémentaire', classe: 'Doyen', origine: 'Héritage élémentaire', specialisation: 'Pyrokinésie', statut: 'Corruption nécessaire',
-    stats: { intelligence: 3, force: 5, vitesse: 4, resistance: 4, energie: 7, combat: 5, magie: 4 },
+    stats: { intelligence: 3, force: 6, vitesse: 5, resistance: 5, energie: 7, combat: 6, magie: 5 },
     capacites: {
       principaux: ['Commande le feu.', 'Ne réfléchit pas : il embrase.'],
       secondaires: ['Insensible à la chaleur.'],
@@ -502,7 +502,7 @@ module.exports = {
 
   leiman: {
     nomCode: 'LE BOURREAU', nature: 'Humain', classe: 'Exécuteur', origine: 'Héros déchu', specialisation: 'Sentences', statut: 'Corruption nécessaire',
-    stats: { intelligence: 4, force: 5, vitesse: 4, resistance: 6, energie: 5, combat: 6, magie: 4 },
+    stats: { intelligence: 5, force: 6, vitesse: 5, resistance: 7, energie: 6, combat: 7, magie: 5 },
     capacites: {
       principaux: ['A tué Hydaelyn de ses propres mains.', 'Distribue les timeouts comme des sentences.'],
       secondaires: ['Plus de cent sentences à son actif.'],
@@ -557,7 +557,7 @@ module.exports = {
 
   sadek: {
     nomCode: 'LE SILENCE', nature: 'Inhumain', classe: 'Artiste', origine: 'Brumes terrigènes', specialisation: 'Voix destructrice', statut: 'Corruption nécessaire',
-    stats: { intelligence: 4, force: 2, vitesse: 3, resistance: 4, energie: 7, combat: 2, magie: 1 },
+    stats: { intelligence: 4, force: 3, vitesse: 3, resistance: 5, energie: 'incommensurable', combat: 3, magie: 1 },
     capacites: {
       principaux: ['Un murmure suffit à raser un quartier.'],
       secondaires: ['Communique par gestes. Il ne parle plus.'],
