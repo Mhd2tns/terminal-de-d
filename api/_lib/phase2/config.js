@@ -13,8 +13,8 @@ module.exports = {
 
   // Transmission vidéo prioritaire
   transmission: {
-    src: '',            // fichier dans public/, ex. 'transmission-d-7f3k.mp4' (vide = pas encore fournie)
-    dureeMin: PROD ? 60 : 8,   // secondes minimales entre le lancement et la fin (≈ durée de la vidéo moins une marge)
+    src: 'tx-13ccba0e111e.mp4',   // vidéo « 3 Opérations » (64 s, ré-encodée pour le web)
+    dureeMin: 58,   // secondes minimales entre le lancement et la fin (vidéo de 64 s, marge pour le chargement)
   },
 
   // Commandement tactique : déverrouillage du fragment II

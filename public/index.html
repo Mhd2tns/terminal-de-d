@@ -538,6 +538,33 @@ body.disco::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:non
 .txp{position:fixed;inset:0;z-index:2000;background:#000;display:grid;place-items:center}
 .txp video{width:100vw;height:100vh;height:100dvh;object-fit:contain;background:#000;display:block}
 .txp video::-webkit-media-controls{display:none!important}
+.txp video{pointer-events:none;-webkit-touch-callout:none;user-select:none}
+.txp video::-webkit-media-controls-enclosure,.txp video::-webkit-media-controls-panel,.txp video::-webkit-media-controls-start-playback-button,.txp video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
+.txg{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen}
+.txg i{position:absolute;left:0;right:0;height:9%;background:linear-gradient(90deg,rgba(255,40,80,.55),rgba(40,255,140,.35),rgba(60,160,255,.55));opacity:0}
+.txp.glitch .txg{opacity:1;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px);animation:txgl 2s steps(1,end) forwards}
+.txp.glitch .txg i:nth-child(1){animation:txbar 2s steps(1,end) forwards}
+.txp.glitch .txg i:nth-child(2){animation:txbar 2s steps(1,end) -.33s forwards}
+.txp.glitch .txg i:nth-child(3){animation:txbar 2s steps(1,end) -.71s forwards}
+.txp.glitch video{animation:txvid 2s steps(1,end) forwards}
+@keyframes txvid{0%{filter:contrast(1.8) saturate(2.4) hue-rotate(90deg) brightness(1.3);transform:translate(-14px,0) skewX(8deg);clip-path:inset(12% 0 30% 0)}
+ 6%{filter:contrast(2) saturate(0) brightness(1.6);transform:translate(18px,4px);clip-path:inset(0 0 62% 0)}
+ 12%{filter:invert(1) hue-rotate(180deg);transform:translate(-6px,-3px) scaleY(1.04);clip-path:inset(48% 0 8% 0)}
+ 18%{filter:contrast(1.5) saturate(3) hue-rotate(-60deg);transform:translate(10px,0) skewX(-6deg);clip-path:none}
+ 24%{filter:brightness(.2);transform:none;clip-path:inset(30% 0 30% 0)}
+ 30%{filter:contrast(1.7) hue-rotate(140deg);transform:translate(-20px,2px);clip-path:inset(0 0 0 0)}
+ 38%{filter:saturate(0) contrast(2.2);transform:translate(6px,-6px) skewX(4deg);clip-path:inset(70% 0 4% 0)}
+ 46%{filter:none;transform:translate(-3px,0);clip-path:inset(0 0 40% 0)}
+ 54%{filter:contrast(1.4) saturate(2) hue-rotate(60deg);transform:translate(12px,0);clip-path:none}
+ 62%{filter:none;transform:none;clip-path:inset(20% 0 55% 0)}
+ 70%{filter:invert(.85);transform:translate(-8px,1px) skewX(3deg);clip-path:none}
+ 78%{filter:none;transform:none}
+ 86%{filter:contrast(1.3) hue-rotate(30deg);transform:translate(4px,0);clip-path:inset(0 0 12% 0)}
+ 92%,100%{filter:none;transform:none;clip-path:none}}
+@keyframes txbar{0%{opacity:1;top:8%}8%{opacity:.8;top:61%}16%{opacity:0}22%{opacity:1;top:33%;height:4%}30%{opacity:.6;top:80%}38%{opacity:0}46%{opacity:1;top:15%;height:14%}54%{opacity:0}64%{opacity:.9;top:52%;height:3%}74%{opacity:0}84%{opacity:.7;top:70%}92%,100%{opacity:0}}
+@keyframes txgl{0%{opacity:1}60%{opacity:.8}92%{opacity:.4}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.txp.glitch video,.txp.glitch .txg,.txp.glitch .txg i{animation:none}}
+
 .txn{position:absolute;top:18px;left:50%;transform:translateX(-50%);text-align:center;padding:8px 16px;border:1px solid rgba(127,224,160,.35);background:rgba(0,8,4,.7);color:#bfe6cb;font:12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;transition:opacity .8s;pointer-events:none}
 .txn b{display:block;font-weight:700;color:#d6f7e0}.txn.gone{opacity:0}
 .txc{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;color:#cfe6d6;font:15px/1.6 var(--mono);background:rgba(0,0,0,.6)}
@@ -1476,13 +1503,12 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   /* ---------- transmission vidéo prioritaire ---------- */
   const txPlay=tx=>{if(document.querySelector('.txp'))return;const revoir=!!tx.revoir;
     const o=document.createElement('div');o.className='txp';o.setAttribute('role','dialog');o.setAttribute('aria-label','Transmission prioritaire');
-    o.innerHTML=`<video playsinline webkit-playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback nofullscreen" preload="auto"></video>
-<div class="txn" role="status"><b>Transmission prioritaire</b><small>Veuillez patienter jusqu'à la fin du message.</small></div>
+    o.innerHTML=`<video playsinline webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload noplaybackrate noremoteplayback nofullscreen" preload="auto" tabindex="-1"></video>
+<div class="txg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="txc" hidden></div>${revoir?'<button type="button" class="txq">quitter</button>':''}`;
     document.body.appendChild(o);document.body.classList.add('tx-on');const m=document.querySelector('main');if(m)m.inert=true;
     o.addEventListener('contextmenu',e=>e.preventDefault());
     const v=o.querySelector('video'),c=o.querySelector('.txc');let maxT=0,fini=false;
-    setTimeout(()=>o.querySelector('.txn').classList.add('gone'),5500);
     const close=()=>{o.remove();document.body.classList.remove('tx-on');if(m)m.inert=false};
     const center=(html,btn,fn)=>{c.hidden=false;c.innerHTML=html+(btn?`<button type="button">${btn}</button>`:'');const b=c.querySelector('button');if(b)b.onclick=()=>{c.hidden=true;fn()}};
     const go=()=>{v.playbackRate=1;const p=v.play();if(p)p.catch(()=>center('<p>La lecture automatique a été bloquée par le navigateur.</p>','Lancer la transmission',go))};
@@ -1500,6 +1526,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     v.addEventListener('seeking',()=>{if(v.currentTime>maxT+.5)v.currentTime=maxT});
     v.addEventListener('ratechange',()=>{if(v.playbackRate!==1)v.playbackRate=1});
     v.addEventListener('pause',()=>{if(!v.ended&&!fini&&c.hidden)center('<p>Transmission en pause.</p>','Reprendre',go)});
+    let gl=false;v.addEventListener('playing',()=>{if(gl)return;gl=true;if(reduce)return;o.classList.add('glitch');setTimeout(()=>o.classList.remove('glitch'),2000)});
     v.addEventListener('ended',end);
     v.addEventListener('error',()=>center('<p class="ko">Erreur de chargement de la transmission.</p>','Réessayer',()=>{v.load();go()}));
     go()};
