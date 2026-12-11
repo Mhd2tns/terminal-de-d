@@ -54,7 +54,7 @@ const donnees = b => {
 };
 
 // ---------- validation des escouades (serveur uniquement) ----------
-const valeur = (d, stat) => { const v = d && d.stats ? d.stats[stat] : null; return typeof v === 'number' ? v : null; };
+const valeur = (d, stat) => { const v = d && d.stats ? d.stats[stat] : null; return typeof v === 'number' ? v : norm(v) === 'incommensurable' ? 99 : null; };
 const relie = (a, b, type) => {
   const t = norm(type);
   const r = (x, y) => ((PERSOS[x] && PERSOS[x].relations) || []).some(l => l.id === y && norm(l.type) === t);
