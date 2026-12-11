@@ -19,8 +19,10 @@ const DOSSIER_NASS = { classifie: true, titre: 'TERRE-001 — DOSSIER CONFIDENTI
 
 const commande = q => {
   if (!cfg.commande.actif) return false;
-  const k = norm(q);
-  return !!k && cfg.commande.mots.some(w => norm(w) === k);
+  // comparaison stricte : majuscules, accents et espaces ignorés, ponctuation conservée (« / » obligatoire)
+  const st = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s_\-]/g, '');
+  const k = st(q);
+  return !!k && cfg.commande.mots.some(w => st(w) === k);
 };
 
 const statut = b => ({ tx: !!b.tx && !b.dc, dc: !!b.dc, ...(b.tx || b.dc ? { src: cfg.transmission.src || '' } : {}) });
