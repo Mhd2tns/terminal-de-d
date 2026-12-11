@@ -28,5 +28,5 @@ module.exports = {
   },
 
   // Données de démonstration : uniquement hors production
-  demo: !PROD,
+  demo: false,  // données définitives en place : la démo n'est plus chargée
 };

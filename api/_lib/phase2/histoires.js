@@ -1,16 +1,111 @@
 // ================================================================
-//  ARCHIVES MULTIVERSELLES DÉFINITIVES — à remplir (prochain prompt)
-//  Chaque histoire est écrite une seule fois : elle apparaît automatiquement
-//  dans le dossier de chaque personnage impliqué.
-//
-//  {
-//    id: 'AM-001', titre: '', personnages: ['bayek', 'fujiwara'], terre: 'Terre-1037', type: 'Affrontement',
-//    resume: '…',                                   // version synthétique (suffit pour les escouades)
-//    donnees: [ ['Durée', '3 jours'], ['Bilan', '…'] ],
-//    relations: [ { a: 'bayek', b: 'fujiwara', type: 'Respect mutuel' } ],
-//    rapport: '…',                                  // rapport intégral (facultatif, jamais tronqué)
-//    annotation: '…',                               // annotation personnelle de D.
-//  }
-//  Censure : écrire directement les blocs █████ dans les textes. Aucune version non censurée n'est stockée.
+//  ARCHIVES MULTIVERSELLES DÉFINITIVES — 13 archives.
+//  Chaque histoire apparaît automatiquement dans le dossier de chaque personnage impliqué.
+//  Censure : les blocs █ sont écrits directement ici. Aucune version non censurée n'est stockée.
 // ================================================================
-module.exports = [];
+module.exports = [
+  {
+    id: 'AM-001', titre: 'Le Banquet de Saint-Denis', personnages: ['bayek', 'yessiii', 'fujiwara'], terre: 'Terre-974', type: 'Affrontement',
+    resume: "Bayek et Yessiii se sont affrontés sur le front de mer de Saint-Denis. Aucun des deux n'a cédé. Fujiwara a mis fin au combat avec une marmite de rougail saucisse.",
+    donnees: [['Durée du combat', '4 heures'], ['Coups portés par Bayek', '1 312'], ['Recul de Yessiii', '0 cm'], ['Assiettes servies', '3'], ['Bilan', 'Front de mer à reconstruire']],
+    relations: [{ a: 'bayek', b: 'yessiii', type: 'Respect mutuel' }, { a: 'fujiwara', b: 'bayek', type: 'Amitié' }, { a: 'fujiwara', b: 'yessiii', type: 'Amitié' }],
+    rapport: "Une incursion a déposé Bayek et Yessiii sur la même plage de Terre-974. Chacun a pris l'autre pour une menace.\n\nBayek a frappé le premier. Yessiii n'a pas bougé. Pendant quatre heures, l'un a frappé et l'autre a encaissé. Les vitres du front de mer ont éclaté à des kilomètres. Aucun des deux n'a reculé.\n\nFujiwara est sorti de sa cuisine avec une marmite et trois assiettes. Il a posé la table entre les deux combattants. Bayek a baissé les poings le premier. Yessiii s'est assis le second.\n\nIls ont mangé en silence. À la fin du repas, Bayek a dit que c'était la seule fois où sa main avait eu mal. Yessiii a demandé une deuxième assiette.\n\nDepuis, les trois se retrouvent à Saint-Denis une fois par an.",
+    annotation: "Trois sujets que rien n'arrête, sauf un repas. Si je contrôle la marmite, je contrôle les deux autres.",
+  },
+  {
+    id: 'AM-002', titre: 'Le Conseil des Trois Doyens', personnages: ['zakenemaru', 'mickysh', 'oka'], terre: 'Terre-0333', type: 'Conseil',
+    resume: "MickySH a convoqué le Conseil des Trois Doyens après l'effondrement d'une Terre voisine. Oka a mis le feu à la salle, Zakenemaru l'a éteint. Le Conseil a juré que les trois Doyens ne se sépareraient plus jamais.",
+    donnees: [['Convoqué par', 'MickySH'], ["Durée de l'orage", '███ jours'], ['Incendies', '1 (éteint)'], ['Décision', 'Les trois Doyens agiront ensemble ou pas du tout']],
+    relations: [{ a: 'mickysh', b: 'zakenemaru', type: 'Fraternité' }, { a: 'mickysh', b: 'oka', type: 'Fraternité' }, { a: 'oka', b: 'zakenemaru', type: 'Fraternité' }],
+    rapport: "Le Conseil des Trois Doyens ne se réunit qu'à l'appel de l'aîné. MickySH l'a convoqué le jour où une Terre voisine s'est effacée du ciel.\n\nOka a parlé le premier. Il voulait frapper avant d'être frappé. La table a pris feu avant la fin de sa phrase. Zakenemaru a éteint l'incendie sans se lever.\n\nMickySH a laissé passer un long silence. Puis il a parlé, et l'orage qui grondait au-dessus du temple s'est arrêté net.\n\nLa décision tient en une ligne : les trois Doyens agiront ensemble ou n'agiront pas. Aucun des trois ne quittera Terre-0333 sans les deux autres.\n\nLe serment a été gravé dans la pierre du temple. La pierre a ████████.",
+    annotation: "Ce qu'on demande à l'un, on le demande aux trois. Ils ne se sépareront jamais. Je ne le leur demanderai pas.",
+  },
+  {
+    id: 'AM-003', titre: 'La Querelle des Marées', personnages: ['jeddzeh-remi', 'zakenemaru'], terre: 'Terre-0071', type: 'Affrontement',
+    resume: "Zakenemaru a voulu calmer une tempête au large de Terre-0071. Jeddzeh l'a pris comme une intrusion. Les deux maîtres de l'eau se sont disputé la mer pendant une nuit entière.",
+    donnees: [['Durée', '1 nuit'], ['Navires coulés', '0 (évacués par les dauphins)'], ['Vainqueur', 'Non déterminé'], ['Avis de Namor', '« Qu\'ils se noient tous les deux. »']],
+    relations: [{ a: 'jeddzeh-remi', b: 'zakenemaru', type: 'Rivalité' }],
+    rapport: "Une tempête née d'une incursion menaçait les côtes de Terre-0071. Zakenemaru est arrivé avant que quiconque l'appelle et a figé les vagues.\n\nJeddzeh a vu sa mer se taire sans son accord. Il a lâché ses requins, puis la marée. Zakenemaru a répondu en suspendant l'océan au-dessus de la baie.\n\nToute la nuit, la mer a hésité entre deux maîtres. Les animaux marins ont évacué les équipages des navires pour les mettre à l'abri.\n\nAu matin, la tempête avait disparu. Aucun des deux ne s'en attribue le mérite. Aucun des deux n'adresse plus la parole à l'autre.",
+    annotation: "Deux maîtres de l'eau dans la même escouade, et c'est l'escouade qui coule.",
+  },
+  {
+    id: 'AM-004', titre: 'Opération Rideau de fer', personnages: ['foxeyssy', 'hoteruxiii', 'wolf'], terre: 'Terre-0076', type: 'Opération',
+    resume: "Overwatch a fait tomber ███ capitales en une nuit. Foxeyssy a planifié, HoteruXIII a remplacé les chefs d'État, Wolf a fourni le vibranium.",
+    donnees: [['Planification', 'Foxeyssy'], ['Infiltration', 'HoteruXIII'], ['Approvisionnement', 'Wolf'], ['Gouvernements renversés', '███'], ['Durée', '1 nuit']],
+    relations: [{ a: 'foxeyssy', b: 'hoteruxiii', type: 'Collaboration' }, { a: 'foxeyssy', b: 'wolf', type: 'Fournisseur' }],
+    rapport: "Foxeyssy a passé six mois à préparer une seule nuit. Chaque capitale visée devait tomber dans la même heure, pour qu'aucune ne puisse prévenir les autres.\n\nWolf a livré le vibranium nécessaire au blindage des véhicules, sans poser de question. Il a été payé d'avance.\n\nHoteruXIII a pris la place de ███ chefs d'État. Dans chaque palais, il a signé l'ordre de reddition avec la main de celui qu'il remplaçait.\n\nAu lever du soleil, Overwatch contrôlait ██████████. Foxeyssy n'a gardé aucune capitale. Il est passé à la suivante.",
+    annotation: "Un planificateur, un visage, un fournisseur. Il ne leur manquait qu'un roi à renverser. Je leur en apporte un.",
+  },
+  {
+    id: 'AM-005', titre: 'Le Pacte des Trois Fidèles', personnages: ['mhd', 'wassko', 'akumae'], terre: 'Terre-0666', type: 'Allégeance',
+    resume: "MHD, Wassko et Akumae ont prêté allégeance à D. sans qu'il ait besoin de les corrompre. Le pacte a été scellé sur Terre-0666.",
+    donnees: [['Lieu', 'Chambre noire de MHD'], ['Témoins', 'Aucun vivant'], ['Contrepartie demandée', 'Aucune'], ['Statut', 'Scellé']],
+    relations: [{ a: 'mhd', b: 'wassko', type: 'Allié' }, { a: 'mhd', b: 'akumae', type: 'Allié' }],
+    rapport: "MHD est venu le premier. Il n'a rien demandé. Il a posé son appareil sur la table et il a attendu.\n\nWassko est arrivé ensuite, la Pierre de la Réalité à la main. Il a dit qu'il avait vu ce que devenait un monde sans roi digne de ce nom. Il ne voulait pas le revoir.\n\nAkumae est entré en dernier, par une porte qui n'existait pas. Il a dit avoir lu mon nom sur une liste, de l'autre côté.\n\nMHD a pris une seule photo. Elle est rangée dans la chambre noire, avec les autres.\n\n████████████████████.",
+    annotation: "Trois fidèles. Aucun ne m'a coûté quoi que ce soit. Ce sont les seuls en qui j'ai confiance.",
+  },
+  {
+    id: 'AM-006', titre: 'La Carte Noire', personnages: ['lacro', 'malcolm'], terre: 'Terre-8013', type: 'Expédition',
+    resume: "Lacro a guidé Malcolm à travers la Dimension Noire pour retrouver un sort oublié. Ils en sont revenus tous les deux, ce qui n'était jamais arrivé.",
+    donnees: [['Durée', '██ jours (11 minutes côté Terre)'], ['Guide', 'Lacro'], ['Objet de la recherche', 'Un sort de la Sorcière Rouge'], ['Retour', '2 sur 2']],
+    relations: [{ a: 'lacro', b: 'malcolm', type: 'Collaboration' }],
+    rapport: "Malcolm cherchait un sort que Wanda Maximoff avait caché avant de lui enseigner quoi que ce soit. Il savait qu'il se trouvait dans la Dimension Noire. Il ne savait pas comment y aller.\n\nLacro a ouvert son carnet et il a tracé un chemin. Personne ne l'avait emprunté avant eux.\n\nSur place, le temps ne passait pas de la même façon. Malcolm a lu le sort à voix haute. Lacro dit que la dimension entière s'est tournée vers eux.\n\nIls sont revenus onze minutes après leur départ. Malcolm a refusé de dire ce que faisait ce sort. Lacro a ajouté une page à son carnet.",
+    annotation: "Un guide et un mage qui reviennent vivants de la Dimension Noire. C'est exactement le genre de duo qui ouvre une porte fermée.",
+  },
+  {
+    id: 'AM-007', titre: 'Le Brouillard', personnages: ['bisaac', 'taobigz', 'akumae'], terre: 'Terre-2016', type: 'Évasion',
+    resume: "Une incursion a jeté Bisaac dans le royaume de l'Entité. Il y a trouvé TaoBigz, et ils en sont sortis ensemble. Akumae est venu chercher une âme qui n'était pas là.",
+    donnees: [['Épreuves traversées', '███'], ['Survivants', '2'], ['Âmes réclamées par Akumae', '0'], ["Statut de l'Entité", 'Furieuse']],
+    relations: [{ a: 'bisaac', b: 'taobigz', type: 'Respect mutuel' }, { a: 'akumae', b: 'bisaac', type: 'Méfiance' }],
+    rapport: "L'Entité a ouvert le brouillard au moment exact où Terre-777 percutait Terre-2016. Bisaac a été aspiré dans une épreuve.\n\nTaoBigz l'attendait sur place. Il connaissait chaque piège. Bisaac avait la chance. À deux, ils ont tenu jusqu'à la dernière porte.\n\nÀ la sortie, Akumae était là. L'Entité lui avait promis une âme. Il a regardé Bisaac, puis la liste qu'il tenait à la main. Le nom n'y figurait pas.\n\nAkumae est reparti sans rien. Il dit que c'était la première fois.",
+    annotation: "Un homme que la mort ne trouve pas, un autre qui connaît toutes les sorties. Et le seul qui pourrait les arrêter est déjà à moi.",
+  },
+  {
+    id: 'AM-008', titre: 'Les Équations de Jade', personnages: ['jade', 'wassko', 'wolf'], terre: 'Terre-1961', type: 'Rivalité scientifique',
+    resume: "Wassko a voulu prouver qu'une cité de Jade pouvait tenir sans calcul, en la réécrivant avec la Pierre de la Réalité. Les tours de Jade, renforcées au vibranium de Wolf, n'ont pas bougé.",
+    donnees: [['Tours visées', '4'], ['Tours modifiées', '0'], ['Vibranium livré', '███ tonnes'], ['Réaction de Reed Richards', 'A pris des notes']],
+    relations: [{ a: 'jade', b: 'wassko', type: 'Rivalité' }, { a: 'jade', b: 'wolf', type: 'Collaboration' }],
+    rapport: "Wassko a soutenu devant le conseil scientifique de Terre-1961 que les calculs étaient inutiles : il suffisait de décider de la forme d'une ville pour qu'elle tienne.\n\nJade a proposé une démonstration sur ses propres tours. Elle avait fait renforcer leurs fondations avec le vibranium de Wolf, selon des équations qu'elle n'a jamais publiées.\n\nWassko a levé la Pierre. La réalité s'est tordue autour des tours. Les tours n'ont pas bougé.\n\nPersonne ne sait encore si c'est le métal ou les calculs qui ont résisté. Jade dit que c'est la même chose.",
+    annotation: "Une femme a battu la Pierre de la Réalité avec un crayon. Je la veux.",
+  },
+  {
+    id: 'AM-009', titre: 'Nuit sans lune', personnages: ['moonstoness', 'leiman', 'nirm'], terre: 'Terre-2828', type: 'Traque',
+    resume: "Moonstoness et Leïman ont traqué un fugitif dans une ville sans lune. NiRM s'est invité. La moitié du quartier a sauté, et le fugitif a failli s'en sortir.",
+    donnees: [['Durée', '1 nuit'], ['Immeubles détruits', '███'], ['Responsable des destructions', 'NiRM'], ['Sentence', 'Prononcée par Leïman']],
+    relations: [{ a: 'moonstoness', b: 'leiman', type: 'Collaboration' }, { a: 'moonstoness', b: 'nirm', type: 'Rancune' }, { a: 'leiman', b: 'nirm', type: 'Méfiance' }],
+    rapport: "Une nuit par an, la lune ne se lève pas sur Terre-2828. C'est cette nuit-là que le fugitif a choisie.\n\nMoonstoness l'a suivi de toit en toit. Leïman bloquait les sorties. Le plan fonctionnait.\n\nNiRM est arrivé de nulle part. Il a lancé une toile pour aider. La toile a explosé, puis l'immeuble, puis l'immeuble voisin. Le fugitif a profité de la fumée pour s'enfuir.\n\nLeïman l'a rattrapé au bout de la rue. Il a prononcé la sentence lui-même. Moonstoness n'a plus jamais adressé la parole à NiRM.",
+    annotation: "La nuit, le marteau, et une bombe qui ne sait pas où elle tombe. Les deux premiers suffiront. La bombe, je la placerai seule.",
+  },
+  {
+    id: 'AM-010', titre: 'Le Sommet de Beyrouth', personnages: ['nawarma', 'yomsito', 'catlair', 'sadek'], terre: 'Terre-961', type: 'Sommet',
+    resume: "Nawarma a réuni les représentants mutants et inhumains de plusieurs Terres. Yomsito a fait lever la salle. Sadek est resté assis. Catlair est parti avant la fin.",
+    donnees: [['Hôte', 'Nawarma'], ['Délégations', '4'], ['Discours', '2 (Nawarma, Yomsito)'], ['Mots prononcés par Sadek', '0'], ['Départ anticipé', 'Catlair']],
+    relations: [{ a: 'nawarma', b: 'yomsito', type: 'Alliance' }, { a: 'yomsito', b: 'sadek', type: 'Rivalité' }, { a: 'nawarma', b: 'catlair', type: 'Protection' }],
+    rapport: "Nawarma voulait unir les peuples mutants avant que les incursions ne les effacent un par un. Il a envoyé ses invitations à toutes les Terres qu'il pouvait atteindre.\n\nCatlair est venu, malgré son refus de quitter la Bretagne. Il s'est assis au fond, près de la porte.\n\nYomsito a pris la parole après Nawarma. La salle s'est levée avant la fin de sa première phrase. Seul Sadek est resté assis. Il a sorti son micro de son étui, l'a regardé, puis l'a rangé. Personne n'a respiré pendant ce temps-là.\n\nCatlair est parti à ce moment précis. Les caméras de sécurité de la sortie ont enregistré ██████████████.",
+    annotation: "Un fondateur, une voix, un silence et une menace. Le jour où ils parlent ensemble, le multivers écoute.",
+  },
+  {
+    id: 'AM-011', titre: 'Le Tireur et l\'Œil', personnages: ['kaiser-mbe', 'bennyuf', 'skull'], terre: 'Terre-180', type: 'Défense',
+    resume: "Kaiser_MBE a guidé BennyUF à plusieurs kilomètres de distance pendant que _Skull tenait la porte de la ville. Le siège a été levé en une heure.",
+    donnees: [['Distance du tir le plus long', '███ km'], ['Tirs manqués', '0'], ['Assaillants arrêtés à la porte', 'Tous'], ['Durée du siège', '1 heure']],
+    relations: [{ a: 'kaiser-mbe', b: 'bennyuf', type: 'Collaboration' }, { a: 'bennyuf', b: 'skull', type: 'Respect mutuel' }],
+    rapport: "Une armée venue d'une Terre mourante a encerclé la ville. Elle comptait la prendre par la porte nord.\n\n_Skull s'est posté seul devant la porte avec sa batte. Personne n'est passé.\n\nKaiser_MBE est monté au sommet de la tour de l'horloge. Il annonçait les positions avant que les soldats ne les atteignent. BennyUF tirait sur ces positions. Il n'a pas raté une seule fois.\n\nAu bout d'une heure, l'armée s'est retirée. Kaiser_MBE avait annoncé l'heure exacte de la retraite avant le premier tir.",
+    annotation: "Un œil qui voit l'avenir et une main qui ne tremble pas. Je n'ai pas besoin d'une armée : j'ai besoin d'eux.",
+  },
+  {
+    id: 'AM-012', titre: 'Incident 3451', personnages: ['shadi', '4r1j0ng'], terre: 'Terre-3451', type: 'Incident',
+    resume: "Une analyse croisée de Shadi et 4R1J0NG a été tentée depuis le terminal. Le terminal a planté. Les données récupérées sont presque entièrement illisibles.",
+    donnees: [['Indice de corruption relevé', '3451 %'], ['Analyses tentées', '2'], ['Analyses terminées', '0'], ['Sondes perdues', '3'], ['Cause', '████████']],
+    relations: [{ a: 'shadi', b: '4r1j0ng', type: 'Interférence' }],
+    rapport: "J'ai lancé les deux analyses en même temps, pour comparer les signaux. C'était une erreur.\n\nLe signal de Shadi a commencé à corrompre celui de 4R1J0NG. Le signal de 4R1J0NG a commencé à ████████ celui de Shadi. Les capteurs ont fondu à ██:██.\n\nLe dernier relevé lisible tient en une ligne :\n\nE̷R̷R̷0̷R̷ · ███ ████ ██ ███████ · ERR0R · ERR0R\n\nJe n'ai pas relancé l'analyse.",
+    annotation: "Deux anomalies. Ne jamais les placer dans la même pièce. Ne jamais les placer dans une escouade.",
+  },
+  {
+    id: 'AM-013', titre: 'Incursion de Terre-001', personnages: ['nass', 'uk0', 'kaiser-mbe'], terre: 'Terre-001', type: 'Incursion',
+    resume: "Une Terre inconnue a percuté Terre-001. Kaiser_MBE l'avait annoncé trois jours plus tôt. Nass est intervenu en utilisant ████████. UK0 était déjà sur place.",
+    donnees: [['Annoncée par', 'Kaiser_MBE (J-3)'], ['Durée', '██ minutes'], ['Relevé énergétique (Nass)', '██████'], ['Relevé énergétique (UK0)', 'Hors échelle'], ['Terre percutante', 'Effacée']],
+    relations: [{ a: 'kaiser-mbe', b: 'uk0', type: 'Angle mort' }],
+    rapport: "Kaiser_MBE a vu l'incursion trois jours avant qu'elle ait lieu. Il a prévenu le Shaddapland. Personne ne l'a cru.\n\nÀ l'heure dite, une Terre inconnue est apparue dans le ciel de Terre-001. Les relevés sont devenus inutilisables.\n\nNass est intervenu en utilisant ████████ afin de ███████████ la Terre percutante. Les témoins rapportent que son ████████ a commencé à ██████ avant que ███████████ ne disparaisse.\n\nUK0 se trouvait déjà sur place. Personne ne l'a vu arriver. Kaiser_MBE, qui regardait au même endroit, n'a vu que ███.\n\nLa Terre percutante a été effacée. Terre-001 est restée intacte. Aucun rapport ne précise lequel des deux en est responsable.",
+    annotation: "Le faux roi a survécu à une incursion. Je veux savoir comment. Je n'ai pas besoin de savoir pourquoi.",
+  },
+];
