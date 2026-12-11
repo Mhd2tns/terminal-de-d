@@ -1493,7 +1493,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const ea=t=>esc(t).replace(/"/g,'&quot;');
   // censure : les blocs █ sont déjà dans les données ; on ne fait que les styler (aucun texte caché derrière)
   const cens=t=>esc(t||'').replace(/█+/g,m=>`<span class="cens">${m}</span>`);
-  const paras=t=>String(t||'').split(/\n{2,}/).map(x=>`<p${/^[█\s]+$/.test(x)?' class="cblk"':/^DONNÉES RETIRÉES SUR ORDRE/.test(x)?' class="retire"':''}>${cens(x).replace(/\n/g,'<br>')}</p>`).join('');
+  const paras=t=>String(t||'').split(/\n{2,}/).map(x=>`<p${(x.match(/█/g)||[]).length>x.length*.6?' class="cblk"':/^DONNÉES RETIRÉES SUR ORDRE/.test(x)?' class="retire"':''}>${cens(x).replace(/\n/g,'<br>')}</p>`).join('');
   const STATL=[['intelligence','Intelligence'],['force','Force'],['vitesse','Vitesse'],['resistance','Résistance'],['energie',"Projection d'énergie"],['combat','Combat'],['magie','Magie']];
   const SPEC={'?':'?','inconnu':'INCONNU','classifié':'CLASSIFIÉ','classifie':'CLASSIFIÉ','corrompu':'C0RR0MPU','incommensurable':'∞','nonmesurable':'NON MESURABLE'};
   let P2D=null,P2S={tab:'sujets',sujet:null,arch:null,rapport:false,q:'',fn:'',fc:'',fs:'',tri:'pseudo',aq:'',ap:'',at:'',ae:''},P2H=[];
