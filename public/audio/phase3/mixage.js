@@ -10,6 +10,8 @@
      • intervalle : délai minimal (ms) entre deux lectures du même son
      • max        : lectures simultanées maximales du même son
      • ducking    : pendant ce son, la musique descend à ce facteur (0 = pas de ducking)
+   • groupe     : canal exclusif (ex. 'pv' : dégâts et soins ne se superposent jamais)
+   • type 'musique' : une seule musique audible à la fois ; boucle: false = jouée une fois
    • correction: 'auto' : la sonie est estimée dans le navigateur au chargement du fichier
                           (même cible, mêmes limites). Pratique pour un fichier ajouté plus tard ;
                           remplacer ensuite par une valeur fixe si besoin.
@@ -24,6 +26,8 @@ window.P3MIX = {
   effets: 1.0,            // volume du bus effets au premier lancement
   cibleLUFS: -16.0,
   fonduMusique: 1.5,      // s, fondu par défaut entre deux musiques
+  // musique étouffée pendant les répliques de Nass en combat (filtre passe-bas sur la musique seule)
+  etouffe: { frequence: 700, volume: 0.75, entree: 0.25, sortie: 0.3 },
   // limiteur de sécurité sur la sortie : agit surtout sur les pics (superpositions)
   limiteur: { seuil: -10, genou: 6, ratio: 10, attaque: 0.003, relache: 0.25, sortie: 0.85 },
   sons: {
@@ -32,15 +36,15 @@ window.P3MIX = {
     alarm:          { fichier: 'ALARM.mp3', type: 'effet', volume: 0.30, correction: -14.3, lufs: -1.7, crete: 1.8, coupure: 7, intervalle: 30000, max: 1, ducking: 0 },   // alarme : une seule fois, aux premières erreurs critiques du piratage, 7 s maximum, coupée à l'ouverture du canal
     glitch:         { fichier: 'GLITCH.mp3', type: 'effet', volume: 0.25, correction: +6.0, lufs: -26.7, crete: -1.8, duree: 4.8, intervalle: 2500, max: 1, ducking: 0.7 },   // glitchs critiques (4,8 s) : au plus un toutes les 2,5 s
     voix:           { fichier: 'VOIX_DIALOGUE.mp3', type: 'effet', volume: 0.20, correction: +6.0, lufs: -24.3, crete: -12.7, intervalle: 0, max: 1, ducking: 0 },   // babillage joué en boucle pendant l'écriture de chaque réplique
-    confrontation:  { fichier: 'dialogue.mp3', type: 'musique', volume: 0.18, correction: 'auto', intervalle: 0, max: 1, ducking: 0 },   // OST du dialogue Nass / D. (à fournir) : fondu d'entrée, boucle, fondu de sortie d'1 s
+    confrontation:  { fichier: 'THREATENING_DIALOGUE_THEME.mp3', type: 'musique', volume: 0.18, correction: +1.1, lufs: -17.1, crete: 0.3, duree: 171.0, intervalle: 0, max: 1, ducking: 0 },   // OST du dialogue Nass / D. : fondu d'entrée, boucle, fondu de sortie d'1 s
     boss:           { fichier: 'BOSS_THEME.mp3', type: 'musique', volume: 0.35, correction: -1.8, lufs: -14.2, crete: -4.7, duree: 52.9, intervalle: 0, max: 1, ducking: 0 },   // musique du combat (boucle)
-    hit:            { fichier: 'PERTE_PV.mp3', type: 'effet', volume: 0.30, correction: -5.6, lufs: -10.4, crete: 0.2, duree: 0.8, intervalle: 350, max: 1, ducking: 0.75 },   // dégâts : jamais deux à la fois
+    hit:            { fichier: 'PERTE_PV.mp3', type: 'effet', volume: 0.30, correction: -5.6, lufs: -10.4, crete: 0.2, duree: 0.8, intervalle: 350, max: 1, ducking: 0.75, groupe: 'pv' },   // dégâts : jamais deux à la fois
     shield:         { fichier: 'GAIN_SHIELD.mp3', type: 'effet', volume: 0.25, correction: -10.1, lufs: -5.9, crete: -0.0, duree: 0.5, intervalle: 300, max: 1, ducking: 0 },   // bouclier
     attack:         { fichier: 'GAIN_DONNEE.mp3', type: 'effet', volume: 0.40, correction: -8.4, lufs: -7.6, crete: 0.2, duree: 1.4, intervalle: 500, max: 1, ducking: 0.6 },   // contre-attaque réussie
     phase_complete: { fichier: 'LEVEL_CLEAR.mp3', type: 'effet', volume: 0.30, correction: -3.0, lufs: -13.0, crete: -1.3, duree: 6.2, intervalle: 1500, max: 1, ducking: 0.5 },   // phase validée
-    restauration:   { fichier: 'GAIN_VIE.mp3', type: 'effet', volume: 0.25, correction: -7.0, lufs: -9.0, crete: 0.3, duree: 1.7, intervalle: 1500, max: 1, ducking: 0 },   // intégrité restaurée (nouvelle tentative de phase)
-    defeat:         { fichier: 'GAME_OVER.mp3', type: 'effet', volume: 0.30, correction: +6.0, lufs: -28.8, crete: -18.0, duree: 5.7, intervalle: 1500, max: 1, ducking: 0.35 },   // défaite (intégrité à 0)
-    victory:        { fichier: 'victory.mp3', type: 'effet', volume: 0.40, correction: 'auto', intervalle: 3000, max: 1, ducking: 0.3 },   // victoire : fichier à fournir
+    soin:           { fichier: 'GAIN_VIE.mp3', type: 'effet', volume: 0.25, correction: -7.0, lufs: -9.0, crete: 0.3, duree: 1.7, intervalle: 200, max: 1, ducking: 0, groupe: 'pv' },   // bulle de soin récupérée
+    defeat:         { fichier: 'GAME_OVER.mp3', type: 'musique', boucle: false, volume: 0.30, correction: +6.0, lufs: -28.8, crete: -18.0, duree: 5.7, intervalle: 0, max: 1, ducking: 0 },   // musique de défaite (une fois), remplace la musique du combat
+    victory:        { fichier: 'victory.mp3', type: 'musique', boucle: false, volume: 0.40, correction: 'auto', intervalle: 0, max: 1, ducking: 0 },   // musique de victoire (à fournir) : uniquement quand le contrôle de Nass atteint 0 %
     interface:      { fichier: 'interface.mp3', type: 'effet', volume: 0.15, correction: 'auto', intervalle: 120, max: 2, ducking: 0 },   // clics des boutons du protocole : fichier à fournir
   },
 };

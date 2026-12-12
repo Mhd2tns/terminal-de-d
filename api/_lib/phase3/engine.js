@@ -2,8 +2,11 @@
    PHASE III — PROTOCOLE DE REPRISE : moteur de combat déterministe (tour par tour).
    Le MÊME fichier tourne dans le navigateur (affichage) et sur le serveur
    (re-simulation du journal d'actions pour valider une phase).
-   Déroulé d'une phase : deux tours. Un tour = salve de Nass (esquive, bouclier E)
-   → ouverture (jauge, Espace dans la zone verte) → contre-attaque (−10 % de contrôle).
+   Déroulé d'une phase : parole de Nass → salve (esquive, bouclier E) → ouverture (jauge,
+   Espace dans la zone verte) → contre-attaque (−10 % de contrôle) → parole → seconde salve…
+   La parole n'a pas de durée fixe : elle se termine quand la page envoie le signal « suite »
+   (fin de la réplique), enregistré dans le journal ; le serveur rejoue donc la même durée.
+   Les cinq phases restent des checkpoints validés par le serveur, enchaînés sans interruption.
    Règles de déterminisme : pas temporel fixe, aléatoire à graine, et uniquement
    des opérations IEEE exactes (+ - * / sqrt floor) : pas de Math.sin/cos/pow/random.
    La difficulté est identique pour tous : aucune adaptation après des échecs.
@@ -25,6 +28,16 @@
       invulnerabilite: 0.8,  // s après un impact
     },
     degats: { projectile: 15, laser: 20 },     // points d'intégrité perdus par impact
+    // bulles de soin : [minimum, maximum] par phase (deux salves), apparition pendant les salves
+    soins: {
+      parPhase: [[0, 0], [0, 0], [0, 1], [1, 2], [2, 3]],
+      pv: 15,                // points d'intégrité rendus (plafond : pv maximum)
+      vie: 5,                // s avant disparition
+      rayon: 11,             // rayon de la bulle
+      distanceMin: 110,      // distance minimale au joueur à l'apparition (il faut aller la chercher)
+      fenetre: [0.3, 0.85],  // moment d'apparition dans la salve (fraction de sa durée)
+    },
+    rampe: 0.5,              // seconde salve d'une phase : vitesse et densité à mi-chemin du palier suivant
     bouclier: {
       duree: 1.5,            // s de protection (touche E)
       parSalve: 1,           // utilisations par salve ; recharge au début de la salve suivante
@@ -36,7 +49,8 @@
       pauseVague: 0.12,      // pause entre deux vagues (s)
       margeFin: 1.2,         // aucune nouvelle vague si la salve se termine dans moins de … s
       apparition: 0.35,      // apparition de la jauge avant que le curseur parte (s)
-      impact: 1.3,           // animation de la contre-attaque (s)
+      impact: 1.0,           // animation de la contre-attaque, courte respiration (s)
+      paroleMax: 30,         // une parole se termine d'elle-même après … s (sécurité)
     },
     contreAttaque: {
       degats: 100,           // contrôle retiré par contre-attaque réussie, en dixièmes de % (100 = 10 %)
@@ -81,14 +95,14 @@
   const abs = v => v < 0 ? -v : v;
 
   /* ---------------- création d'une tentative ---------------- */
-  const BIT = { haut: 1, bas: 2, gauche: 4, droite: 8, attaque: 16, bouclier: 32 };
+  const BIT = { haut: 1, bas: 2, gauche: 4, droite: 8, attaque: 16, bouclier: 32, suite: 64 };
 
   function creer(numPhase, seed) {
     const ph = CFG.phases[numPhase - 1];
     if (!ph) throw new Error('phase inconnue');
     const A = CFG.arene, Bx = CFG.boite, T = CFG.tps;
     const x0 = (A.w - Bx.w) / 2, y0 = (A.h - Bx.h) / 2 + 20;
-    return {
+    const s = {
       ph, n: numPhase, R: rng(seed), t: 0, etat: 'jeu',
       x0, y0, x1: x0 + Bx.w, y1: y0 + Bx.h,
       j: { x: x0 + Bx.w / 2, y: y0 + Bx.h / 2, pv: CFG.joueur.pv, inv: 0, bt: 0, bu: 0 },
@@ -98,20 +112,60 @@
       a: [],      // annonces circulaires { x, y, fin }
       q: [],      // apparitions programmées { at, f }
       ctl: ph.controle[0] * 10, fin: ph.controle[1] * 10,   // contrôle de Nass en dixièmes de %
-      mode: 'salve', debut: 0, tour: 1, blocage: 0,
-      salveFin: Math.round(ph.salve * T), prochaine: Math.round(CFG.tour.premiereVague * T),
+      mode: 'parole', debut: 0, tour: 1, blocage: 0, salveDebut: 0,
+      salveFin: 0, prochaine: 0, vit: ph.vitesse, dens: ph.densite,
+      o: [],      // bulles de soin { x, y, fin }
+      soins: [],  // apparitions prévues [salve, fraction]
       derniere: '', nouveau: ph.nouveau.slice(),
       jauge: null,           // { x } position du curseur pendant l'ouverture (0..1)
-      ev: [], stats: { coups: 0, rates: 0 },
+      ev: [], stats: { coups: 0, rates: 0, soins: 0 },
     };
+    // bulles de soin de la phase : nombre et moments tirés une fois pour toutes
+    const [mn, mx] = CFG.soins.parPhase[numPhase - 1] || [0, 0], R = s.R, F = CFG.soins.fenetre;
+    const nbSoins = mn + Math.floor(R() * (mx - mn + 1));
+    for (let k = 0; k < nbSoins; k++) s.soins.push([1 + Math.floor(R() * CFG.tour.salvesParPhase), F[0] + R() * (F[1] - F[0])]);
+    return s;
+  }
+  // vitesse et densité d'une salve : palier de la phase, puis rampe vers le palier suivant
+  function multiplicateurs(s) {
+    const ph = s.ph, suiv = CFG.phases[s.n] || { vitesse: ph.vitesse * 1.08, densite: ph.densite * 1.1 };
+    const r = s.tour > 1 ? CFG.rampe : 0;
+    s.vit = ph.vitesse + (suiv.vitesse - ph.vitesse) * r;
+    s.dens = ph.densite + (suiv.densite - ph.densite) * r;
+  }
+  function debutSalve(s) {
+    const T = CFG.tps;
+    multiplicateurs(s);
+    s.mode = 'salve'; s.debut = s.t + 1; s.salveDebut = s.t + 1; s.jauge = null; s.j.bu = 0;
+    s.salveFin = s.t + 1 + Math.round(s.ph.salve * T); s.prochaine = s.t + 1 + Math.round(CFG.tour.premiereVague * T);
+    s.j.x = (s.x0 + s.x1) / 2; s.j.y = (s.y0 + s.y1) / 2;
+    s.ev.push({ e: 'salve', tour: s.tour });
+  }
+  function soins(s) {
+    const S = CFG.soins, T = CFG.tps, j = s.j, duree = s.salveFin - s.salveDebut;
+    for (const p of s.soins) if (!p.fait && p[0] === s.tour && s.t - s.salveDebut >= Math.round(p[1] * duree)) {
+      p.fait = true;
+      let x = 0, y = 0;
+      for (let k = 0; k < 20; k++) { x = s.x0 + 24 + s.R() * (s.x1 - s.x0 - 48); y = s.y0 + 24 + s.R() * (s.y1 - s.y0 - 48); const dx = x - j.x, dy = y - j.y; if (dx * dx + dy * dy >= S.distanceMin * S.distanceMin) break; }
+      s.o.push({ x, y, fin: s.t + Math.round(S.vie * T) });
+      s.ev.push({ e: 'bulle' });
+    }
+    const r = S.rayon + CFG.joueur.rayon, garde = [];
+    for (const o of s.o) {
+      if (s.t >= o.fin) continue;
+      const dx = o.x - j.x, dy = o.y - j.y;
+      if (dx * dx + dy * dy < r * r) { const avant = j.pv; j.pv = j.pv + S.pv > CFG.joueur.pv ? CFG.joueur.pv : j.pv + S.pv; s.stats.soins++; s.ev.push({ e: 'soin', pv: j.pv - avant }); continue; }
+      garde.push(o);
+    }
+    s.o = garde;
   }
 
   /* ---------------- fabrique d'entités ---------------- */
   const tick = (s, sec) => s.t + Math.round(sec * CFG.tps);
   const plus = (s, sec, f) => s.q.push({ at: tick(s, sec), f });
   const tir = (s, x, y, vx, vy, r) => { s.b.push({ x, y, vx, vy, r: r || 7 }); };
-  const vit = (s, v) => v * s.ph.vitesse;
-  const nb = (s, base, k) => { const v = Math.floor(base * s.ph.densite * k + 0.5); return v < 1 ? 1 : v; };
+  const vit = (s, v) => v * s.vit;
+  const nb = (s, base, k) => { const v = Math.floor(base * s.dens * k + 0.5); return v < 1 ? 1 : v; };
   const annonce = (s, x, y, sec) => { s.a.push({ x, y, fin: tick(s, sec) }); s.ev.push({ e: 'avert' }); };
   // point d'émission à au moins `d` px du joueur (au moment du lancement)
   const loin = (s, d, mx, my) => {
@@ -140,7 +194,7 @@
     },
     // salves horizontales, alternativement de chaque côté
     horizontal(s, k) {
-      const R = s.R, n = nb(s, 5, k), pas = 0.5 / s.ph.vitesse, v = vit(s, 200), g0 = R() < 0.5;
+      const R = s.R, n = nb(s, 5, k), pas = 0.5 / s.vit, v = vit(s, 200), g0 = R() < 0.5;
       for (let i = 0; i < n; i++) plus(s, i * pas, () => {
         const gauche = (i % 2 === 0) === g0, c = 3;
         for (let m = 0; m < c; m++) {
@@ -152,7 +206,7 @@
     },
     // salves circulaires : anneaux annoncés, avec une ouverture
     circulaire(s, k) {
-      const R = s.R, anneaux = k < 1 ? 1 : (s.ph.densite >= 1.5 ? 3 : 2), v = vit(s, 115), av = CFG.avertissement.anneau, pas = 1.1;
+      const R = s.R, anneaux = k < 1 ? 1 : (s.dens >= 1.5 ? 3 : 2), v = vit(s, 115), av = CFG.avertissement.anneau, pas = 1.1;
       for (let a = 0; a < anneaux; a++) {
         let cx = 0, cy = 0, d0 = 0;
         plus(s, a * pas, () => { [cx, cy] = loin(s, 110, 70, 60); d0 = Math.floor(R() * 24); annonce(s, cx, cy, av); });
@@ -169,7 +223,7 @@
     },
     // spirale : un émetteur annoncé tourne et tire en continu
     spirale(s, k) {
-      const R = s.R, av = CFG.avertissement.spirale, bras = s.ph.densite >= 1.75 && k === 1 ? 3 : 2, v = vit(s, 120), dur = k < 1 ? 2.2 : 3.0, pas = 0.1;
+      const R = s.R, av = CFG.avertissement.spirale, bras = s.dens >= 1.75 && k === 1 ? 3 : 2, v = vit(s, 120), dur = k < 1 ? 2.2 : 3.0, pas = 0.1;
       const sens = R() < 0.5 ? 1 : -1, rot = 0.32 * sens;
       let cx = 0, cy = 0, a0 = 0;
       plus(s, 0, () => { [cx, cy] = loin(s, 140, 120, 80); a0 = R() * TAU; annonce(s, cx, cy, av); });
@@ -204,7 +258,7 @@
     },
     // lasers annoncés avant activation ; jamais plus de deux parallèles côte à côte
     laser(s, k) {
-      const R = s.R, n = k < 1 ? 2 : (s.ph.densite >= 1.5 ? 4 : 3), av = CFG.avertissement.laser, ep = 34, pas = 0.55 / s.ph.vitesse;
+      const R = s.R, n = k < 1 ? 2 : (s.dens >= 1.5 ? 4 : 3), av = CFG.avertissement.laser, ep = 34, pas = 0.55 / s.vit;
       let prec = null;
       for (let i = 0; i < n; i++) plus(s, i * pas, () => {
         const horiz = R() < 0.5;
@@ -222,7 +276,7 @@
     },
     // projectiles visant la position du joueur au moment du lancement
     visee(s, k) {
-      const R = s.R, n = nb(s, 6, k), pas = 0.4 / s.ph.vitesse, v = vit(s, 190), eventail = s.ph.densite >= 1.5;
+      const R = s.R, n = nb(s, 6, k), pas = 0.4 / s.vit, v = vit(s, 190), eventail = s.dens >= 1.5;
       for (let i = 0; i < n; i++) plus(s, i * pas, () => {
         const c = Math.floor(R() * 4), f = R();
         const x = c === 0 ? s.x0 - 12 : c === 1 ? s.x1 + 12 : s.x0 + f * (s.x1 - s.x0);
@@ -263,7 +317,7 @@
     s.ev.push({ e: 'coup', d, quoi });
     return true;
   }
-  function viderArene(s) { s.b = []; s.l = []; s.a = []; s.q = []; }
+  function viderArene(s) { s.b = []; s.l = []; s.a = []; s.q = []; s.o = []; }
 
   /* ---------------- un pas de simulation ---------------- */
   function pas(s, masque) {
@@ -273,7 +327,10 @@
     if (j.inv > 0) j.inv--;
     if (j.bt > 0) j.bt--;
 
-    if (s.mode === 'salve') {
+    if (s.mode === 'parole') {
+      // Nass parle : aucune attaque, aucun dégât. La salve démarre au signal « suite » de la page.
+      if (((masque & BIT.suite) && !(avant & BIT.suite)) || s.t - s.debut >= Math.round(TO.paroleMax * T)) debutSalve(s);
+    } else if (s.mode === 'salve') {
       // bouclier (sur appui de E), une fois par salve
       if ((masque & BIT.bouclier) && !(avant & BIT.bouclier) && j.bu < CFG.bouclier.parSalve && j.bt <= 0) { j.bt = Math.round(CFG.bouclier.duree * T); j.bu++; s.ev.push({ e: 'bouclier' }); }
       // déplacement (diagonales normalisées), limité à la zone d'esquive
@@ -302,6 +359,7 @@
       s.a = s.a.filter(a => s.t < a.fin);
       s.l = s.l.filter(L => s.t < L.fin);
       for (const L of s.l) if (s.t >= L.warn && cercleRect(j.x, j.y, r0 - 1, L)) blesser(s, CFG.degats.laser, 'laser');
+      soins(s);
       // fin de la salve : les projectiles disparaissent, l'ouverture apparaît
       if (s.t + 1 >= s.salveFin && j.pv > 0) { viderArene(s); j.bt = 0; s.mode = 'ouverture'; s.debut = s.t + 1; s.blocage = 0; s.jauge = { x: 0 }; s.ev.push({ e: 'ouverture' }); }
     } else if (s.mode === 'ouverture') {
@@ -320,10 +378,8 @@
     } else if (s.mode === 'impact') {
       if (s.t + 1 - s.debut >= Math.round(TO.impact * T)) {
         if (s.ctl <= s.fin) { s.t++; s.etat = 'gagne'; s.ev.push({ e: 'gagne' }); return s; }
-        s.tour++; s.mode = 'salve'; s.debut = s.t + 1; s.jauge = null; j.bu = 0;
-        s.salveFin = s.t + 1 + Math.round(ph.salve * T); s.prochaine = s.t + 1 + Math.round(TO.premiereVague * T);
-        j.x = (s.x0 + s.x1) / 2; j.y = (s.y0 + s.y1) / 2;
-        s.ev.push({ e: 'salve', tour: s.tour });
+        s.tour++; s.mode = 'parole'; s.debut = s.t + 1; s.jauge = null;
+        s.ev.push({ e: 'parole', ctl: s.ctl });
       }
     }
 
@@ -341,7 +397,7 @@
     let k = 0, m = 0;
     const max = Math.min(fin, CFG.maxSecondes * CFG.tps);
     while (s.t < max && s.etat === 'jeu') {
-      while (k < journal.length && journal[k][0] <= s.t) { m = journal[k][1] & 63; k++; }
+      while (k < journal.length && journal[k][0] <= s.t) { m = journal[k][1] & 127; k++; }
       pas(s, m); s.ev.length = 0;
     }
     return s;

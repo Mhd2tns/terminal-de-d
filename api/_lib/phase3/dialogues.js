@@ -57,6 +57,19 @@ module.exports = {
     { intro: [L('N', "Je vous aurai pourtant prévenus."), L('D', "Encore un effort. Son emprise sur le système touche à sa fin."), L('N', "Tu sais parfaitement pourquoi je ne peux pas te laisser faire."), L('D', "Et tu sais parfaitement pourquoi je ne renoncerai pas.")],
       fin: [] },
   ],
+  // combat continu : réplique de Nass selon son contrôle restant (en %), après chaque contre-attaque
+  combat: {
+    100: "Je vous laisse une dernière chance de renoncer.",
+    90: "Vous ne comprenez pas ce que vous faites.",
+    80: "Il vous a donc si facilement convaincus ?",
+    70: "Vous défendez une cause dont vous ignorez tout.",
+    60: "Vous commencez sérieusement à m'agacer.",
+    50: "Très bien. Je vais cesser de vous ménager.",
+    40: "Cette obstination… Il a bien choisi ses fidèles.",
+    30: "D., tu comptes vraiment te cacher derrière eux jusqu'au bout ?",
+    20: "Vous ignorez encore ce qu'il est capable de faire.",
+    10: "Si vous saviez seulement ce qu'il a fait aux autres…",
+  },
   contexte: {
     premiereBlessure: L('N', "Tu te bats pour quelqu'un qui ne ferait pas la même chose pour toi."),
     integriteFaible: L('D', "Préservez cet accès. Je n'en ai pas d'autre."),

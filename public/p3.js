@@ -26,6 +26,7 @@
 html.p3-rouge body>*:not(.p3l):not(.p3h):not(.toast):not(.fxo){filter:hue-rotate(-128deg) saturate(1.35) brightness(.92);transition:filter 1.6s ease}
 html.p3-vert body>*:not(.p3l):not(.p3h){transition:filter 2.6s ease}
 .p3-gyro{left:0;right:0;top:0;height:46vh;pointer-events:none;z-index:8990;background:radial-gradient(ellipse 60% 100% at 50% 0,rgba(255,30,20,.55),rgba(255,30,20,0) 70%);animation:p3gyro 1.8s ease-in-out infinite;mix-blend-mode:screen}
+.p3-gyro.fort{animation-duration:1.05s;background:radial-gradient(ellipse 70% 100% at 50% 0,rgba(255,30,20,.72),rgba(255,30,20,0) 72%)}
 .p3-gyro.lent{animation-duration:4.5s;opacity:.5}
 .p3-halo{inset:0;pointer-events:none;z-index:8991;box-shadow:inset 0 0 90px rgba(255,20,10,.45),inset 0 0 0 2px rgba(255,60,40,.35)}
 .p3-bar{left:0;right:0;height:6px;pointer-events:none;z-index:9500;background:linear-gradient(90deg,transparent,rgba(255,60,60,.5),rgba(90,255,160,.3),transparent);transform:translateX(-30px);opacity:.75}
@@ -113,6 +114,12 @@ button{font-family:inherit}
 .p3g .ctl i em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a1f17,#ff4b3e);box-shadow:0 0 14px rgba(255,60,40,.6);transition:width 1.6s ease}
 .p3g .ctl span{font:700 15px "IBM Plex Mono",monospace;color:#ff8a7a;min-width:52px;text-align:right}
 .p3g .tools{display:flex;gap:6px}.p3g .tools button{all:unset;cursor:pointer;font:600 11px "IBM Plex Mono",monospace;color:#ffc9c0;border:1px solid #6a1f17;padding:5px 9px;border-radius:3px}.p3g .tools button:hover,.p3g .tools button:focus-visible{border-color:#ff8a7a;color:#fff}
+.p3g .mid{display:flex;gap:12px;align-items:flex-start;justify-content:center}
+.p3g .nside{flex:0 0 200px;align-self:center;min-height:120px;padding:12px 12px 12px 14px;border-left:3px solid #ff3b2e;background:rgba(30,4,2,.55);border-radius:0 4px 4px 0;cursor:pointer;transition:opacity .18s}
+.p3g .nside.change{opacity:.25}
+.p3g .nside b{display:block;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.24em;color:#ff4b3e;margin-bottom:6px}
+.p3g .nside p{margin:0;font:500 14px/1.5 'Inter D',system-ui,sans-serif;color:#f3e6e4;min-height:3em}
+@media (max-width:760px){.p3g .mid{flex-direction:column;align-items:center}.p3g .nside{flex:none;width:100%;min-height:0;padding:6px 10px;align-self:stretch}.p3g .nside b{display:inline;margin-right:8px}.p3g .nside p{display:inline;font-size:12.5px;min-height:0}}
 .p3g .ar{position:relative;align-self:center;background:#000;border:1px solid #5a1610;border-radius:4px;touch-action:none}
 .p3g canvas{display:block;width:100%;height:100%}
 .p3g .ov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:20px;background:rgba(3,0,0,.82);overflow:auto}
@@ -174,8 +181,10 @@ button{font-family:inherit}
     lim.threshold.value = L.seuil ?? -10; lim.knee.value = L.genou ?? 6; lim.ratio.value = L.ratio ?? 10; lim.attack.value = L.attaque ?? 0.003; lim.release.value = L.relache ?? 0.25;
     const sortie = c.createGain(); sortie.gain.value = L.sortie ?? 0.85;             // marge avant saturation
     const general = c.createGain(), busM = c.createGain(), duck = c.createGain(), busS = c.createGain();
-    busM.connect(duck).connect(general); busS.connect(general); general.connect(lim).connect(sortie).connect(c.destination);
-    Object.assign(AUD, { ctx: c, general, busM, duck, busS });
+    const passeBas = c.createBiquadFilter(), sourdine = c.createGain();      // effet « étouffé » : musique seulement
+    passeBas.type = 'lowpass'; passeBas.frequency.value = 20000; passeBas.Q.value = 0.7;
+    busM.connect(passeBas).connect(sourdine).connect(duck).connect(general); busS.connect(general); general.connect(lim).connect(sortie).connect(c.destination);
+    Object.assign(AUD, { ctx: c, general, busM, duck, busS, passeBas, sourdine, etouffe: false });
     appliquerVol(true);
     return c;
   };
@@ -225,6 +234,8 @@ button{font-family:inherit}
     if ((AUD.last[n] !== undefined && now - AUD.last[n] < (S.intervalle || 0)) || (AUD.actifs[n] || 0) >= (S.max || 1)) return null;
     const buf = AUD.pret[n];
     if (!buf) { charger(n); return null; }                                // pas encore décodé : ignoré plutôt que joué en retard
+    // canal exclusif (dégâts / soins) : le son précédent du groupe est coupé net, jamais de superposition
+    if (S.groupe) { AUD.groupes = AUD.groupes || {}; const pr = AUD.groupes[S.groupe]; if (pr) pr.stop(25); }
     let fini = false;
     AUD.last[n] = now; AUD.actifs[n] = (AUD.actifs[n] || 0) + 1;
     const src = c.createBufferSource(); src.buffer = buf; src.loop = !!o.boucle;
@@ -236,27 +247,41 @@ button{font-family:inherit}
     src.start(t);
     const h = { stop: (ms = 120) => { if (fini) return; fini = true; const t2 = c.currentTime; g.gain.setTargetAtTime(0, t2, ms / 3000); try { src.stop(t2 + ms / 1000 + 0.05); } catch (_) {} } };
     (AUD.inst[n] = AUD.inst[n] || new Set()).add(h);
+    if (S.groupe) AUD.groupes[S.groupe] = h;
     if (o.boucle) BOUCLES.add(h);
     const coupe = o.duree || S.coupure;
     if (coupe) setTimeout(() => h.stop(o.duree ? 150 : 900), coupe * 1000);
     if (S.ducking) ducker(S.ducking, Math.min(buf.duration, 3));
     return h;
   };
-  // musique : une seule à la fois, fondu enchaîné ; niveau = fraction du volume prévu (ex. 0,5 pendant le dialogue)
+  // musique étouffée (répliques de Nass en combat) : passe-bas + baisse de volume, sur la musique seule
+  const etouffer = on => {
+    if (!AUD.ctx || AUD.etouffe === on) return;
+    AUD.etouffe = on;
+    const E = MIX.etouffe || { frequence: 700, volume: 0.75, entree: 0.25, sortie: 0.3 }, t = AUD.ctx.currentTime, d = on ? E.entree : E.sortie;
+    const f = AUD.passeBas.frequency, g = AUD.sourdine.gain;
+    f.cancelScheduledValues(t); f.setValueAtTime(f.value, t); f.exponentialRampToValueAtTime(on ? E.frequence : 20000, t + d);
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? E.volume : 1, t + d);
+  };
+  // musique : une seule audible à la fois. La précédente s'éteint complètement (fondu) avant que la suivante démarre.
+  // niveau = fraction du volume prévu. boucle: false dans mixage.js = jouée une fois (défaite, victoire).
   const musique = (n, ms, niveau = 1) => {
     ms = ms ?? MIX.fonduMusique * 1000;
     const c = ctx(); if (!c) return;
-    if (AUD.musicNom === n && AUD.music) { if (AUD.music.niv !== niveau) { AUD.music.niv = niveau; AUD.music.g.gain.setTargetAtTime(AUD.music.cible * niveau, c.currentTime, ms / 3000); } return; }
+    if (AUD.musicNom === n && (AUD.music || !n)) { if (AUD.music && AUD.music.niv !== niveau) { AUD.music.niv = niveau; AUD.music.g.gain.setTargetAtTime(AUD.music.cible * niveau, c.currentTime, ms / 3000); } return; }
     const old = AUD.music; AUD.music = null; AUD.musicNom = n;
-    if (old) { old.g.gain.setTargetAtTime(0, c.currentTime, ms / 3000); try { old.src.stop(c.currentTime + ms / 1000 * 1.6); } catch (_) {} }
+    const sortie = old ? Math.min(ms, 900) : 0;
+    if (old) { old.g.gain.cancelScheduledValues(c.currentTime); old.g.gain.setValueAtTime(old.g.gain.value, c.currentTime); old.g.gain.linearRampToValueAtTime(0, c.currentTime + sortie / 1000); try { old.src.stop(c.currentTime + sortie / 1000 + 0.02); } catch (_) {} }
     const S = reglage(n); if (!n || !S || !S.fichier) return;
-    charger(n).then(buf => {
-      if (!buf || AUD.musicNom !== n || AUD.music) return;
-      const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+    const jeton = (AUD.jetonMusique = (AUD.jetonMusique || 0) + 1);
+    Promise.all([charger(n), new Promise(r => setTimeout(r, sortie))]).then(([buf]) => {
+      if (!buf || AUD.musicNom !== n || AUD.music || jeton !== AUD.jetonMusique) return;
+      const src = c.createBufferSource(); src.buffer = buf; src.loop = S.boucle !== false;
       const g = c.createGain(); g.gain.value = 0; src.connect(g).connect(AUD.busM);
       const cible = (S.volume ?? 1) * dB(correction(n));
-      AUD.music = { src, g, cible, niv: niveau };
-      src.start(); g.gain.setTargetAtTime(cible * niveau, c.currentTime, ms / 3000);
+      const m = AUD.music = { src, g, cible, niv: niveau };
+      src.onended = () => { if (AUD.music === m) AUD.music = null; };
+      src.start(); g.gain.setTargetAtTime(cible * niveau, c.currentTime, Math.max(0.01, ms / 3000));
     });
   };
   // panneau de réglage (molette générale, musique, effets, coupure) : agit sur tous les sons du protocole
@@ -738,14 +763,6 @@ button{font-family:inherit}
   const G = {};
   const CTX = { faits: {}, dernier: 0, echecs: {}, intro: {} };
   const ROMN = n => ROM[n - 1];
-  const EXPL = {
-    1: "<p>Nass attaque par <b>salves</b>. Déplacez le noyau vert dans la zone d'esquive avec <b>ZQSD</b>, <b>WASD</b> ou les <b>flèches</b>, et survivez jusqu'à la fin de la salve.</p><p><b>E</b> active un <b>bouclier</b> pendant 1,5 s, une fois par salve. Il se recharge au début de la salve suivante.</p><p>À la fin de la salve, une <b>ouverture</b> apparaît : appuyez sur <b>Espace</b> quand le curseur passe dans la <b>zone verte</b>. Chaque contre-attaque réussie retire 10 % du contrôle de Nass. Deux salves par phase.</p>",
-    2: "<p>Nass tente d'isoler la connexion. Nouvelles attaques : <b>murs de projectiles</b> dont l'ouverture se décale d'un mur à l'autre, et <b>lasers</b> annoncés par un contour clignotant avant de s'activer.</p>",
-    3: "<p>Nouvelle attaque : <b>spirales</b> de projectiles, annoncées à l'avance. Les attaques commencent à se <b>combiner</b>.</p>",
-    4: "<p>Nass accélère, densifie ses salves et combine plus souvent ses attaques. Anticipez vos déplacements.</p>",
-    5: "<p>Dernière contre-attaque : toutes les attaques, plus rapides et plus denses, souvent combinées. Tenez bon.</p>",
-  };
-
   const construireJeu = () => {
     if (G.o) return;
     const o = el('div', 'p3l p3g');
@@ -753,16 +770,24 @@ button{font-family:inherit}
     o.innerHTML = `<div class="gw">
 <div class="gh"><div class="nm"><b>NASS</b><small>CONTRÔLE ADVERSE</small></div><div class="ctl"><i><em style="width:100%"></em></i><span>100 %</span></div>
 <div class="tools"><button type="button" class="bson" aria-label="réglages du son">♪ son</button><button type="button" class="bpz">❚❚ pause</button></div></div>
-<div class="ar"><canvas width="900" height="520" aria-label="arène du protocole de reprise"></canvas></div>
+<div class="mid"><aside class="nside" aria-live="polite"><b>NASS</b><p></p></aside><div class="ar"><canvas width="900" height="520" aria-label="arène du protocole de reprise"></canvas></div></div>
 <div class="gf"><div class="hp"><small>INTÉGRITÉ</small><i><em style="width:100%"></em></i><b>100/100</b></div>
-<div class="st"><small>PHASE</small><b class="ph">I/5</b></div><div class="st"><small>SALVE</small><b class="tr">1/2</b></div><div class="st"><small>BOUCLIER (E)</small><b class="sh ok">PRÊT</b></div>
-<div class="obj"><small>OBJECTIF</small><span class="ob"></span></div></div>
-<div class="dlg" aria-live="polite"></div></div>`;
+<div class="st"><small>BOUCLIER (E)</small><b class="sh ok">PRÊT</b></div>
+<div class="obj"><small>OBJECTIF</small><span class="ob"></span></div></div></div>`;
     const L = couche(); L.root.appendChild(o); G.host = L.host;
-    G.o = o; G.cv = o.querySelector('canvas'); G.cx = G.cv.getContext('2d'); G.ar = o.querySelector('.ar'); G.dlg = o.querySelector('.dlg');
-    G.q = s => o.querySelector(s); G.fx = { pop: [], flash: 0 };
-    G.dlg.addEventListener('click', () => { DLG.clic = true; });
-    const taille = () => { if (!G.o) return; const r = o.querySelector('.gw').getBoundingClientRect(); const libre = innerHeight * 0.97 - (r.height - G.ar.getBoundingClientRect().height) - 6; const w = Math.min(r.width - 24, libre * 900 / 520); G.ar.style.width = Math.max(280, w) + 'px'; G.ar.style.height = Math.max(160, w) * 520 / 900 + 'px'; };
+    G.o = o; G.cv = o.querySelector('canvas'); G.cx = G.cv.getContext('2d'); G.ar = o.querySelector('.ar'); G.side = o.querySelector('.nside');
+    G.q = s => o.querySelector(s); G.fx = { pop: [], flash: 0, soins: [] };
+    // cliquer sur la réplique termine instantanément son écriture
+    G.nctl = { clic: false, passer: false, pause: false };
+    G.side.addEventListener('click', () => { G.nctl.clic = true; });
+    const taille = () => {
+      if (!G.o) return;
+      const r = o.querySelector('.gw').getBoundingClientRect(), large = r.width > 760;
+      const cote = large ? G.side.getBoundingClientRect().width + 12 : 0;
+      const libre = innerHeight * 0.97 - (r.height - G.ar.getBoundingClientRect().height) - 6;
+      const w = Math.min(r.width - 24 - cote, libre * 900 / 520);
+      G.ar.style.width = Math.max(280, w) + 'px'; G.ar.style.height = Math.max(160, w) * 520 / 900 + 'px';
+    };
     G.taille = taille; addEventListener('resize', taille); taille(); setTimeout(taille, 50);
     G.q('.bpz').onclick = () => G.sim && G.run ? pauser(!G.pause) : null;
     G.q('.bson').onclick = reglages;
@@ -771,35 +796,33 @@ button{font-family:inherit}
     if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) tactile();
   };
   const reglages = () => panneauSon(G.o.querySelector('.gw'));
-  // dialogues du combat : un clic dans la zone de dialogue passe à la réplique suivante
-  const DLG = { clic: false, passer: false, pause: false };
-  const lireDialogues = async (lignes, base, parCar) => {
-    if (!G.dlg || !lignes.length) return;
-    G.dlg.classList.add('cl'); const h = el('div', 'hint', 'Cliquez pour accélérer le dialogue.'); G.dlg.appendChild(h);
-    DLG.clic = false;
-    try { for (const l of lignes) { if (!G.o) return; dire(l); G.dlg.appendChild(h); await patiente(base + l.t.length * parCar, DLG); } }
-    finally { h.remove(); G.dlg && G.dlg.classList.remove('cl'); }
+  // ---------- répliques de Nass (fenêtre latérale) ----------
+  // Une réplique par palier de 10 % de contrôle. Pendant qu'elle s'écrit, le moteur est en « parole » :
+  // aucune attaque ni dégât ; la page envoie le signal « suite » une seconde après la fin de l'écriture.
+  const parler = ctl => {
+    const L = { ctl, fini: false };
+    G.ligne = L; G.suiteEnvoyee = false;
+    const t = window.P3D.combat && window.P3D.combat[Math.round(ctl / 10)];
+    if (!t || !G.o) { L.fini = true; return L; }
+    const p = G.side.querySelector('p');
+    G.side.classList.add('change');
+    (async () => {
+      try {
+        await att(180);
+        if (G.ligne !== L) return;
+        G.side.classList.remove('change'); G.nctl.clic = false;
+        await ecrire(p, t, () => {}, G.nctl, true);
+        await att(1000);
+      } catch (_) {} finally { L.fini = true; }
+    })();
+    return L;
   };
-  const dire = l => {
-    if (!G.dlg) return;
-    const p = el('p', l.q); p.innerHTML = (NOMS[l.q] ? `<b>${NOMS[l.q]}</b>` : '') + esc(l.t);
-    G.dlg.appendChild(p); while (G.dlg.querySelectorAll('p').length > 2) G.dlg.querySelector('p').remove();
-    if (l.q === 'N' || l.q === 'D') son('voix', { duree: 0.6 });
-  };
-  const contexte = (cle, unique) => {
-    const now = performance.now();
-    if (now - CTX.dernier < 9000) return;
-    const id = unique ? cle : cle + ':' + (G.phase || 0);
-    if (CTX.faits[id]) return; CTX.faits[id] = 1; CTX.dernier = now;
-    const l = window.P3D.contexte[cle]; if (l) dire(l);
-  };
-
   // ---------- entrées (le clavier n'arrive ici que par window.P3K, voir index.html) ----------
   const B = () => window.P3E.BIT;
   const TOUCHES = { z: 'haut', w: 'haut', arrowup: 'haut', s: 'bas', arrowdown: 'bas', q: 'gauche', a: 'gauche', arrowleft: 'gauche', d: 'droite', arrowright: 'droite', ' ': 'attaque', spacebar: 'attaque', e: 'bouclier' };
   const tenu = {}; let tactileMasque = 0, frappe = false, protege = false;
   // un appui très bref (entre deux pas de simulation) compte quand même : il est mémorisé un pas
-  const masque = () => { let m = tactileMasque; for (const k in tenu) if (tenu[k]) m |= B()[k]; if (frappe) { m |= B().attaque; frappe = false; } if (protege) { m |= B().bouclier; protege = false; } return m; };
+  const masque = () => { let m = tactileMasque; for (const k in tenu) if (tenu[k]) m |= B()[k]; if (frappe) { m |= B().attaque; frappe = false; } if (protege) { m |= B().bouclier; protege = false; } if (G.suite) { m |= B().suite; G.suite = false; } return m; };
   const clavier = e => {
     if (e.type === 'keydown') reveil();
     const tg = (e.composedPath && e.composedPath()[0]) || e.target;
@@ -849,8 +872,8 @@ button{font-family:inherit}
   const bouton = (ov, txt, cls) => { const id = FLOW; return new Promise(r => { const b = el('button', 'p3btn ' + (cls || ''), txt); b.type = 'button'; ov.appendChild(b); setTimeout(() => b.focus(), 50); b.onclick = () => r(); }).then(() => verifier(id)); };
 
   const pauser = p => {
-    G.pause = p; G.q('.bpz').textContent = p ? '▶ reprendre' : '❚❚ pause';
-    if (p) { const ov = surcouche('<p class="k">PROTOCOLE DE REPRISE</p><h3>EN PAUSE</h3><p>Le combat reprend quand vous le décidez.</p>'); bouton(ov, 'REPRENDRE').then(() => { surcouche(null); G.pause = false; G.q('.bpz').textContent = '❚❚ pause'; G.acc = 0; G.prev = performance.now(); }).catch(() => {}); }
+    G.pause = p; if (G.nctl) G.nctl.pause = p; G.q('.bpz').textContent = p ? '▶ reprendre' : '❚❚ pause';
+    if (p) { const ov = surcouche('<p class="k">PROTOCOLE DE REPRISE</p><h3>EN PAUSE</h3><p>Le combat reprend quand vous le décidez.</p>'); bouton(ov, 'REPRENDRE').then(() => { surcouche(null); G.pause = false; if (G.nctl) G.nctl.pause = false; G.q('.bpz').textContent = '❚❚ pause'; G.acc = 0; G.prev = performance.now(); }).catch(() => {}); }
   };
 
   // ---------- rendu ----------
@@ -918,7 +941,18 @@ button{font-family:inherit}
     for (const p of s.b) { c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fillStyle = '#ff3b2e'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#ffb3a8'; c.stroke(); c.beginPath(); c.arc(p.x, p.y, p.r * 0.38, 0, 6.283); c.fillStyle = '#5a0f0a'; c.fill(); }
     // noyau du joueur
     const j = s.j;
-    if (s.mode === 'salve' && !(j.inv > 0 && Math.floor(now / 6) % 2)) {
+    // bulles de soin : sphère verte lumineuse, « + », flottement, halo
+    for (const o of s.o) {
+      const reste = o.fin - now, cl = reste < 60 && Math.floor(now / 5) % 2; if (cl) continue;
+      const y = o.y + Math.sin(now / 9) * 3, R0 = window.P3E.CFG.soins.rayon;
+      c.save(); c.shadowColor = '#7dffb0'; c.shadowBlur = 22;
+      c.beginPath(); c.arc(o.x, y, R0 + 6 + Math.sin(now / 6) * 1.5, 0, 6.283); c.strokeStyle = 'rgba(140,255,190,.45)'; c.lineWidth = 2; c.stroke();
+      const g = c.createRadialGradient(o.x - 3, y - 3, 1, o.x, y, R0); g.addColorStop(0, '#d9ffe8'); g.addColorStop(0.5, '#5fe08f'); g.addColorStop(1, '#1f7a43');
+      c.beginPath(); c.arc(o.x, y, R0, 0, 6.283); c.fillStyle = g; c.fill(); c.shadowBlur = 0;
+      c.fillStyle = '#04140a'; c.fillRect(o.x - 1.8, y - 6, 3.6, 12); c.fillRect(o.x - 6, y - 1.8, 12, 3.6);
+      c.restore();
+    }
+    if ((s.mode === 'salve' || s.mode === 'parole') && !(j.inv > 0 && Math.floor(now / 6) % 2)) {
       c.shadowColor = '#5fe08f'; c.shadowBlur = 18; c.beginPath(); c.arc(j.x, j.y, 8, 0, 6.283); c.fillStyle = '#5fe08f'; c.fill(); c.shadowBlur = 0;
       c.fillStyle = '#010302'; c.fillRect(j.x - 3, j.y - 3, 6, 6);
     }
@@ -933,7 +967,9 @@ button{font-family:inherit}
     // dégâts infligés au contrôle
     for (const p of G.fx.pop) { const a = Math.max(0, p.v / 70); c.globalAlpha = a; c.fillStyle = p.c; c.font = "400 34px 'American Captain',Impact,sans-serif"; c.textAlign = 'center'; c.fillText(p.t, 450 + 70, 60 - (70 - p.v) * 0.5); c.textAlign = 'start'; c.globalAlpha = 1; if (!G.pause) p.v--; }
     G.fx.pop = G.fx.pop.filter(p => p.v > 0);
-    if (G.phase === 5 && !reduce && now % 240 < 4) { c.fillStyle = 'rgba(255,60,40,.08)'; c.fillRect(0, (now * 37) % A.h, A.w, 6); }
+    for (const p of G.fx.soins) { c.globalAlpha = Math.max(0, p.v / 60); c.fillStyle = '#9dffc2'; c.font = '700 15px "IBM Plex Mono",monospace'; c.textAlign = 'center'; c.fillText('+' + p.pv + ' PV', p.x, p.y - 18 - (60 - p.v) * 0.4); c.textAlign = 'start'; c.globalAlpha = 1; if (!G.pause) p.v--; }
+    G.fx.soins = G.fx.soins.filter(p => p.v > 0);
+    if (s.ctl <= 500 && !reduce && now % 240 < 4) { c.fillStyle = 'rgba(255,60,40,.08)'; c.fillRect(0, (now * 37) % A.h, A.w, 6); }
     if (G.gl && performance.now() < G.gl.fin) {
       const { p, f } = G.gl;
       for (let k = 0; k < Math.max(1, Math.round(p.bandes * f)); k++) {
@@ -945,23 +981,26 @@ button{font-family:inherit}
   };
   const pct = v => (v / 10).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
   const controle = d => { G.q('.ctl em').style.width = d / 10 + '%'; G.q('.ctl span').textContent = pct(d); };
-  const OBJ = { salve: 'Esquivez la salve de Nass.', ouverture: 'Ouverture : Espace quand le curseur est dans la zone verte.', impact: 'Contre-attaque portée.' };
+  const OBJ = { parole: 'Nass reprend la parole…', salve: 'Esquivez la salve de Nass.', ouverture: 'Ouverture : Espace quand le curseur est dans la zone verte.', impact: 'Contre-attaque portée.' };
   const hud = () => {
     const s = G.sim, j = s.j;
     const hp = G.q('.hp em'); hp.style.width = j.pv + '%'; hp.classList.toggle('bas', j.pv <= 30); G.q('.hp b').textContent = j.pv + '/100';
-    G.q('.ph').textContent = ROMN(G.phase) + '/5'; G.q('.tr').textContent = Math.min(s.tour, window.P3E.CFG.tour.salvesParPhase) + '/' + window.P3E.CFG.tour.salvesParPhase;
     const sh = G.q('.sh'), C = window.P3E.CFG;
     if (j.bt > 0) { sh.textContent = 'ACTIF ' + (j.bt / C.tps).toFixed(1) + ' s'; sh.className = 'sh ok'; }
     else if (s.mode !== 'salve' || j.bu < C.bouclier.parSalve) { sh.textContent = 'PRÊT'; sh.className = 'sh ok'; }
     else { sh.textContent = 'UTILISÉ'; sh.className = 'sh no'; }
     if (G.tsh) G.tsh.classList.toggle('off', j.bu >= C.bouclier.parSalve && j.bt <= 0 && s.mode === 'salve');
-    if (G.run) G.q('.ob').textContent = OBJ[s.mode] + ' Contrôle à ramener à ' + s.fin / 10 + ' %.';
+    if (G.run) G.q('.ob').textContent = OBJ[s.mode] || '';
+    // à partir de 50 % de contrôle adverse : ambiance renforcée
+    if (AMB.gyro) AMB.gyro.classList.toggle('fort', s.ctl <= 500);
   };
 
   const evenements = () => {
     const s = G.sim;
     for (const e of s.ev) {
-      if (e.e === 'coup') { son('hit'); if (s.j.pv <= 30) glitch('leger', ['jeu']); if (!CTX.faits.blesse) { CTX.faits.blesse = 1; contexte('premiereBlessure', true); } else if (s.j.pv <= 30) contexte('integriteFaible'); }
+      if (e.e === 'coup') { son('hit'); if (s.j.pv <= 30) glitch('leger', ['jeu']); }
+      else if (e.e === 'soin') { son('soin'); G.fx.soins.push({ pv: e.pv, x: s.j.x, y: s.j.y, v: 60 }); }
+      else if (e.e === 'vague' && s.ctl <= 500 && Math.random() < 0.3) glitchSon('leger', ['jeu']);
       else if (e.e === 'avert') son('warning', 0.7);
       else if (e.e === 'ouverture') son('warning');
       else if (e.e === 'bouclier') son('shield');
@@ -985,6 +1024,11 @@ button{font-family:inherit}
     if (G.pause) { G.prev = t; rendu(); return; }
     G.acc += Math.min(250, t - G.prev); G.prev = t;
     const dt = 1000 / window.P3E.CFG.tps;
+    if (s.mode === 'parole') {
+      if (!G.ligne || G.ligne.ctl !== s.ctl) parler(s.ctl);
+      else if (G.ligne.fini && !G.suiteEnvoyee) { G.suite = true; G.suiteEnvoyee = true; }
+    }
+    etouffer(s.mode === 'parole');
     while (G.acc >= dt && s.etat === 'jeu') {
       const m = masque();
       if (m !== G.dm) { G.journal.push([s.t, m]); G.dm = m; }
@@ -994,49 +1038,34 @@ button{font-family:inherit}
     if (s.etat !== 'jeu' && G.issue) { G.run = false; rendu(); hud(); const f = G.issue; G.issue = null; f(s.etat); }
   };
   const jouer = (phase, seed) => new Promise(r => {
-    G.sim = window.P3E.creer(phase, seed); G.journal = []; G.dm = -1; G.acc = 0; G.prev = performance.now(); G.pause = false; G.run = true; G.issue = r; G.fx.pop = [];
+    G.sim = window.P3E.creer(phase, seed); G.journal = []; G.dm = -1; G.acc = 0; G.prev = performance.now(); G.pause = false; G.run = true; G.issue = r; G.fx.pop = []; G.fx.soins = []; G.suite = false;
     controle(G.sim.ctl); hud(); requestAnimationFrame(boucle);
   });
 
   const echec = async () => {
-    son('defeat'); musique('boss', 900, 0.3);
-    CTX.echecs[G.phase] = (CTX.echecs[G.phase] || 0) + 1;
-    const tot = Object.values(CTX.echecs).reduce((a, b) => a + b, 0);
+    musique('defeat', 300);                         // la musique de défaite remplace celle du combat
+    etouffer(false);
     if (!reduce) { G.ar.style.filter = 'hue-rotate(40deg) contrast(1.6)'; await att(140); G.ar.style.filter = ''; }
-    const ov = surcouche(`<p class="k">INTÉGRITÉ : 0/100</p><h3>ACCÈS PERDU</h3><p>La phase ${ROMN(G.phase)} recommence avec une intégrité de 100. Les phases déjà validées restent acquises.</p>`);
-    dire(tot >= 3 ? window.P3D.contexte.echecs : window.P3D.contexte.premierEchec);
+    const ov = surcouche(`<p class="k">INTÉGRITÉ : 0/100</p><h3>ACCÈS PERDU</h3><p>La connexion reprend au dernier checkpoint, avec une intégrité de 100.</p>`);
     await bouton(ov, 'RÉINITIALISER LA CONNEXION', 'rouge');
-    son('restauration');
+    G.ligne = null;
   };
 
-  const preparer = async (ph, premiere) => {
-    const P = window.P3E.CFG.phases[ph - 1], dl = window.P3D.phases[ph - 1];
+  // début du combat (ou nouvelle tentative) : écran des commandes au tout premier lancement, puis 3-2-1
+  const ouverture = async ph => {
     G.phase = ph; G.sim = window.P3E.creer(ph, 1); controle(G.sim.ctl); hud(); rendu();
-    G.q('.ob').textContent = `Ramener le contrôle de Nass de ${P.controle[0]} % à ${P.controle[1]} %.`;
-    if (!CTX.intro[ph]) {
-      CTX.intro[ph] = 1;
-      if (premiere) {
-        const ov = surcouche(`<p class="k">PROTOCOLE DE REPRISE</p><h3 class="v">COMMANDES</h3><table><tr><td>ZQSD · WASD · flèches</td><td>déplacer le noyau pendant la salve</td></tr><tr><td>E</td><td>bouclier (1,5 s, une fois par salve)</td></tr><tr><td>Espace</td><td>contre-attaquer pendant l'ouverture (clic ou toucher dans l'arène aussi)</td></tr><tr><td>Échap · P</td><td>pause</td></tr><tr><td>Mobile</td><td>joystick à gauche, boutons BOUCLIER et ATTAQUE à droite</td></tr></table><p>Survivez aux salves de Nass, puis frappez au bon moment pour réduire son contrôle du système.</p>`);
-        await bouton(ov, 'COMPRIS');
-      }
-      if (dl.avant) for (const t of dl.avant) dire({ q: 'S', t });
-      const ov = surcouche(`<p class="k">PHASE ${ROMN(ph)} / 5</p><h3>${esc(P.nom)}</h3>${EXPL[ph]}<p class="k">CONTRÔLE DE NASS : ${P.controle[0]} % → ${P.controle[1]} %</p>`);
-      const id = FLOW;
-      const bt = bouton(ov, 'COMMENCER LA PHASE ' + ROMN(ph), 'rouge');
-      lireDialogues(dl.intro, 1400, 32).catch(() => {});
-      void id;
-      await bt;
-    } else {
-      const ov = surcouche(`<p class="k">PHASE ${ROMN(ph)} / 5</p><h3>${esc(P.nom)}</h3><p>Connexion réinitialisée. Intégrité restaurée à 100.</p>`);
-      await bouton(ov, 'REPRENDRE', 'rouge');
+    G.q('.ob').textContent = 'Ramener le contrôle de Nass à 0 %.';
+    if (ls.get('d_p3_cmds') !== '1') {
+      const ov = surcouche(`<p class="k">PROTOCOLE DE REPRISE</p><h3 class="v">COMMANDES</h3><table><tr><td>ZQSD · WASD · flèches</td><td>déplacer le noyau pendant les salves</td></tr><tr><td>E</td><td>bouclier (1,5 s, une fois par salve)</td></tr><tr><td>Espace</td><td>contre-attaquer quand le curseur est dans la zone verte (clic ou toucher dans l'arène aussi)</td></tr><tr><td>Bulle verte « + »</td><td>rend 15 points d'intégrité</td></tr><tr><td>Échap · P</td><td>pause</td></tr><tr><td>Mobile</td><td>joystick à gauche, boutons BOUCLIER et ATTAQUE à droite</td></tr></table><p>Survivez aux salves de Nass, puis frappez au bon moment : chaque contre-attaque lui retire 10 % du contrôle du système.</p>`);
+      await bouton(ov, 'COMPRIS'); ls.set('d_p3_cmds', '1');
     }
     const ov = surcouche('<div class="cpt">3</div>');
     for (const n of [3, 2, 1]) { ov.querySelector('.cpt').textContent = n; await att(reduce ? 300 : 650); }
     surcouche(null);
   };
 
+  // checkpoint : validé par le serveur en arrière-plan, sans écran (la réplique de Nass s'écrit pendant ce temps)
   const valider = async () => {
-    surcouche('<p class="k">PHASE ' + ROMN(G.phase) + ' TERMINÉE</p><h3 class="v">VALIDATION EN COURS…</h3><p>Le serveur de D. vérifie la tentative.</p>');
     const data = { jeton: G.jeton, journal: G.journal, ticks: G.sim.t };
     for (;;) {
       const r = await appelSur('fin', data);
@@ -1045,34 +1074,26 @@ button{font-family:inherit}
     }
   };
 
-  // BOSS_PHASE_n : une phase après l'autre, jusqu'à la séquence de victoire
+  // BOSS_PHASE_n : un seul combat continu ; les cinq paliers restent des checkpoints serveur invisibles
   const combat = async () => {
     rouge(true); construireJeu();
+    let depart = true;
     while (ETAT && ETAT.e === 'BOSS_PHASE') {
-      surcouche('<p class="k">PROTOCOLE DE REPRISE</p><h3>CONNEXION AU SYSTÈME…</h3>');
       const r = await appelSur('debut');
       if (!r.ok) { if (ETAT.e !== 'BOSS_PHASE') return; await att(1500); continue; }
-      const premiere = ls.get('d_p3_cmds') !== '1';
-      await preparer(r.phase, premiere); ls.set('d_p3_cmds', '1');
-      G.jeton = r.jeton;
-      musique('boss', 1500); glitch('leger', ['jeu']);
+      if (depart) { depart = false; await ouverture(r.phase); }
+      if (AUD.musicNom !== 'boss') musique('boss', 1500);       // jamais redémarrée entre deux paliers
+      G.phase = r.phase; G.jeton = r.jeton;
       const issue = await jouer(r.phase, r.seed);
-      if (issue !== 'gagne') { await echec(); continue; }
-      son('phase_complete');
+      if (issue !== 'gagne') { await echec(); depart = true; continue; }
+      if (r.phase < 5) parler(G.sim.ctl);                       // la réplique suivante commence tout de suite
+      else musique('victory', 600);                              // contrôle de Nass à 0 % : uniquement maintenant
+      etouffer(r.phase < 5);
       const v = await valider();
       if (!v.ok) {
-        const ov = surcouche(`<h3>VALIDATION REFUSÉE</h3><p>${v.raison === 'progression' ? 'Cette phase a déjà été validée.' : "Le serveur n'a pas pu confirmer cette tentative. La phase doit être rejouée."}</p>`);
-        await bouton(ov, 'CONTINUER', 'rouge'); continue;
-      }
-      const P = window.P3E.CFG.phases[r.phase - 1];
-      controle(P.controle[1] * 10);
-      if (r.phase < 5) {
-        const ov = surcouche(`<p class="k">PHASE ${ROMN(r.phase)} VALIDÉE · CHECKPOINT ENREGISTRÉ</p><h3 class="v">CONTRÔLE ADVERSE : ${P.controle[1]} %</h3>`);
-        const fin = window.P3D.phases[r.phase - 1].fin;
-        glitch('moyen', ['jeu']);
-        await lireDialogues(fin, 1500, 34);
-        if (!fin.length || Math.random() < 0.35) { contexte('reussite'); await att(1200); }
-        await bouton(ov, 'PHASE SUIVANTE', 'rouge');
+        etouffer(false);
+        const ov = surcouche(`<h3>VALIDATION REFUSÉE</h3><p>${v.raison === 'progression' ? 'Ce checkpoint a déjà été validé.' : "Le serveur n'a pas pu confirmer cette tentative. Le combat reprend au dernier checkpoint."}</p>`);
+        await bouton(ov, 'CONTINUER', 'rouge'); depart = true; G.ligne = null; continue;
       }
     }
   };
@@ -1092,7 +1113,8 @@ button{font-family:inherit}
       b.remove(); surcouche(null);
       if (!r.ok) return;                                           // état modifié ailleurs : la boucle principale se recale
     } else surcouche(null);
-    son('victory'); glitch('critique', ['ecran']);
+    if (AUD.musicNom !== 'victory') musique('victory', 600);
+    glitch('critique', ['ecran']);
     rouge(false); G.o.classList.add('vert'); if (CMD) CMD.w.classList.remove('rouge');
     await att(1500);
     await canal(window.P3D.final, { vert: true, z: 9400, titre: 'CANAL DE COMMUNICATION — DERNIER ÉCHANGE', depart: ETAT.i || 0, suivi: k => etape('VICTORY_SEQUENCE', k) });
@@ -1196,7 +1218,7 @@ button{font-family:inherit}
     REPLAY = false; ETAT = ETAT_REEL; ACTIF = false;
   }
   // diagnostic (console) : état du mixage en cours
-  const audioEtat = () => ({ contexte: AUD.ctx && AUD.ctx.state, musique: AUD.musicNom, niveauMusique: AUD.music && AUD.music.niv, enCours: { ...AUD.actifs }, charges: Object.keys(AUD.pret), reglages: { ...AUD.v } });
+  const audioEtat = () => ({ contexte: AUD.ctx && AUD.ctx.state, musique: AUD.musicNom, joue: !!AUD.music, etouffe: !!AUD.etouffe, niveauMusique: AUD.music && AUD.music.niv, enCours: { ...AUD.actifs }, charges: Object.keys(AUD.pret), reglages: { ...AUD.v } });
   window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat };
   if (window.P3_ATTENTE) { const v = window.P3_ATTENTE; window.P3_ATTENTE = null; reprendre(v); }
 })();
