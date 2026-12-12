@@ -1,6 +1,7 @@
 // Commandes, codes d'archives et réponses d'énigmes : tout est vérifié ici.
 const B = require('./_lib/badge');
 const E = require('./_lib/engine');
+const P3S = require('./_lib/phase3/etat');
 const { limited, wait, body, send } = require('./_lib/guard');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false });
@@ -13,6 +14,9 @@ module.exports = async (req, res) => {
     : q.enigme != null ? { enigme: String(q.enigme), reponse: String(q.reponse || '').slice(0, 200) }
     : Array.isArray(q.ordre) ? { ordre: q.ordre.slice(0, 5).map(String) } : null;
   if (!input) return send(res, 400, { ok: false });
+  // Phase III : tant que le protocole est en cours, l'invite de commandes est hors service
+  const st = await P3S.charger(b);
+  if (P3S.verrouille(st)) return send(res, 423, { ok: false, verrou: true, out: ['> ACCÈS REFUSÉ — SYSTÈME COMPROMIS.'], ...E.view(b), badge: B.seal(b) });
   const r = await E.act(b, input);
   if (r.bad && kind === 'k') await wait(700);
   send(res, 200, { ok: true, ...r, ...E.view(b), badge: B.seal(b) });

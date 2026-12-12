@@ -1,7 +1,9 @@
-// Reprise de session : à partir du badge, renvoie ce que le joueur a débloqué.
+// Reprise de session : à partir du badge, renvoie ce que le joueur a débloqué
+// (et l'étape de la Phase III en cours, pour rétablir le verrouillage avant tout affichage).
 const S = require('./_lib/secret');
 const B = require('./_lib/badge');
 const E = require('./_lib/engine');
+const P3S = require('./_lib/phase3/etat');
 const { limited, body, send } = require('./_lib/guard');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false });
@@ -9,5 +11,7 @@ module.exports = async (req, res) => {
   const b = B.open(body(req).badge);
   if (!b) return send(res, 401, { ok: false });
   await E.finish(b);
+  const st = await P3S.charger(b);
+  P3S.finaliser(b, st);
   send(res, 200, { ok: true, parts: S.parts, decoys: S.decoys, ...E.view(b), badge: B.seal(b) });
 };

@@ -5,6 +5,7 @@ const S = require('./secret');
 const store = require('./store');
 const { norm } = require('./guard');
 const X = require('./bonus');
+const P2 = require('./phase2');
 
 const ROM = ['I', 'II', 'III', 'IV', 'V'];
 // 'AAAA-MM-JJ HH:MM' = heure de Paris (décembre : UTC+1)
@@ -58,8 +59,13 @@ const view = b => {
     .map(a => b.ar.includes(a.id) ? { ...doc('a:' + a.id, a.nom, a.contenu || {}), arc: 1 } : { id: 'a:' + a.id, n: a.nom, arc: 1, lock: 1, code: !!a.code });
   const o = C.override;
   const done = all5(b) && b.m;
+  const st = b._p3, verrou = !!st && st.e !== 'NOT_STARTED' && st.e !== 'COMPLETED';
+  // Phase III en cours : le terminal est pris en otage, les documents ne sont plus servis
+  const masque = l => l.map(f => ({ id: f.id, n: f.n, ...(f.arc ? { arc: 1 } : {}), ...(f.lock ? { lock: 1 } : { t: '' }) }));
   return {
-    files, archives,
+    files: verrou ? masque(files) : files, archives: verrou ? masque(archives) : archives,
+    p2: P2.cfg.actif ? P2.statut(b) : { tx: false, dc: false },
+    p3: b.fr.includes('II') ? (st ? require('./phase3/etat').publique(b, st) : { cp: b.p3 || 0, fini: b.fr.includes('III') }) : null,
     override: {
       slots: (done ? o.ordre : ROM).map(n => ({ n, w: b.fr.includes(n) ? o.fragments[n] : null })),
       count: ROM.filter(r => b.fr.includes(r)).length,
@@ -92,8 +98,13 @@ const act = async (b, q) => {
   };
   if (q.cmd != null) {
     const c = find(live(C.commandes), q.cmd);              // vraies commandes : toujours prioritaires
-    const e = !c && find(X.bonus, q.cmd);                   // Easter eggs : texte + effet, jamais de fragment
-    if (e) { r.out = [pick(e.reponses)]; if (e.effet) r.effet = e.effet; r.bonus = 1; }
+    const t = !c && P2.cfg.actif && b.fr.includes('I') && P2.commande(q.cmd); // Phase II : transmission prioritaire
+    const e = !c && !t && find(X.bonus, q.cmd);             // Easter eggs : texte + effet, jamais de fragment
+    if (t) {
+      if (!b.dc) b.tx = Date.now();                          // chrono serveur de la transmission
+      r.out = ['> TRANSMISSION PRIORITAIRE ENTRANTE.'];
+      r.transmission = { src: P2.cfg.transmission.src || '', revoir: !!b.dc };
+    } else if (e) { r.out = [pick(e.reponses)]; if (e.effet) r.effet = e.effet; r.bonus = 1; }
     else if (!c) { const u = X.inconnues; r.out = [Math.random() < u.frequenceVariantes ? pick(u.variantes) : u.standard]; r.bad = 1; }
     else {
       const a = c.action || {};
@@ -123,4 +134,13 @@ const act = async (b, q) => {
   return r;
 };
 
-module.exports = { view, act, finish, matFormat, matSigned, closed, ROM };
+// déblocage depuis un autre module (Phase II) : fragment + archive associée
+const debloquer = (b, ref, archiveId) => {
+  const r = { gained: [] };
+  grant(b, ref, r.gained);
+  const a = archiveId && (C.archives || []).find(x => x.id === archiveId);
+  if (a && r.gained.length) { if (!b.ar.includes(a.id)) b.ar.push(a.id); r.ouvrir = 'a:' + a.id; }
+  return r;
+};
+
+module.exports = { view, act, finish, matFormat, matSigned, closed, ROM, debloquer };

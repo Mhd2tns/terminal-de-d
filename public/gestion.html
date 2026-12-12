@@ -56,6 +56,18 @@ th{color:var(--dim);font-weight:400}
       <div class="verdict" id="out" hidden></div>
     </form>
 
+    <form class="box" id="p3f">
+      <b style="color:var(--hi)">Phase III — joueur bloqué</b>
+      <p class="note" style="margin:6px 0 10px">Le joueur lit son code de session en bas de son écran verrouillé (ex. ABCD-2345).</p>
+      <div class="row"><div><label for="p3c">Code de session</label><input id="p3c" placeholder="ABCD-2345" autocomplete="off" required></div><button type="submit">Consulter</button></div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="sec" data-op="combat">Reprendre au combat</button>
+        <button type="button" class="sec" data-op="liberer">Libérer le terminal</button>
+        <button type="button" class="sec" data-op="terminer">Terminer la phase (donne le fragment III)</button>
+      </div>
+      <div class="verdict" id="p3o" hidden></div>
+    </form>
+
     <div class="box">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
         <b style="color:var(--hi)">Matricules générés (<span id="n">0</span>)</b>
@@ -104,6 +116,13 @@ $('val').onclick=async()=>{if(!$('mat').value.trim())return;const r=await api({a
   else show('v-bad','✖ '+esc(r.err||'Impossible de valider.'));
   load()};
 $('refresh').onclick=load;
+const P3N={NOT_STARTED:'non commencée (terminal libre)',ANCHOR_INITIALIZATION:'initialisation',NASS_INTRUSION:'intrusion',COMMUNICATION:'canal de communication',AUXILIARY_CHANNEL:'canal de secours',VICTORY_SEQUENCE:'séquence de victoire',COMPLETED:'terminée'};
+const p3show=r=>{const o=$('p3o');o.hidden=false;if(!r.ok){o.className='verdict v-bad';o.textContent='✖ '+(r.err||'Erreur.');return}
+  o.className='verdict v-ok';o.innerHTML='Étape : <b>'+esc(P3N[r.etat]||r.etat.replace('BOSS_PHASE_','combat, phase '))+'</b><br>Phases validées : '+r.cp+'/5<br>Depuis : '+fmt(r.depuis)+(r.admin?'<br>Dernière intervention : '+fmt(r.admin):'')};
+$('p3f').onsubmit=async e=>{e.preventDefault();const r=await api({action:'p3voir',code:$('p3c').value});if(out401(r))return;p3show(r)};
+$('p3f').querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{if(!$('p3c').value.trim())return;
+  const lib={combat:'renvoyer ce joueur au combat (checkpoints conservés)',liberer:'rendre le terminal à ce joueur (il pourra relancer la commande)',terminer:'terminer la phase III pour ce joueur et lui donner le fragment III'}[b.dataset.op];
+  if(!confirm('Confirmer : '+lib+' ?'))return;const r=await api({action:'p3agir',code:$('p3c').value,op:b.dataset.op});if(out401(r))return;p3show(r)});
 if(T)enter();
 })();
 </script>

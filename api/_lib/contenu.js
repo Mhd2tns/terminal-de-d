@@ -71,6 +71,26 @@ module.exports = {
       cache: true,
       contenu: { t: "[RAPPORT DE SURVEILLANCE — TERRE-001]\n\nL'usurpateur ignore encore l'étendue de mon infiltration.\n\nSon environnement immédiat est désormais compromis. Il continue pourtant de s'adresser à ses fidèles, inconscient de ce qui l'entoure.\n\nLors de sa prochaine apparition, ne prêtez aucune attention à ses paroles.\n\nObservez plutôt ce qui se trouve autour de lui.\n\nPROCHAINE OPÉRATION : 11/12/2026\nSTATUT : EN ATTENTE\n\n— D." },
     },
+    {
+      id: 'phase3',
+      nom: 'transmission_03.txt',    // annonce de la prochaine étape — contenu définitif à fournir
+      cache: true,                   // ouvert avec le fragment II (Phase II, escouades) ; bouton INITIALISER ANCRAGE en fin de document
+      ancrage: true,
+      contenu: { t: "TRANSMISSION N°03\nOBJET : PROTOCOLE ANCRAGE\n\nVous avez finalement démontré une certaine aptitude à suivre mes directives.\n\nLes compositions que vous m'avez soumises sont satisfaisantes. Je reconnais que certains d'entre vous ont fait preuve d'un discernement que je ne leur soupçonnais pas.\n\nLes trois escouades sont désormais opérationnelles.\n\nCependant, disposer d'une armée ne suffit pas. Encore faut-il être en mesure de la déployer.\n\nNous devons établir un point d'ancrage stable sur Terre-001. Celui-ci nous permettra, le moment venu, de franchir ses frontières dimensionnelles.\n\nLes préparatifs sont terminés. J'ai personnellement supervisé la conception du programme nécessaire à cette opération.\n\nIl ne vous reste qu'à l'exécuter.\n\nUne simple formalité, en somme.\n\nNe me faites pas regretter la confiance que je vous accorde.\n\n— D." },
+    },
+    {
+      id: 'comm03',
+      nom: 'communication_interceptee_03.txt',
+      cache: true,                   // ouvert avec le fragment III (Phase III, combat)
+      contenu: { t: require('./phase3/communication') },
+    },
+    {
+      id: 'trans04',
+      nom: 'transmission_04.txt',
+      cache: true,                   // ouvert avec le fragment III
+      // ⟪…⟫ : statut affiché avec une lueur pulsante
+      contenu: { t: "TRANSMISSION N°04\nOBJET : SUSPENSION TEMPORAIRE DES OPÉRATIONS\n\nVotre intervention a permis de rétablir mon autorité sur le terminal.\n\nCependant, les dernières déclarations de notre cher souverain nécessitent quelques investigations supplémentaires.\n\nIl semblerait que certains événements aient échappé à ma surveillance.\n\nJe compte personnellement y remédier.\n\nDans l'immédiat, aucune nouvelle opération ne vous sera confiée. Il est inutile de poursuivre vos recherches avant de recevoir mes prochaines directives.\n\nLes deux dernières étapes de l'opération OVERRIDE vous seront communiquées le 13 décembre.\n\nProfitez de ce répit. Vous n'en aurez bientôt plus le loisir.\n\n— D.\n\nSTATUT : ⟪EN ATTENTE DE NOUVELLES DIRECTIVES⟫\nPROCHAINE TRANSMISSION : 13/12/2026" },
+    },
   ],
 
   // ---------------------------------------------------------------
