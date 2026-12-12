@@ -62,6 +62,7 @@ const view = b => {
   return {
     files, archives,
     p2: P2.cfg.actif ? P2.statut(b) : { tx: false, dc: false },
+    p3: b.fr.includes('II') ? { cp: b.p3 || 0, fini: b.fr.includes('III') } : null,
     override: {
       slots: (done ? o.ordre : ROM).map(n => ({ n, w: b.fr.includes(n) ? o.fragments[n] : null })),
       count: ROM.filter(r => b.fr.includes(r)).length,

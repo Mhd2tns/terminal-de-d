@@ -1,0 +1,16 @@
+Ressources audio de la Phase III (format .mp3, noms exacts) :
+
+boot.mp3            démarrage du protocole ANCRAGE
+warning.mp3         avertissements, annonces de lasers et de zones
+alarm.mp3           alarme / ambiance de tension pendant l'intrusion (en boucle)
+glitch.mp3          coupures du canal, écrans de glitch
+dialogue.mp3        petit son à chaque réplique
+boss.mp3            musique du combat (en boucle)
+hit.mp3             impact subi
+collect.mp3         donnée ou réparation récupérée
+shield.mp3          activation du bouclier
+phase_complete.mp3  phase réussie
+defeat.mp3          accès perdu
+victory.mp3         autorité restaurée
+
+Un fichier absent est simplement ignoré : le jeu reste silencieux, sans erreur.

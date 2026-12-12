@@ -75,7 +75,20 @@ module.exports = {
       id: 'phase3',
       nom: 'transmission_03.txt',    // annonce de la prochaine étape — contenu définitif à fournir
       cache: true,                   // ouvert avec le fragment II (Phase II, escouades)
-      contenu: { t: '[TRANSMISSION EN COURS DE DÉCHIFFREMENT]\n\nContenu indisponible pour le moment.\n\n— D.' },   // texte d'attente : contenu définitif à fournir
+      contenu: { t: "TRANSMISSION N°03\nOBJET : PROTOCOLE ANCRAGE\n\nVous avez finalement démontré une certaine aptitude à suivre mes directives.\n\nLes compositions que vous m'avez soumises sont satisfaisantes. Je reconnais que certains d'entre vous ont fait preuve d'un discernement que je ne leur soupçonnais pas.\n\nLes trois escouades sont désormais opérationnelles.\n\nCependant, disposer d'une armée ne suffit pas. Encore faut-il être en mesure de la déployer.\n\nNous devons établir un point d'ancrage stable sur Terre-001. Celui-ci nous permettra, le moment venu, de franchir ses frontières dimensionnelles.\n\nLes préparatifs sont terminés.\n\nIl ne vous reste qu'à initialiser le protocole ANCRAGE.\n\nNe me faites pas regretter la confiance que je vous accorde.\n\n— D." },
+      ancrage: true,                 // affiche le bouton INITIALISER LE PROTOCOLE ANCRAGE (Phase III)
+    },
+    {
+      id: 'comm03',
+      nom: 'communication_interceptee_03.txt',
+      cache: true,                   // ouvert avec le fragment III (Phase III, combat)
+      contenu: { t: require('./phase3/communication') },
+    },
+    {
+      id: 'trans04',
+      nom: 'transmission_04.txt',
+      cache: true,                   // ouvert avec le fragment III
+      contenu: { t: 'EN ATTENTE DE TRANSMISSION' },
     },
   ],
 
