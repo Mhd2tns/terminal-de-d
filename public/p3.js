@@ -1055,9 +1055,10 @@ button{font-family:inherit}
   const ouverture = async ph => {
     G.phase = ph; G.sim = window.P3E.creer(ph, 1); controle(G.sim.ctl); hud(); rendu();
     G.q('.ob').textContent = 'Ramener le contrôle de Nass à 0 %.';
-    if (ls.get('d_p3_cmds') !== '1') {
+    if (REPLAY ? !G.cmdsVus : ls.get('d_p3_cmds') !== '1') {
+      G.cmdsVus = true;
       const ov = surcouche(`<p class="k">PROTOCOLE DE REPRISE</p><h3 class="v">COMMANDES</h3><table><tr><td>ZQSD · WASD · flèches</td><td>déplacer le noyau pendant les salves</td></tr><tr><td>E</td><td>bouclier (1,5 s, une fois par salve)</td></tr><tr><td>Espace</td><td>contre-attaquer quand le curseur est dans la zone verte (clic ou toucher dans l'arène aussi)</td></tr><tr><td>Bulle verte « + »</td><td>rend 15 points d'intégrité</td></tr><tr><td>Échap · P</td><td>pause</td></tr><tr><td>Mobile</td><td>joystick à gauche, boutons BOUCLIER et ATTAQUE à droite</td></tr></table><p>Survivez aux salves de Nass, puis frappez au bon moment : chaque contre-attaque lui retire 10 % du contrôle du système.</p>`);
-      await bouton(ov, 'COMPRIS'); ls.set('d_p3_cmds', '1');
+      await bouton(ov, 'COMPRIS'); if (!REPLAY) ls.set('d_p3_cmds', '1');
     }
     const ov = surcouche('<div class="cpt">3</div>');
     for (const n of [3, 2, 1]) { ov.querySelector('.cpt').textContent = n; await att(reduce ? 300 : 650); }
@@ -1204,17 +1205,33 @@ button{font-family:inherit}
     } finally { lancement = false; }
   };
   // relecture après la réussite : séquence complète ou combat seul, quittable à tout moment
+  // remise à zéro complète de l'état local (relecture uniquement) : rien de la partie précédente ne survit.
+  // Ne touche ni au serveur, ni au badge, ni aux fragments, documents ou checkpoints officiels.
+  const remiseAZero = () => {
+    FLOW++;                                                   // annule toutes les attentes et animations en cours
+    fermerTout();
+    Object.keys(AUD.inst).forEach(n => arreterSon(n, 30));    // tous les bruitages encore actifs
+    arreterBoucles(); musique('', 300); etouffer(false);
+    if (AUD.duck) { AUD.duck.gain.cancelScheduledValues(0); AUD.duck.gain.value = 1; }
+    for (const k of Object.keys(G)) delete G[k];              // combat : contrôle, PV, phases, salves, bouclier, soins, réplique
+    CTX.intro = {}; CTX.faits = {}; CTX.echecs = {}; CTX.dernier = 0;
+    BOOT_SON = null; FILE = Promise.resolve(); tenu.haut = tenu.bas = tenu.gauche = tenu.droite = tenu.attaque = tenu.bouclier = false;
+    tactileMasque = 0; frappe = false; protege = false;
+    if (AMB.gyro) AMB.gyro.classList.remove('fort');
+    if (document.documentElement.classList.contains('p3-rouge')) rouge(false);
+    document.documentElement.classList.remove('p3-vert');
+    reseau(false);
+  };
   const rejouer = async mode => {
     if (ACTIF) return;
     await pret(); reveil();
-    ETAT_REEL = ETAT; REPLAY = true; CTX.intro = {}; CTX.faits = {}; CTX.echecs = {};
+    remiseAZero();
+    ETAT_REEL = ETAT; REPLAY = true;
     ETAT = mode === 'combat' ? { e: 'BOSS_PHASE', i: 0, cp: 0, cm: false, verrou: true, fini: false } : { e: 'ANCHOR_INITIALIZATION', i: 0, cp: 0, cm: false, verrou: true, fini: false };
     executer();
   };
   function quitterRelecture() {
-    FLOW++; fermerTout(); deverrouiller();
-    if (document.documentElement.classList.contains('p3-rouge')) rouge(false);
-    setTimeout(() => { if (!ACTIF) document.documentElement.classList.remove('p3-vert'); }, 3000);
+    remiseAZero(); deverrouiller();
     REPLAY = false; ETAT = ETAT_REEL; ACTIF = false;
   }
   // diagnostic (console) : état du mixage en cours
