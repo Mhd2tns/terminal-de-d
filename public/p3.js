@@ -35,6 +35,7 @@ html.p3-vert body>*:not(.p3l):not(.p3h){transition:filter 2.6s ease}
 .p3-code{left:10px;bottom:8px;z-index:9650;font:600 10.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;color:rgba(255,190,180,.55);pointer-events:none}
 .p3-quit{top:10px;left:50%;transform:translateX(-50%);z-index:9800;height:34px;padding:0 16px;border:1px solid #c3271c;border-radius:4px;background:rgba(20,2,1,.92);color:#ffc9c0;font:600 12px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;cursor:pointer}
 .p3-quit:hover,.p3-quit:focus-visible{border-color:#ff8a7a;color:#fff;box-shadow:0 0 16px rgba(255,60,40,.35);outline:none}
+.p3-gbar{left:0;right:0;z-index:9690;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,70,60,.55) 15%,rgba(120,255,180,.35) 55%,rgba(90,140,255,.45) 80%,transparent);mix-blend-mode:screen}
 .p3-net{right:10px;bottom:8px;z-index:9650;font:600 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;color:#ffd54a;pointer-events:none}
 `;
   // styles des fenêtres de la phase III : isolés dans un shadow DOM (aucun conflit avec le terminal)
@@ -85,6 +86,16 @@ button{font-family:inherit}
 .p3com .msg.N b{color:#ff4b3e}.p3com .msg.N{border-left:2px solid #c3271c;padding-left:10px}
 .p3com .msg.D b{color:#5fe08f}.p3com .msg.D{border-left:2px solid #3faa6a;padding-left:10px;align-self:flex-end}.p3com .msg.D p{color:#e2fbe9}
 .p3com .msg.S{align-self:center;text-align:center}.p3com .msg.S p{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#c9a9a4}
+.glx{pointer-events:none!important;animation:none!important;transition:none!important}
+.glx.rgb{filter:drop-shadow(-3px 0 rgba(255,0,60,.55)) drop-shadow(3px 0 rgba(0,220,255,.45))}
+.glx.rgb p,.glx.rgb pre{text-shadow:-2px 0 rgba(255,0,60,.7),2px 0 rgba(0,220,255,.6)}
+.p3com .hint,.p3cmd .hint{padding:6px 14px 9px;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.08em;color:rgba(255,190,180,.45);text-align:right;pointer-events:none}
+.p3com.vert .hint{color:rgba(190,240,210,.45)}
+.p3cmd .hint.cmdh{position:absolute;right:16px;bottom:44px}
+.p3com .ct button.skip{letter-spacing:.12em}
+.p3com .hist{cursor:pointer}
+.p3g .dlg.cl{cursor:pointer}.p3g .dlg .hint{font:500 10.5px "IBM Plex Mono",monospace;color:rgba(255,190,180,.45);text-align:right}
+.vol select{background:#1a0503;color:#ffc9c0;border:1px solid #6a1f17;font:12px "IBM Plex Mono",monospace;padding:2px 4px}
 .tw{display:inline-block;width:.55em;height:1em;margin-left:2px;background:currentColor;vertical-align:-2px;animation:p3cur .9s steps(1) infinite}
 .p3cmd pre .dmsg{display:block;margin:8px 0 10px;padding-left:10px;border-left:2px solid #3faa6a;white-space:pre-wrap}
 .p3cmd pre .dmsg b{display:block;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.2em;color:#5fe08f;margin-bottom:2px}
@@ -151,7 +162,7 @@ button{font-family:inherit}
   // Chaîne : source → gain du fichier (volume × correction LUFS) → bus musique (avec ducking) ou bus effets
   //          → volume général (coupure incluse) → limiteur de sécurité → sortie.
   const MIX = window.P3MIX || { general: 0.6, musique: 1, effets: 1, fonduMusique: 1.5, limiteur: { seuil: -10, genou: 6, ratio: 10, attaque: 0.003, relache: 0.25, sortie: 0.85 }, sons: {} };
-  const AUD = { v: { g: MIX.general, m: MIX.musique, s: MIX.effets, mute: false }, ctx: null, buf: {}, pret: {}, last: {}, actifs: {}, music: null, musicNom: '' };
+  const AUD = { v: { g: MIX.general, m: MIX.musique, s: MIX.effets, mute: false }, ctx: null, buf: {}, pret: {}, corr: {}, inst: {}, last: {}, actifs: {}, music: null, musicNom: '' };
   try { const v = JSON.parse(ls.get('d_p3_vol') || 'null'); if (v) Object.assign(AUD.v, v); } catch (_) {}   // préférences du joueur, jamais réinitialisées
   const dB = x => Math.pow(10, (x || 0) / 20);
   const reglage = n => MIX.sons[n] || null;
@@ -182,8 +193,19 @@ button{font-family:inherit}
     if (AUD.buf[n] !== undefined) return AUD.buf[n];
     const c = ctx(); if (!c) return Promise.resolve(null);
     return (AUD.buf[n] = fetch('audio/phase3/' + S.fichier).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw 0; return r.arrayBuffer(); })
-      .then(a => new Promise((ok, ko) => c.decodeAudioData(a, ok, ko))).then(buf => (AUD.pret[n] = buf)).catch(() => null));
+      .then(a => new Promise((ok, ko) => c.decodeAudioData(a, ok, ko))).then(buf => { if (S.correction === 'auto') AUD.corr[n] = estimer(buf); return (AUD.pret[n] = buf); }).catch(() => null));
   };
+  // correction automatique (fichiers ajoutés plus tard) : sonie estimée sur l'énergie moyenne du fichier,
+  // ramenée à la cible de mixage.js, sans jamais dépasser +6 dB
+  const estimer = buf => {
+    let somme = 0, nb = 0;
+    for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i += 4) { somme += d[i] * d[i]; nb++; } }
+    const lufs = 10 * Math.log10(somme / Math.max(1, nb) + 1e-12) - 0.691;
+    return Math.max(-30, Math.min(6, (MIX.cibleLUFS ?? -16) - lufs));
+  };
+  const correction = n => { const S = reglage(n); return typeof S.correction === 'number' ? S.correction : (AUD.corr[n] || 0); };
+  // arrête toutes les lectures en cours d'un son (aucune instance résiduelle)
+  const arreterSon = (n, ms = 80) => { (AUD.inst[n] || new Set()).forEach(h => h.stop(ms)); };
   const precharger = () => { for (const n in MIX.sons) charger(n); };
   // ducking léger : la musique baisse pendant un bruitage important, puis remonte progressivement
   const ducker = (f, sec) => {
@@ -200,21 +222,23 @@ button{font-family:inherit}
     const S = reglage(n); if (!S || !S.fichier || AUD.v.mute) return null;
     const c = ctx(); if (!c) return null;
     const now = performance.now();
-    if (now - (AUD.last[n] || 0) < (S.intervalle || 0) || (AUD.actifs[n] || 0) >= (S.max || 1)) return null;
+    if ((AUD.last[n] !== undefined && now - AUD.last[n] < (S.intervalle || 0)) || (AUD.actifs[n] || 0) >= (S.max || 1)) return null;
     const buf = AUD.pret[n];
     if (!buf) { charger(n); return null; }                                // pas encore décodé : ignoré plutôt que joué en retard
     let fini = false;
     AUD.last[n] = now; AUD.actifs[n] = (AUD.actifs[n] || 0) + 1;
     const src = c.createBufferSource(); src.buffer = buf; src.loop = !!o.boucle;
     const g = c.createGain(); g.gain.value = 0;
-    const cible = (S.volume ?? 1) * dB(S.correction) * (o.vol ?? 1);
+    const cible = (S.volume ?? 1) * dB(correction(n)) * (o.vol ?? 1);
     src.connect(g).connect(S.type === 'musique' ? AUD.busM : AUD.busS);
     const t = c.currentTime; g.gain.setTargetAtTime(cible, t, o.fondu || 0.004);          // micro-fondu : jamais de clic au démarrage
-    src.onended = () => { AUD.actifs[n]--; fini = true; BOUCLES.delete(h); };
+    src.onended = () => { AUD.actifs[n]--; fini = true; BOUCLES.delete(h); AUD.inst[n].delete(h); };
     src.start(t);
     const h = { stop: (ms = 120) => { if (fini) return; fini = true; const t2 = c.currentTime; g.gain.setTargetAtTime(0, t2, ms / 3000); try { src.stop(t2 + ms / 1000 + 0.05); } catch (_) {} } };
+    (AUD.inst[n] = AUD.inst[n] || new Set()).add(h);
     if (o.boucle) BOUCLES.add(h);
-    if (o.duree) setTimeout(() => h.stop(150), o.duree * 1000);
+    const coupe = o.duree || S.coupure;
+    if (coupe) setTimeout(() => h.stop(o.duree ? 150 : 900), coupe * 1000);
     if (S.ducking) ducker(S.ducking, Math.min(buf.duration, 3));
     return h;
   };
@@ -230,7 +254,7 @@ button{font-family:inherit}
       if (!buf || AUD.musicNom !== n || AUD.music) return;
       const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
       const g = c.createGain(); g.gain.value = 0; src.connect(g).connect(AUD.busM);
-      const cible = (S.volume ?? 1) * dB(S.correction);
+      const cible = (S.volume ?? 1) * dB(correction(n));
       AUD.music = { src, g, cible, niv: niveau };
       src.start(); g.gain.setTargetAtTime(cible * niveau, c.currentTime, ms / 3000);
     });
@@ -240,8 +264,11 @@ button{font-family:inherit}
     const old = hote.querySelector('.vol'); if (old) { old.remove(); return; }
     const v = el('div', 'vol');
     const sl = (k, l) => `<label>${l}<input type="range" min="0" max="1" step="0.05" value="${AUD.v[k]}" data-k="${k}"></label>`;
-    v.innerHTML = sl('g', 'Général') + sl('m', 'Musique') + sl('s', 'Effets') + `<label>Couper<input type="checkbox" data-k="mute"${AUD.v.mute ? ' checked' : ''}></label>`;
-    v.oninput = e => { const k = e.target.dataset.k; if (!k) return; AUD.v[k] = k === 'mute' ? e.target.checked : +e.target.value; majVol(); if (k === 'mute' && AUD.v.mute) arreterBoucles(); };
+    v.innerHTML = sl('g', 'Général') + sl('m', 'Musique') + sl('s', 'Effets') + `<label>Couper<input type="checkbox" data-k="mute"${AUD.v.mute ? ' checked' : ''}></label>`
+      + `<label>Glitchs<select data-k="fx"><option value="normal">normaux</option><option value="reduit">réduits</option><option value="off">désactivés</option></select></label>`;
+    v.querySelector('select').value = FX;
+    v.oninput = e => { const k = e.target.dataset.k; if (!k) return;
+      if (k === 'fx') { FX = e.target.value; ls.set('d_p3_fx', FX); return; } AUD.v[k] = k === 'mute' ? e.target.checked : +e.target.value; majVol(); if (k === 'mute' && AUD.v.mute) arreterBoucles(); };
     hote.style.position = hote.style.position || 'relative'; hote.appendChild(v);
   };
   const BOUCLES = new Set();
@@ -436,66 +463,179 @@ button{font-family:inherit}
   };
   const arreter = () => { FLOW++; ACTIF = false; fermerTout(); };
 
+  /* ======================= GLITCHS VISUELS ======================= */
+  // Système centralisé : glitch(preset, cibles, options). Cibles : 'cmd', 'canal', 'jeu', 'fond'
+  // (terminal en arrière-plan) ou 'ecran' (tout à la fois). Chaque son de glitch passe par glitchSon(),
+  // qui déclenche toujours l'effet visuel en même temps.
+  // Effets : tearing (bandes décalées), segments désalignés, RGB, secousse, lignes parasites, corruption locale.
+  const GLX_PRESETS = {
+    leger:    { duree: 120, bandes: 2, amp: 8,  rgb: false, secousse: 0, lignes: 1, corruption: 1 },
+    moyen:    { duree: 200, bandes: 4, amp: 16, rgb: true,  secousse: 3, lignes: 2, corruption: 2 },
+    critique: { duree: 300, bandes: 7, amp: 30, rgb: true,  secousse: 7, lignes: 4, corruption: 5 },
+  };
+  // option d'accessibilité (panneau ♪ son) : normaux, réduits ou désactivés
+  const FX_NIVEAUX = { normal: 1, reduit: 0.4, off: 0 };
+  let FX = ls.get('d_p3_fx') || (reduce ? 'reduit' : 'normal');
+  const BRUIT = '█▓▒░#%@&$/\\<>¦±§';
+  const alea = (a, b) => a + Math.random() * (b - a);
+  const plusieurs = (n, f) => { for (let k = 0; k < n; k++) f(k); };
+  const dechirer = (elm, p, f) => {
+    if (!elm || !elm.isConnected) return;
+    const parent = elm.parentNode, r = elm.getBoundingClientRect(); if (!r.height) return;
+    const clones = [];
+    plusieurs(Math.max(1, Math.round(p.bandes * f)), () => {
+      const h = alea(6, Math.max(10, r.height * 0.14)), top = alea(0, r.height - h);
+      const c = elm.cloneNode(true); c.classList.add('glx'); c.classList.remove('shake', 'glitch'); c.removeAttribute('role'); c.setAttribute('aria-hidden', 'true'); c.inert = true;
+      c.style.clipPath = `inset(${top}px 0 ${Math.max(0, r.height - top - h)}px 0)`;
+      c.style.translate = `${(Math.random() < 0.5 ? -1 : 1) * p.amp * f * alea(0.35, 1)}px 0`;
+      if (p.rgb && Math.random() < 0.6) c.classList.add('rgb');
+      parent.insertBefore(c, elm.nextSibling);
+      // le clone garde la position de défilement de l'original
+      const src = elm.querySelectorAll('pre,.hist'), dst = c.querySelectorAll('pre,.hist');
+      src.forEach((s, k) => { if (dst[k]) dst[k].scrollTop = s.scrollTop; });
+      clones.push(c);
+    });
+    // à mi-parcours, les segments sautent encore une fois (perte de synchronisation)
+    setTimeout(() => clones.forEach(c => { c.style.translate = `${(Math.random() < 0.5 ? -1 : 1) * p.amp * f * alea(0.2, 0.8)}px 0`; }), p.duree * 0.5);
+    setTimeout(() => clones.forEach(c => c.remove()), p.duree);
+  };
+  const secouer = (elm, p, f) => {
+    if (!elm || !p.secousse || !f) return;
+    const pas = Math.max(2, Math.round(p.duree / 45));
+    plusieurs(pas, k => setTimeout(() => { elm.style.translate = k === pas - 1 ? '' : `${alea(-1, 1) * p.secousse * f}px ${alea(-1, 1) * p.secousse * f * 0.4}px`; }, k * 45));
+  };
+  const lignesParasites = (p, f) => {
+    plusieurs(Math.round(p.lignes * f), () => {
+      const b = el('div', 'p3l p3-gbar'); b.style.top = alea(3, 95) + 'vh'; b.style.height = alea(2, 9) + 'px';
+      b.style.translate = `${alea(-40, 40)}px 0`; document.body.appendChild(b); setTimeout(() => b.remove(), p.duree * alea(0.5, 1));
+    });
+  };
+  // caractères altérés et morceaux de texte qui sautent, uniquement sur du texte déjà affiché
+  const corrompre = (elems, p, f) => {
+    const n = Math.round(p.corruption * f); if (!n || !elems.length) return;
+    plusieurs(n, () => {
+      const e = elems[Math.floor(Math.random() * elems.length)]; if (!e || e.dataset.glx) return;
+      const t = e.textContent; if (!t || t.length < 4) return;
+      e.dataset.glx = '1';
+      const a = Math.floor(Math.random() * t.length), l = Math.min(t.length - a, 2 + Math.floor(Math.random() * 6));
+      e.textContent = t.slice(0, a) + Array.from({ length: l }, () => BRUIT[Math.floor(Math.random() * BRUIT.length)]).join('') + t.slice(a + l);
+      e.style.translate = `${alea(-6, 6) * f}px 0`;
+      setTimeout(() => { e.textContent = t; e.style.translate = ''; delete e.dataset.glx; }, p.duree * alea(0.6, 1));
+    });
+  };
+  const fond = (p, f) => {
+    const m = document.querySelector('main'); if (!m) return;
+    const pas = Math.max(2, Math.round(p.duree / 50));
+    plusieurs(pas, k => setTimeout(() => { m.style.translate = k === pas - 1 ? '' : `${alea(-1, 1) * p.amp * f * 0.5}px 0`; m.style.clipPath = k === pas - 1 || Math.random() < 0.5 ? '' : `inset(${alea(0, 60)}% 0 ${alea(0, 30)}% 0)`; }, k * 50));
+  };
+  const glitch = (preset, cibles, o) => {
+    const f = FX_NIVEAUX[FX] ?? 1; if (!f) return;
+    const p = { ...GLX_PRESETS[preset || 'moyen'], ...(o || {}) };
+    let c = cibles || ['auto'];
+    if (c.includes('ecran')) c = ['cmd', 'canal', 'jeu', 'fond'];
+    if (c.includes('auto')) c = CANAUX.size ? ['canal'] : G.o ? ['jeu'] : ['cmd'];
+    if (c.includes('cmd') && CMD) { dechirer(CMD.w, p, f); secouer(CMD.w, p, f); corrompre([...CMD.pre.querySelectorAll(':scope>span:not(.cur):not(.dmsg)')].slice(-40), p, f); }
+    if (c.includes('canal')) CANAUX.forEach(h => { const w = h.shadowRoot && h.shadowRoot.querySelector('.p3com:not(.glx)'); if (!w) return; dechirer(w, p, f); secouer(w, p, f); const ps = [...w.querySelectorAll('.msg p')]; corrompre(ps.slice(0, -1), p, f); });
+    if (c.includes('jeu') && G.o) {
+      G.gl = { fin: performance.now() + p.duree, p, f }; secouer(G.o.querySelector('.gw'), p, f);
+      if (!G.run && G.sim) { const k = () => { if (!G.o || !G.sim) return; rendu(); if (performance.now() < G.gl.fin) requestAnimationFrame(k); }; requestAnimationFrame(k); }
+    }
+    if (c.includes('fond')) fond(p, f);
+    lignesParasites(p, f);
+  };
+  const glitchSon = (preset, cibles, o) => { son('glitch', preset === 'leger' ? 0.6 : 1); glitch(preset, cibles, o); };
+
   /* ======================= ÉCRITURE DES RÉPLIQUES ======================= */
   // Animation unique pour Nass et D. (canal, canal de secours, dialogue final) :
   // nom et barre immédiats, 300 ms de pause, texte caractère par caractère avec curseur,
   // pauses naturelles après la ponctuation, défilement automatique.
+  // Interactions (ctl) : un clic pendant l'écriture affiche la réplique entière ; un clic sur une
+  // réplique complète passe à la suivante. Un clic n'est consommé qu'une fois (jamais les deux).
   const ECR = { avant: 300, car: 30, virgule: 170, point: 340, suspension: 480 };
-  const ecrire = async (cible, texte, defiler, enPause, voix) => {
-    const pause = async () => { while (enPause && enPause()) { if (bab) { bab.stop(80); bab = null; } await att(60); } };
+  // attente interruptible : renvoie true si un clic (consommé) ou « passer » l'a écourtée ; respecte la pause
+  const patiente = async (ms, ctl) => {
+    let t = 0;
+    while (t < ms || (ctl && ctl.pause)) {
+      if (ctl && ctl.passer) return true;
+      if (ctl && ctl.clic && !ctl.pause) { ctl.clic = false; return true; }
+      await att(30); if (!ctl || !ctl.pause) t += 30;
+    }
+    return false;
+  };
+  const ecrire = async (cible, texte, defiler, ctl, voix) => {
+    ctl = ctl || {};
     let bab = null;
-    if (reduce) { cible.textContent = texte; defiler(); if (voix) son('dialogue', { duree: 0.6 }); return; }
+    const complet = () => { if (bab) { bab.stop(150); bab = null; } cible.textContent = texte; defiler(); };
+    if (reduce || ctl.passer) { complet(); if (voix && !ctl.passer) son('voix', { duree: 0.6 }); return; }
     const txt = document.createTextNode(''), cur = el('span', 'tw'); cur.setAttribute('aria-hidden', 'true');
     cible.textContent = ''; cible.append(txt, cur); defiler();
-    await att(ECR.avant);
+    if (await patiente(ECR.avant, ctl)) return complet();
     try {
-    for (let k = 0; k < texte.length; k++) {
-      await pause();
-      if (voix && !bab) bab = son('dialogue', { boucle: true, fondu: 0.02 });
-      const ch = texte[k], suiv = texte[k + 1] || '';
-      txt.data += ch; defiler();
-      let d = ECR.car;
-      if (ch === '…' || (ch === '.' && texte[k - 1] === '.' && suiv !== '.')) d = ECR.suspension;
-      else if (/[.!?;:]/.test(ch) && !/[.!?]/.test(suiv)) d = ECR.point;
-      else if (ch === ',') d = ECR.virgule;
-      await att(d);
-    }
-    } finally { if (bab) bab.stop(150); }
-    cur.remove();
+      for (let k = 0; k < texte.length; k++) {
+        while (ctl.pause) { if (bab) { bab.stop(80); bab = null; } await att(60); }
+        if (ctl.passer) return complet();
+        if (ctl.clic) { ctl.clic = false; return complet(); }
+        if (voix && !bab) bab = son('voix', { boucle: true, fondu: 0.02 });
+        const ch = texte[k], suiv = texte[k + 1] || '';
+        txt.data += ch; defiler();
+        let d = ECR.car;
+        if (ch === '…' || (ch === '.' && texte[k - 1] === '.' && suiv !== '.')) d = ECR.suspension;
+        else if (/[.!?;:]/.test(ch) && !/[.!?]/.test(suiv)) d = ECR.point;
+        else if (ch === ',') d = ECR.virgule;
+        await att(d);
+      }
+    } finally { if (bab) { bab.stop(150); bab = null; } if (cur.isConnected) cur.remove(); }
   };
+  const lecture = (l) => l.q === 'C' || l.q === 'O' ? 650 : 1100 + l.t.length * 38;
 
   /* ======================= CANAL DE COMMUNICATION ======================= */
-  // Lecture imposée à la première diffusion : pas de bouton « tout afficher », pause autorisée.
   // depart : index du premier message à diffuser (les précédents sont déjà affichés).
-  // suivi(k) : appelé quand k messages ont été entièrement diffusés.
+  // suivi(k) : appelé quand k messages ont été diffusés (PASSER LE DIALOGUE : suivi(total)).
   const NOMS = { N: 'NASS', D: 'D.' };
   const canal = (lignes, opt = {}) => new Promise((fin, echoue) => {
     const w = el('div', 'p3l p3com' + (opt.vert ? ' vert' : ''));
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Canal de communication');
-    w.innerHTML = `<div class="ct"><i aria-hidden="true"></i><span>${esc(opt.titre || 'CANAL DE COMMUNICATION — NON AUTORISÉ')}</span><span class="sp"><button type="button" class="pz">❚❚ pause</button></span></div><div class="hist" aria-live="polite"></div>`;
+    w.innerHTML = `<div class="ct"><i aria-hidden="true"></i><span>${esc(opt.titre || 'CANAL DE COMMUNICATION — NON AUTORISÉ')}</span><span class="sp"><button type="button" class="pz">❚❚ pause</button><button type="button" class="skip">PASSER LE DIALOGUE »</button></span></div><div class="hist" aria-live="polite"></div><div class="hint">Cliquez pour accélérer le dialogue.</div>`;
     if (opt.z) w.style.zIndex = opt.z;
     const L = couche(); L.root.appendChild(w); CANAUX.add(L.host);
-    const hist = w.querySelector('.hist'), bpz = w.querySelector('.pz');
-    let pause = false;
-    bpz.onclick = () => { pause = !pause; bpz.textContent = pause ? '▶ reprendre' : '❚❚ pause'; };
-    const attendre = async ms => { let t = 0; while (t < ms || pause) { await att(60); if (!pause) t += 60; } };
-    const bulle = l => { const m = el('div', 'msg ' + l.q); m.innerHTML = (NOMS[l.q] ? `<b>${NOMS[l.q]}</b>` : '') + '<p></p>'; hist.appendChild(m); return m.querySelector('p'); };
+    const hist = w.querySelector('.hist'), bpz = w.querySelector('.pz'), bsk = w.querySelector('.skip');
+    const ctl = { clic: false, passer: false, pause: false };
+    bpz.onclick = () => { ctl.pause = !ctl.pause; bpz.textContent = ctl.pause ? '▶ reprendre' : '❚❚ pause'; };
+    bsk.onclick = () => { ctl.passer = true; ctl.pause = false; bsk.disabled = true; };
+    w.addEventListener('click', e => { if (e.target.closest('button')) return; ctl.clic = true; });
+    let n = 0;
+    const bulle = l => { const m = el('div', 'msg ' + l.q); m.innerHTML = (NOMS[l.q] ? `<b>${NOMS[l.q]}</b>` : '') + '<p></p>'; hist.appendChild(m); n++; return m.querySelector('p'); };
     const depart = opt.depart || 0;
     for (let k = 0; k < depart && k < lignes.length; k++) bulle(lignes[k]).textContent = lignes[k].t;
     hist.scrollTop = hist.scrollHeight;
+    if (opt.onOuvert) opt.onOuvert(w);
     (async () => {
-      for (let i = depart; i < lignes.length; i++) {
+      for (let i = depart; i < lignes.length && !ctl.passer; i++) {
         const l = lignes[i], p = bulle(l);
         if (opt.onLigne) opt.onLigne(l, w);
-        await ecrire(p, l.t, () => { hist.scrollTop = hist.scrollHeight; }, () => pause, l.q === 'N' || l.q === 'D');
+        await ecrire(p, l.t, () => { hist.scrollTop = hist.scrollHeight; }, ctl, l.q === 'N' || l.q === 'D');
         hist.scrollTop = hist.scrollHeight;
-        if (/INTERRUPTION DU SIGNAL/.test(l.t)) { w.classList.add('glitch'); son('glitch'); await attendre(2800); w.classList.remove('glitch'); if (opt.suivi) opt.suivi(i + 1); continue; }
-        if (/TENTATIVE DE FERMETURE/.test(l.t) && !reduce) { w.classList.add('glitch'); setTimeout(() => w.classList.remove('glitch'), 520); }
-        await attendre(l.q === 'C' || l.q === 'O' ? 650 : 1100 + l.t.length * 38);
+        if (ctl.passer) break;
+        if (/INTERRUPTION DU SIGNAL/.test(l.t)) {
+          glitchSon('critique', ['ecran']); w.classList.add('glitch');
+          const t0 = performance.now();
+          while (performance.now() - t0 < 2800 && !ctl.passer) { if (await patiente(700, ctl)) break; glitch('moyen', ['canal']); }
+          w.classList.remove('glitch'); if (opt.suivi) opt.suivi(i + 1); continue;
+        }
+        if (/TENTATIVE DE FERMETURE/.test(l.t)) { glitchSon('moyen', ['canal', 'cmd']); if (!reduce) { w.classList.add('glitch'); setTimeout(() => w.classList.remove('glitch'), 520); } }
+        if (await patiente(lecture(l), ctl) && ctl.passer) break;
         if (opt.suivi) opt.suivi(i + 1);
       }
-      await att(400);
-      if (!reduce) { w.classList.add('glitch'); son('glitch'); await att(480); }
+      // PASSER LE DIALOGUE : toute la conversation est inscrite dans l'historique, puis la séquence continue
+      if (ctl.passer) {
+        while (n < lignes.length) { const k = n; bulle(lignes[k]).textContent = lignes[k].t; }
+        hist.scrollTop = hist.scrollHeight;
+        if (opt.suivi) opt.suivi(lignes.length);
+        await att(250);
+      } else await att(400);
+      if (opt.onFin) opt.onFin();
+      glitchSon('critique', ['canal', 'cmd']);
+      if (!reduce) { w.classList.add('glitch'); await att(480); }
       L.host.remove(); CANAUX.delete(L.host); fin(null);
     })().catch(e => { L.host.remove(); CANAUX.delete(L.host); echoue(e); });
   });
@@ -524,46 +664,69 @@ button{font-family:inherit}
     progres(87); ligne('[ANCHOR] Dimensional lock at 87 % ...');
     await att(1700);
   };
-  // NASS_INTRUSION : intrusion (~20 s), puis « OVERRIDE SUSPENDU »
+  // NASS_INTRUSION : intrusion (~20 s), puis « OVERRIDE SUSPENDU ».
+  // L'alarme ne sonne qu'une fois, aux premières erreurs critiques, 7 s au plus (mixage.js : coupure).
   const intrusion = async () => {
     assurerCmd(false); progres(87);
     if (BOOT_SON) { BOOT_SON.stop(1500); BOOT_SON = null; }
-    son('warning'); son('glitch'); rouge(true); CMD.w.classList.add('rouge'); musique('alarm', 2000);
-    let ai = 0;
+    musique('', 800);
+    son('warning'); rouge(true); CMD.w.classList.add('rouge'); glitchSon('moyen', ['cmd', 'fond']);
+    let ai = 0, alarme = false;
     for (let k = 0; k < 170; k++) {
       const niv = k < 40 ? 1 : k < 100 ? 2 : 3;
-      if (ai < ATTAQUE.length && k >= Math.floor(ai * 160 / ATTAQUE.length)) { const [cl, t] = ATTAQUE[ai++]; ligne(t, cl); if (cl === 'c') { secoue(); son('glitch'); } else if (cl === 'w') son('warning'); }
-      else { const [cl, t] = defense(niv); ligne(t, cl); }
+      if (ai < ATTAQUE.length && k >= Math.floor(ai * 160 / ATTAQUE.length)) {
+        const [cl, t] = ATTAQUE[ai++]; ligne(t, cl);
+        if (cl === 'c') { if (!alarme) { alarme = true; son('alarm'); } glitchSon('critique', ['cmd', 'fond']); }
+        else if (cl === 'e') glitch('leger', ['cmd']);
+        else if (cl === 'w') son('warning');
+      } else { const [cl, t] = defense(niv); ligne(t, cl); if (cl === 'e' && Math.random() < 0.12) glitch('leger', ['cmd']); }
       progres(87 - Math.random() * 4 * (niv - 1));
       if (k % 3 === 0) await att(Math.max(40, 230 - niv * 50));
       if (Math.random() < .05 * niv) barre();
     }
-    for (const [cl, t] of FINAUTH) { ligne(t, cl); if (cl === 'c') secoue(); await att(reduce ? 120 : 620); }
+    for (const [cl, t] of FINAUTH) { ligne(t, cl); if (cl === 'c') glitchSon('critique', ['cmd', 'fond']); else if (cl === 'e') glitch('leger', ['cmd']); await att(reduce ? 120 : 620); }
     progres(0);
     const big = el('div', 'big', '<b>OVERRIDE SUSPENDU</b><small>SYSTEM CONTROL COMPROMISED</small>');
-    CMD.w.appendChild(big); secoue(); son('glitch');
+    CMD.w.appendChild(big); glitchSon('critique', ['ecran']);
     try { await att(3200); } finally { big.remove(); }
   };
-  // COMMUNICATION : canal Nass / D. (le CMD continue d'afficher des erreurs derrière)
+  // COMMUNICATION : canal Nass / D. L'alarme s'arrête net à l'ouverture de la fenêtre ;
+  // l'OST de confrontation (dialogue.mp3, si fournie) entre en fondu, puis sort en fondu d'1 s.
   const communication = async depart => {
-    assurerCmd(true); progres(0); musique('alarm', 1500, 0.45);      // l'alarme reste en fond, plus bas, pendant le dialogue
+    arreterSon('alarm', 40);
+    assurerCmd(true); progres(0);
     if (depart > 0) ligne('[RECOVERY] Signal intercepté — reprise du canal...', 'w');
     const bruit = setInterval(() => { const [cl, t] = defense(3); ligne(t, cl); }, 1300);
-    try { await canal(window.P3D.canal, { depart, onLigne: l => { if (l.q === 'C') secoue(); }, suivi: k => etape('COMMUNICATION', k) }); }
-    finally { clearInterval(bruit); }
+    try {
+      await canal(window.P3D.canal, {
+        depart,
+        onOuvert: () => { arreterSon('alarm', 40); musique('confrontation', 1500); glitchSon('moyen', ['canal', 'cmd']); },
+        onLigne: l => { if (l.q === 'C') glitchSon('moyen', ['canal', 'cmd']); else if (l.q === 'N' && Math.random() < 0.2) glitch('leger', ['canal']); },
+        onFin: () => musique('', 1000),
+        suivi: k => etape('COMMUNICATION', k),
+      });
+    } finally { clearInterval(bruit); musique('', 1000); }
   };
   // AUXILIARY_CHANNEL : canal de secours, message de D., lancement du protocole de reprise
   const secours = async frais => {
-    assurerCmd(true); progres(0); musique('', 1500);
+    arreterSon('alarm', 40);
+    assurerCmd(true); progres(0); musique('', 1000);
     if (frais) await att(2600);
+    glitchSon('moyen', ['cmd']);
     for (const t of ['[RECOVERY] Attempting auxiliary connection...', '[RECOVERY] Connection established.', '[RECOVERY] Secondary authority detected.', '[RECOVERY] Emergency protocol available.']) { ligne(t, 'g'); await att(900); }
     ligne('');
     CMD.cur.style.visibility = 'hidden';
-    for (const t of window.P3D.secours) {
-      const m = el('span', 'dmsg', '<b>D.</b><span></span>'); CMD.pre.insertBefore(m, CMD.cur); CMD.n++;
-      await ecrire(m.querySelector('span'), t, () => { CMD.pre.scrollTop = CMD.pre.scrollHeight; }, null, true);
-      await att(1100 + t.length * 38);
-    }
+    const ctl = { clic: false, passer: false, pause: false };
+    const indice = el('div', 'hint cmdh', 'Cliquez pour accélérer le dialogue.'); CMD.w.appendChild(indice);
+    const clic = e => { if (!e.target.closest('button')) ctl.clic = true; };
+    CMD.w.addEventListener('click', clic);
+    try {
+      for (const t of window.P3D.secours) {
+        const m = el('span', 'dmsg', '<b>D.</b><span></span>'); CMD.pre.insertBefore(m, CMD.cur); CMD.n++;
+        await ecrire(m.querySelector('span'), t, () => { CMD.pre.scrollTop = CMD.pre.scrollHeight; }, ctl, true);
+        await patiente(1100 + t.length * 38, ctl);
+      }
+    } finally { CMD.w.removeEventListener('click', clic); indice.remove(); }
     CMD.cur.style.visibility = '';
     for (let k = 0; k < 6; k++) ligne('');
     const id = FLOW;
@@ -598,6 +761,7 @@ button{font-family:inherit}
     const L = couche(); L.root.appendChild(o); G.host = L.host;
     G.o = o; G.cv = o.querySelector('canvas'); G.cx = G.cv.getContext('2d'); G.ar = o.querySelector('.ar'); G.dlg = o.querySelector('.dlg');
     G.q = s => o.querySelector(s); G.fx = { pop: [], flash: 0 };
+    G.dlg.addEventListener('click', () => { DLG.clic = true; });
     const taille = () => { if (!G.o) return; const r = o.querySelector('.gw').getBoundingClientRect(); const libre = innerHeight * 0.97 - (r.height - G.ar.getBoundingClientRect().height) - 6; const w = Math.min(r.width - 24, libre * 900 / 520); G.ar.style.width = Math.max(280, w) + 'px'; G.ar.style.height = Math.max(160, w) * 520 / 900 + 'px'; };
     G.taille = taille; addEventListener('resize', taille); taille(); setTimeout(taille, 50);
     G.q('.bpz').onclick = () => G.sim && G.run ? pauser(!G.pause) : null;
@@ -607,11 +771,20 @@ button{font-family:inherit}
     if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) tactile();
   };
   const reglages = () => panneauSon(G.o.querySelector('.gw'));
+  // dialogues du combat : un clic dans la zone de dialogue passe à la réplique suivante
+  const DLG = { clic: false, passer: false, pause: false };
+  const lireDialogues = async (lignes, base, parCar) => {
+    if (!G.dlg || !lignes.length) return;
+    G.dlg.classList.add('cl'); const h = el('div', 'hint', 'Cliquez pour accélérer le dialogue.'); G.dlg.appendChild(h);
+    DLG.clic = false;
+    try { for (const l of lignes) { if (!G.o) return; dire(l); G.dlg.appendChild(h); await patiente(base + l.t.length * parCar, DLG); } }
+    finally { h.remove(); G.dlg && G.dlg.classList.remove('cl'); }
+  };
   const dire = l => {
     if (!G.dlg) return;
     const p = el('p', l.q); p.innerHTML = (NOMS[l.q] ? `<b>${NOMS[l.q]}</b>` : '') + esc(l.t);
-    G.dlg.appendChild(p); while (G.dlg.children.length > 2) G.dlg.firstChild.remove();
-    if (l.q === 'N' || l.q === 'D') son('dialogue', { duree: 0.6 });
+    G.dlg.appendChild(p); while (G.dlg.querySelectorAll('p').length > 2) G.dlg.querySelector('p').remove();
+    if (l.q === 'N' || l.q === 'D') son('voix', { duree: 0.6 });
   };
   const contexte = (cle, unique) => {
     const now = performance.now();
@@ -761,6 +934,14 @@ button{font-family:inherit}
     for (const p of G.fx.pop) { const a = Math.max(0, p.v / 70); c.globalAlpha = a; c.fillStyle = p.c; c.font = "400 34px 'American Captain',Impact,sans-serif"; c.textAlign = 'center'; c.fillText(p.t, 450 + 70, 60 - (70 - p.v) * 0.5); c.textAlign = 'start'; c.globalAlpha = 1; if (!G.pause) p.v--; }
     G.fx.pop = G.fx.pop.filter(p => p.v > 0);
     if (G.phase === 5 && !reduce && now % 240 < 4) { c.fillStyle = 'rgba(255,60,40,.08)'; c.fillRect(0, (now * 37) % A.h, A.w, 6); }
+    if (G.gl && performance.now() < G.gl.fin) {
+      const { p, f } = G.gl;
+      for (let k = 0; k < Math.max(1, Math.round(p.bandes * f)); k++) {
+        const h = 4 + Math.random() * A.h * 0.1, y = Math.random() * (A.h - h), dx = (Math.random() < 0.5 ? -1 : 1) * p.amp * f * (0.4 + Math.random() * 0.6);
+        c.drawImage(G.cv, 0, y, A.w, h, dx, y, A.w, h);
+        if (p.rgb && Math.random() < 0.5) { c.fillStyle = Math.random() < 0.5 ? 'rgba(255,0,60,.16)' : 'rgba(0,220,255,.14)'; c.fillRect(dx * 0.4, y, A.w, h); }
+      }
+    }
   };
   const pct = v => (v / 10).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
   const controle = d => { G.q('.ctl em').style.width = d / 10 + '%'; G.q('.ctl span').textContent = pct(d); };
@@ -780,12 +961,14 @@ button{font-family:inherit}
   const evenements = () => {
     const s = G.sim;
     for (const e of s.ev) {
-      if (e.e === 'coup') { son('hit'); if (!CTX.faits.blesse) { CTX.faits.blesse = 1; contexte('premiereBlessure', true); } else if (s.j.pv <= 30) contexte('integriteFaible'); }
+      if (e.e === 'coup') { son('hit'); if (s.j.pv <= 30) glitch('leger', ['jeu']); if (!CTX.faits.blesse) { CTX.faits.blesse = 1; contexte('premiereBlessure', true); } else if (s.j.pv <= 30) contexte('integriteFaible'); }
       else if (e.e === 'avert') son('warning', 0.7);
       else if (e.e === 'ouverture') son('warning');
       else if (e.e === 'bouclier') son('shield');
       else if (e.e === 'rate') son('interface');
+      else if (e.e === 'perdu') glitchSon('critique', ['jeu']);
       else if (e.e === 'impact') {
+        glitch('moyen', ['jeu']);
         son('attack'); controle(e.ctl);
         G.fx.pop.push({ t: '−' + pct(e.d), v: 70, c: '#b5ffcc' });
         if (!reduce) { G.ar.style.filter = 'brightness(1.6)'; setTimeout(() => { if (G.ar) G.ar.style.filter = ''; }, 90); }
@@ -840,7 +1023,8 @@ button{font-family:inherit}
       const ov = surcouche(`<p class="k">PHASE ${ROMN(ph)} / 5</p><h3>${esc(P.nom)}</h3>${EXPL[ph]}<p class="k">CONTRÔLE DE NASS : ${P.controle[0]} % → ${P.controle[1]} %</p>`);
       const id = FLOW;
       const bt = bouton(ov, 'COMMENCER LA PHASE ' + ROMN(ph), 'rouge');
-      (async () => { for (const l of dl.intro) { if (!G.o || id !== FLOW) return; dire(l); await wait(1400 + l.t.length * 32); } })();
+      lireDialogues(dl.intro, 1400, 32).catch(() => {});
+      void id;
       await bt;
     } else {
       const ov = surcouche(`<p class="k">PHASE ${ROMN(ph)} / 5</p><h3>${esc(P.nom)}</h3><p>Connexion réinitialisée. Intégrité restaurée à 100.</p>`);
@@ -871,7 +1055,7 @@ button{font-family:inherit}
       const premiere = ls.get('d_p3_cmds') !== '1';
       await preparer(r.phase, premiere); ls.set('d_p3_cmds', '1');
       G.jeton = r.jeton;
-      musique('boss', 1500);
+      musique('boss', 1500); glitch('leger', ['jeu']);
       const issue = await jouer(r.phase, r.seed);
       if (issue !== 'gagne') { await echec(); continue; }
       son('phase_complete');
@@ -885,7 +1069,8 @@ button{font-family:inherit}
       if (r.phase < 5) {
         const ov = surcouche(`<p class="k">PHASE ${ROMN(r.phase)} VALIDÉE · CHECKPOINT ENREGISTRÉ</p><h3 class="v">CONTRÔLE ADVERSE : ${P.controle[1]} %</h3>`);
         const fin = window.P3D.phases[r.phase - 1].fin;
-        for (const l of fin) { dire(l); await att(1500 + l.t.length * 34); }
+        glitch('moyen', ['jeu']);
+        await lireDialogues(fin, 1500, 34);
         if (!fin.length || Math.random() < 0.35) { contexte('reussite'); await att(1200); }
         await bouton(ov, 'PHASE SUIVANTE', 'rouge');
       }
@@ -907,7 +1092,7 @@ button{font-family:inherit}
       b.remove(); surcouche(null);
       if (!r.ok) return;                                           // état modifié ailleurs : la boucle principale se recale
     } else surcouche(null);
-    son('victory');
+    son('victory'); glitch('critique', ['ecran']);
     rouge(false); G.o.classList.add('vert'); if (CMD) CMD.w.classList.remove('rouge');
     await att(1500);
     await canal(window.P3D.final, { vert: true, z: 9400, titre: 'CANAL DE COMMUNICATION — DERNIER ÉCHANGE', depart: ETAT.i || 0, suivi: k => etape('VICTORY_SEQUENCE', k) });

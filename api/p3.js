@@ -55,10 +55,10 @@ module.exports = async (req, res) => {
   if (q.action === 'etape') {
     const e = String(q.e || ''), i = q.i | 0, maintenant = Date.now();
     const ecoule = (maintenant - (st.t || 0)) / 1000;
-    if (e === st.e) {                                                      // avancement dans un dialogue
+    if (e === st.e) {                                                      // avancement dans un dialogue (ou PASSER LE DIALOGUE : saut jusqu'à la fin)
       if (e === 'COMMUNICATION' || (e === 'VICTORY_SEQUENCE' && st.cm)) {
         const max = e === 'COMMUNICATION' ? P3S.NB_CANAL : P3S.NB_FINAL;
-        if (i > st.i && i <= st.i + 1 && i <= max) { st.i = i; await P3S.sauver(b, st); }
+        if (i > st.i && i <= max) { st.i = i; await P3S.sauver(b, st); }
       }
       return ok();
     }
