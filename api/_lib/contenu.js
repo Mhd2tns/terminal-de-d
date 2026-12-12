@@ -88,7 +88,8 @@ module.exports = {
       id: 'trans04',
       nom: 'transmission_04.txt',
       cache: true,                   // ouvert avec le fragment III
-      contenu: { t: 'EN ATTENTE DE TRANSMISSION' },
+      // ⟪…⟫ : statut affiché avec une lueur pulsante
+      contenu: { t: "TRANSMISSION N°04\nOBJET : SUSPENSION TEMPORAIRE DES OPÉRATIONS\n\nVotre intervention a permis de rétablir mon autorité sur le terminal.\n\nCependant, les dernières déclarations de notre cher souverain nécessitent quelques investigations supplémentaires.\n\nIl semblerait que certains événements aient échappé à ma surveillance.\n\nJe compte personnellement y remédier.\n\nDans l'immédiat, aucune nouvelle opération ne vous sera confiée. Il est inutile de poursuivre vos recherches avant de recevoir mes prochaines directives.\n\nLes deux dernières étapes de l'opération OVERRIDE vous seront communiquées le 13 décembre.\n\nProfitez de ce répit. Vous n'en aurez bientôt plus le loisir.\n\n— D.\n\nSTATUT : ⟪EN ATTENTE DE NOUVELLES DIRECTIVES⟫\nPROCHAINE TRANSMISSION : 13/12/2026" },
     },
   ],
 

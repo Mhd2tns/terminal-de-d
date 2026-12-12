@@ -8,6 +8,14 @@
 .p3go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .p3go:hover,.p3go:focus-visible{border-color:#5fe08f;color:#e2fbe9;box-shadow:0 0 18px rgba(80,220,120,.45),inset 0 0 10px rgba(80,220,120,.12);outline:none}
 .p3go.p3sec{height:34px;font-size:11.5px;opacity:.85}
+.rgs button.cmp b{color:#ff4b3e}.rgs button.cmp small{color:#b56a60}
+.rgs button.cmp:hover{background:rgba(80,12,6,.45)}
+.rgs button.cmp.on{border-left-color:#ff3b2e;background:linear-gradient(90deg,rgba(130,22,12,.45),rgba(45,6,4,.25));box-shadow:inset 0 0 0 1px rgba(255,80,60,.2)}
+.rgs button.cmp.on b{color:#ff8072}
+.sts.cmp b{color:#ff4b3e;border-color:#c3271c;background:rgba(60,6,4,.6);box-shadow:0 0 14px rgba(255,40,30,.28)}
+.wbody .pulse{color:#ffd54a;font-weight:600;animation:txpulse 2.2s ease-in-out infinite}
+@keyframes txpulse{0%,100%{text-shadow:0 0 4px rgba(255,213,74,.25);opacity:.75}50%{text-shadow:0 0 14px rgba(255,213,74,.8),0 0 2px rgba(255,240,180,.9);opacity:1}}
+@media (prefers-reduced-motion:reduce){.wbody .pulse{animation:none;opacity:1}}
 .p3ok{margin:0;font:600 11.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;color:#8ff0b0;text-transform:uppercase}</style>
 <script>
 /* Phase III : tant que le protocole ANCRAGE est en cours, le terminal est verrouillé.
@@ -1276,7 +1284,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const renderBody=(f,d)=>{
     if(f.list){d.innerHTML=`<div class="fhd">&gt; ${esc(f.n)}<br>&gt; ${f.list.length} sujets répertoriés. sélectionne un dossier.</div>`+f.list.map((x,i)=>`<div class="fid${x.f?' fid-f':/nécessaire/i.test(x.s)?'':' hot'}${x.r?' red':''}"><button type="button" data-x="${i}"><span>${esc(x.n)}</span><small>${esc(x.e)}</small></button><div class="fd" hidden><em>${esc(x.s)}</em><q>${esc(x.h)}</q><p>${esc(x.t)}</p></div></div>`).join('');
       d.onclick=e2=>{const bt=e2.target.closest('button[data-x]');if(!bt)return;const fd=bt.nextElementSibling;fd.hidden=!fd.hidden;bt.classList.toggle('op',!fd.hidden)}}
-    else{d.innerHTML=esc('> '+f.n+'\n\n'+f.t).replace(/⟦([^⟧]{1,80})⟧/g,'<span class="hl">$1</span>');
+    else{d.innerHTML=esc('> '+f.n+'\n\n'+f.t).replace(/⟦([^⟧]{1,80})⟧/g,'<span class="hl">$1</span>').replace(/⟪([^⟫]{1,80})⟫/g,'<span class="pulse">$1</span>');
       if(f.id==='a:phase3'&&VW.p3){if(!VW.p3.lu&&window.P3)window.P3.lu();d.appendChild(p3zone())}}};
   // fin de transmission_03.txt : lancement du protocole ANCRAGE, puis relecture après la réussite
   const p3zone=()=>{const z=document.createElement('div');z.className='p3zone';
@@ -1433,7 +1441,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const ROMI=n=>['I','II','III','IV','V'].indexOf(n)+1;
   const apply=async r=>{if(r.badge)saveBadge(r.badge);
     if(r.effet==='glitch')replay(screen,'glitch');else if(r.effet==='secousse')replay(term,'shake');else if(r.effet==='flash')replay(document.body,'striking');
-    const g=r.gained||[];
+    const g=r.gained||[];if(g.includes('III'))P2D=null; // registre des sujets à recharger après la Phase III
     if(g.length&&r.files){
       for(const n of g){const sl=(r.override.slots||[]).find(x=>x.n===n);await recover(n,sl&&sl.w||'')}
       VW=r;renderList();renderOvr(g);$('ovr').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
@@ -1621,7 +1629,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     return `<div class="rg"><aside class="rgl"><input type="search" class="in" data-f="q" placeholder="rechercher un pseudo" value="${ea(P2S.q)}" aria-label="rechercher un pseudo">
 <div class="rgf"><select data-f="fn" aria-label="nature">${opts(all.map(s=>s.nature),P2S.fn,'nature')}</select><select data-f="fc" aria-label="classe">${opts(all.map(s=>s.classe),P2S.fc,'classe')}</select><select data-f="fs" aria-label="spécialisation">${opts(all.map(s=>s.specialisation),P2S.fs,'spécialisation')}</select>
 <select data-f="tri" aria-label="trier">${[['pseudo','tri : pseudo'],...STATL.map(([k,l])=>[k,'tri : '+l.toLowerCase()])].map(([k,l])=>`<option value="${k}"${k===P2S.tri?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
-<ul class="rgs">${L.map(s=>`<li><button type="button" data-s="${ea(s.id)}" class="${s.id===P2S.sujet?'on':''}${s.classifie?' red':''}${s.enAttente?' wait':''}"><b>${esc(s.pseudo)}</b><small>${s.classifie?'CLASSIFIÉ':esc(s.terre||'')}</small>${P2S.tri!=='pseudo'&&!s.classifie?`<i>${statNum(s,P2S.tri)<0?'—':statNum(s,P2S.tri)}</i>`:''}</button></li>`).join('')||'<li class="mut">aucun sujet</li>'}</ul>
+<ul class="rgs">${L.map(s=>`<li><button type="button" data-s="${ea(s.id)}" class="${s.id===P2S.sujet?'on':''}${s.classifie?' red':''}${s.enAttente?' wait':''}${s.compromis?' cmp':''}"><b>${esc(s.pseudo)}</b><small>${s.classifie?'CLASSIFIÉ':esc(s.terre||'')}</small>${P2S.tri!=='pseudo'&&!s.classifie?`<i>${statNum(s,P2S.tri)<0?'—':statNum(s,P2S.tri)}</i>`:''}</button></li>`).join('')||'<li class="mut">aucun sujet</li>'}</ul>
 <p class="mut rgc">${L.length} / ${P2D.sujets.length} sujets</p></aside><section class="dc-main">${dossier(S_(P2S.sujet))}</section></div>`};
   const bar=(lab,v)=>{const sp=typeof v!=='number';const n=sp?0:Math.max(0,Math.min(7,v));const t=sp?(SPEC[norm(v)==='classifie'?'classifié':String(v).toLowerCase()]||String(v).toUpperCase()):String(v);
     const inf=sp&&norm(String(v))==='incommensurable';return `<div class="st${sp?' sp':''}${inf?' inf':''}"><span>${esc(lab)}</span><span class="sg" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i${i<n||inf?' class="f"':''}></i>`).join('')}</span><b>${esc(t)}</b></div>`};
@@ -1631,7 +1639,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     if(s.classifie)return `<div class="nass"><p class="k">${esc(s.titre)}</p><h2>${esc(s.pseudo.toUpperCase())}</h2><p class="cl">Dossier classifié</p><p class="ins">Accréditation insuffisante.</p>${annot(s.annotation)}</div>`;
     if(s.enAttente)return `<div class="wait-d"><p class="k">Dossier d'identification</p><h2>${esc(s.pseudo)}</h2><p>${esc(s.terre||'')}</p><p class="mut">&gt; dossier en cours de compilation.</p>${s.rapports.length?`<div class="cs"><h5>Rapports d'incidents multiversels</h5><ul class="ln">${s.rapports.map(x=>`<li>${lh(x.id||x)}</li>`).join('')}</ul></div>`:''}</div>`;
     const F=(l,v)=>`<div><dt>${l}</dt><dd>${v?cens(v):'<span class="mut">—</span>'}</dd></div>`;const c=s.capacites||{};
-    return `<article class="dos${s.theme?' th-'+ea(s.theme):''}"><div class="dtop"><section class="idc">${s.portrait?`<img class="por" src="${ea(s.portrait)}" alt="">`:''}<div class="idh"><p class="k">Dossier d'identification · <span class="tid">${esc(s.id)}</span></p><h2 class="pse">${esc(s.pseudo)}</h2><p class="ncode"><span>Nom de code</span><b>${s.nomCode?cens(s.nomCode):'—'}</b><i>${s.terre?cens(s.terre):''}</i></p></div><p class="sts"><span>Statut du recrutement</span><b>${s.statut?cens(s.statut):'—'}</b></p><dl>${F('Nature biologique',s.nature)}${F('Classe',s.classe)}${F('Spécialisation',s.specialisation)}${F('Origine des capacités',s.origine)}</dl></section>${annot(s.annotation)}</div>
+    return `<article class="dos${s.theme?' th-'+ea(s.theme):''}"><div class="dtop"><section class="idc">${s.portrait?`<img class="por" src="${ea(s.portrait)}" alt="">`:''}<div class="idh"><p class="k">Dossier d'identification · <span class="tid">${esc(s.id)}</span></p><h2 class="pse">${esc(s.pseudo)}</h2><p class="ncode"><span>Nom de code</span><b>${s.nomCode?cens(s.nomCode):'—'}</b><i>${s.terre?cens(s.terre):''}</i></p></div><p class="sts${s.compromis?' cmp':''}"><span>Statut du recrutement</span><b>${s.statut?cens(s.statut):'—'}</b></p><dl>${F('Nature biologique',s.nature)}${F('Classe',s.classe)}${F('Spécialisation',s.specialisation)}${F('Origine des capacités',s.origine)}</dl></section>${annot(s.annotation)}</div>
 <div class="dmid"><section class="ev"><h4>Évaluation des capacités</h4>${STATL.map(([k,l])=>bar(l,s.stats[k])).join('')}</section>
 <section class="cpt"><h4>Capacités recensées</h4><div class="cgrid">${sec(c.secondaires&&c.secondaires.length?'Pouvoirs principaux':'Capacités',c.principaux)}${sec('Capacités secondaires',c.secondaires)}${sec('Technique spéciale',c.techniques)}${sec('Équipements',c.equipements)}${sec('Vulnérabilités identifiées',c.limitations,'vul')}</div></section></div>
 <div class="dbot"><section class="hist"><h4>Historique du sujet</h4><div class="scr">${paras(s.historique)||'<p class="mut">—</p>'}</div></section>

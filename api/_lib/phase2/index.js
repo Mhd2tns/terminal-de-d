@@ -46,12 +46,17 @@ HISTOIRES.forEach(h => (h.relations || []).forEach(r => {
 }));
 const ROLE = (h, id) => (h.roles && h.roles[id]) || 'participant';
 
+// Après la Phase III (fragment III détenu) : certains sujets passent au statut COMPROMIS.
+// Liste gardée côté serveur : elle n'est jamais envoyée aux joueurs qui n'ont pas le fragment III.
+const COMPROMIS = ['bayek', 'wolf', 'zakenemaru', 'akumae', 'skull', 'bisaac', 'catlair', 'malcolm', 'mickysh', 'nirm', 'oka', 'leiman', 'sadek'];
 const donnees = b => {
+  const apresIII = b.fr.includes('III');
   const sujets = REGISTRE.map(p => {
     if (p.id === NASS) return { id: p.id, pseudo: p.pseudo, ...DOSSIER_NASS };
     const d = PERSOS[p.id];
     const rapports = HISTOIRES.filter(h => h.personnages.includes(p.id)).map(h => ({ id: h.id, role: ROLE(h, p.id) }));
-    if (!d) return { id: p.id, pseudo: p.pseudo, terre: p.terre, statut: p.statut, enAttente: true, rapports };
+    const comp = apresIII && COMPROMIS.includes(p.id) ? { statut: 'COMPROMIS', compromis: true } : {};
+    if (!d) return { id: p.id, pseudo: p.pseudo, terre: p.terre, statut: p.statut, enAttente: true, rapports, ...comp };
     return {
       id: p.id, pseudo: p.pseudo, terre: p.terre, statut: d.statut || p.statut,
       nomCode: d.nomCode || '', nature: d.nature || '', classe: d.classe || '', origine: d.origine || '', specialisation: d.specialisation || '',
@@ -60,6 +65,7 @@ const donnees = b => {
       historique: d.historique || '', relations: REL[p.id] || [], annotation: d.annotation || '', rapports,
       ...(d.portrait ? { portrait: d.portrait } : {}),
       ...(d.theme ? { theme: d.theme } : {}),
+      ...comp,
     };
   });
   const histoires = HISTOIRES.map(h => ({ id: h.id, titre: h.titre, personnages: h.personnages, roles: h.roles || {}, note: h.note || '', terre: h.terre || '', type: h.type || '', resume: h.resume || '', donnees: (h.donnees || []).map(x => Array.isArray(x) ? x : [x.cle, x.valeur]), relations: h.relations || [], rapport: h.rapport || '', annotation: h.annotation || '' }));

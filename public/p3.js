@@ -18,6 +18,8 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const hex = n => Math.floor(Math.random() * 16 ** n).toString(16).toUpperCase().padStart(n, '0');
   const ROM = ['I', 'II', 'III', 'IV', 'V'];
+  // sprite du boss (au-dessus de l'arène) : largeur en % de l'arène, pieds posés à … % du haut de l'arène
+  const BOSS = { image: 'images/phase3/nass_boss.png', largeur: 15, pieds: 24.2 };
 
   /* ======================= STYLE ======================= */
   const cssGlobal = `
@@ -114,7 +116,16 @@ button{font-family:inherit}
 .p3g .ctl i em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a1f17,#ff4b3e);box-shadow:0 0 14px rgba(255,60,40,.6);transition:width 1.6s ease}
 .p3g .ctl span{font:700 15px "IBM Plex Mono",monospace;color:#ff8a7a;min-width:52px;text-align:right}
 .p3g .tools{display:flex;gap:6px}.p3g .tools button{all:unset;cursor:pointer;font:600 11px "IBM Plex Mono",monospace;color:#ffc9c0;border:1px solid #6a1f17;padding:5px 9px;border-radius:3px}.p3g .tools button:hover,.p3g .tools button:focus-visible{border-color:#ff8a7a;color:#fff}
-.p3g .nbul{position:absolute;right:55.2%;top:9.6%;transform:translateY(-50%);width:max-content;max-width:min(300px,42%);padding:9px 12px 10px;border:1px solid #8a2a20;border-left:3px solid #ff3b2e;border-radius:4px;background:rgba(14,2,1,.94);box-shadow:0 0 18px rgba(255,40,30,.18);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;z-index:2}
+.p3g .nbul{position:absolute;right:calc(50% + var(--larg) / 2 + 1.2%);top:10.5%;transform:translateY(-50%);width:max-content;max-width:min(300px,42%);padding:9px 12px 10px;border:1px solid #8a2a20;border-left:3px solid #ff3b2e;border-radius:4px;background:rgba(14,2,1,.94);box-shadow:0 0 18px rgba(255,40,30,.18);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;z-index:2}
+.p3g .boss{position:absolute;left:50%;bottom:calc(100% - var(--pieds));width:var(--larg);transform:translateX(-50%);pointer-events:none;z-index:1}
+.p3g .boss img{display:block;width:100%;height:auto;image-rendering:pixelated;transform-origin:50% 100%;animation:souffle 2.8s ease-in-out infinite;user-select:none}
+@keyframes souffle{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.5px) scaleY(1.02)}}
+.p3g .boss.touche{animation:bossTremble .34s linear}
+.p3g .boss.touche img{filter:brightness(1.9) drop-shadow(-3px 0 rgba(255,0,60,.75)) drop-shadow(3px 0 rgba(0,220,255,.6));animation:souffle 2.8s ease-in-out infinite,bossGlitch .34s steps(1)}
+@keyframes bossTremble{0%,100%{transform:translateX(-50%)}15%{transform:translateX(calc(-50% - 6px))}30%{transform:translateX(calc(-50% + 5px))}45%{transform:translateX(calc(-50% - 4px))}60%{transform:translateX(calc(-50% + 3px))}80%{transform:translateX(calc(-50% - 1px))}}
+@keyframes bossGlitch{0%{clip-path:inset(0)}20%{clip-path:inset(18% 0 52% 0)}40%{clip-path:inset(0)}55%{clip-path:inset(60% 0 12% 0)}70%,100%{clip-path:inset(0)}}
+.p3g .boss.vaincu img{opacity:.35;filter:grayscale(.7)}
+@media (prefers-reduced-motion:reduce){.p3g .boss img{animation:none}.p3g .boss.touche{animation:none}}
 .p3g .nbul.on{opacity:1;visibility:visible;transition:opacity .2s}
 .p3g .nbul::after{content:"";position:absolute;right:-8px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:0;border-left:8px solid #8a2a20}
 .p3g .nbul b{display:block;font:700 11px "IBM Plex Mono",monospace;letter-spacing:.24em;color:#ff4b3e;margin-bottom:4px}
@@ -799,12 +810,12 @@ button{font-family:inherit}
     o.innerHTML = `<div class="gw">
 <div class="gh"><div class="nm"><b>NASS</b><small>CONTRÔLE ADVERSE</small></div><div class="ctl"><i><em style="width:100%"></em></i><span>100 %</span></div>
 <div class="tools"><button type="button" class="bson" aria-label="réglages du son">♪ son</button><button type="button" class="bpz">❚❚ pause</button></div></div>
-<div class="ar"><canvas width="900" height="520" aria-label="arène du protocole de reprise"></canvas><div class="nbul" aria-live="polite"><b>NASS</b><p></p></div></div>
+<div class="ar" style="--larg:${BOSS.largeur}%;--pieds:${BOSS.pieds}%"><canvas width="900" height="520" aria-label="arène du protocole de reprise"></canvas><div class="boss"><img src="${BOSS.image}" alt="Nass" draggable="false"></div><div class="nbul" aria-live="polite"><b>NASS</b><p></p></div></div>
 <div class="gf"><div class="hp"><small>INTÉGRITÉ</small><i><em style="width:100%"></em></i><b>100/100</b></div>
 <div class="st"><small>BOUCLIER (E)</small><b class="sh ok">PRÊT</b></div>
 <div class="obj"><small>OBJECTIF</small><span class="ob"></span></div></div></div>`;
     const L = couche(); L.root.appendChild(o); G.host = L.host;
-    G.o = o; G.cv = o.querySelector('canvas'); G.cx = G.cv.getContext('2d'); G.ar = o.querySelector('.ar'); G.side = o.querySelector('.nbul');
+    G.o = o; G.cv = o.querySelector('canvas'); G.cx = G.cv.getContext('2d'); G.ar = o.querySelector('.ar'); G.side = o.querySelector('.nbul'); G.boss = o.querySelector('.boss');
     G.q = s => o.querySelector(s); G.fx = { pop: [], flash: 0, soins: [] };
     // cliquer sur la réplique termine instantanément son écriture
     G.nctl = { clic: false, passer: false, pause: false };
@@ -908,23 +919,6 @@ button{font-family:inherit}
 
   // ---------- rendu ----------
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-  const coeur = (c, s, t) => {
-    // le noyau de Nass, au-dessus de la zone d'esquive ; il encaisse les contre-attaques
-    if (s.mode === 'fin') c.globalAlpha = 0.35;
-    const x = 450, y = 50, imp = s.mode === 'impact' ? (t - s.debut) : 999;
-    const sec = imp < 999 ? Math.max(0, 1 - imp / 50) : 0;
-    const dx = sec && !reduce ? (Math.random() - 0.5) * 10 * sec : 0;
-    const pul = 1 + Math.sin(t / 14) * 0.05;
-    c.save(); c.translate(x + dx, y);
-    c.shadowColor = '#ff3b2e'; c.shadowBlur = 26;
-    c.beginPath(); c.arc(0, 0, 26 * pul, 0, 6.283); c.fillStyle = sec > 0.6 ? '#fff1ee' : '#c3271c'; c.fill();
-    c.shadowBlur = 0; c.lineWidth = 2; c.strokeStyle = 'rgba(255,140,120,.7)';
-    c.setLineDash([5, 6]); c.lineDashOffset = -t / 2; c.beginPath(); c.arc(0, 0, 36, 0, 6.283); c.stroke(); c.setLineDash([]);
-    c.fillStyle = '#2a0705'; c.font = '700 15px "IBM Plex Mono",monospace'; c.textAlign = 'center'; c.fillText('N', 0, 5); c.textAlign = 'start';
-    // entaille de la contre-attaque
-    if (imp < 40) { const p = Math.min(1, imp / 12); c.strokeStyle = 'rgba(160,255,190,' + (1 - imp / 40) + ')'; c.lineWidth = 5; c.beginPath(); c.moveTo(-60, -30); c.lineTo(-60 + 120 * p, -30 + 60 * p); c.stroke(); }
-    c.restore(); c.globalAlpha = 1;
-  };
   const jauge = (c, s, t) => {
     const w = s.x1 - s.x0 - 70, h = 64, x = s.x0 + 35, y = (s.y0 + s.y1) / 2 - h / 2;
     const app = s.mode === 'ouverture' ? Math.min(1, (t - s.debut) / (window.P3E.CFG.tour.apparition * 60)) : 1;
@@ -950,7 +944,7 @@ button{font-family:inherit}
     c.fillStyle = '#050101'; c.fillRect(0, 0, A.w, A.h);
     c.strokeStyle = 'rgba(255,80,60,.05)'; c.lineWidth = 1; c.beginPath();
     for (let x = 0; x < A.w; x += 30) { c.moveTo(x + .5, 0); c.lineTo(x + .5, A.h); } for (let y = 0; y < A.h; y += 30) { c.moveTo(0, y + .5); c.lineTo(A.w, y + .5); } c.stroke();
-    coeur(c, s, now);
+    if (G.boss) G.boss.classList.toggle('vaincu', s.mode === 'fin');
     // zone d'esquive
     c.fillStyle = '#000'; c.fillRect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
     c.save(); c.beginPath(); c.rect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0); c.clip();
@@ -1038,6 +1032,7 @@ button{font-family:inherit}
       else if (e.e === 'perdu') glitchSon('critique', ['jeu']);
       else if (e.e === 'impact') {
         glitch('moyen', ['jeu']);
+        if (G.boss) { G.boss.classList.remove('touche'); void G.boss.offsetWidth; G.boss.classList.add('touche'); setTimeout(() => G.boss && G.boss.classList.remove('touche'), 340); }
         son('attack'); controle(e.ctl);
         G.fx.pop.push({ t: '−' + pct(e.d), v: 70, c: '#b5ffcc' });
         if (!reduce) { G.ar.style.filter = 'brightness(1.6)'; setTimeout(() => { if (G.ar) G.ar.style.filter = ''; }, 90); }
