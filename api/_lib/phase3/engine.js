@@ -28,14 +28,20 @@
       invulnerabilite: 0.8,  // s après un impact
     },
     degats: { projectile: 15, laser: 20 },     // points d'intégrité perdus par impact
-    // bulles de soin : [minimum, maximum] par phase (deux salves), apparition pendant les salves
+    // bulles de soin
     soins: {
-      parPhase: [[0, 0], [0, 0], [0, 1], [1, 2], [2, 3]],
+      // phases sans réglage « parSalve » : [minimum, maximum] de bulles sur toute la phase (deux salves)
+      parPhase: [[0, 0], [0, 0], [0, 1], [0, 0], [0, 0]],
+      // fin de combat : nombre fixe de bulles PAR SALVE, réparties tout au long de la salve
+      // (phase IV = contrôle de 40 à 20 %, phase V = de 20 à 0 %) ; 0 = utiliser parPhase
+      parSalve: [0, 0, 0, 2, 3],
       pv: 15,                // points d'intégrité rendus (plafond : pv maximum)
-      vie: 5,                // s avant disparition
+      vie: 7,                // s avant disparition
       rayon: 11,             // rayon de la bulle
-      distanceMin: 110,      // distance minimale au joueur à l'apparition (il faut aller la chercher)
-      fenetre: [0.3, 0.85],  // moment d'apparition dans la salve (fraction de sa durée)
+      distanceMin: 90,       // distance minimale au joueur à l'apparition (il faut aller la chercher)
+      distanceMax: 260,      // … et maximale, pour qu'elle reste raisonnablement accessible
+      fenetre: [0.2, 0.85],  // période d'apparition dans la salve (fraction de sa durée)
+      essais: 14,            // emplacements candidats : on garde celui dont le chemin croise le moins de projectiles
     },
     rampe: 0.5,              // seconde salve d'une phase : vitesse et densité à mi-chemin du palier suivant
     bouclier: {
@@ -121,9 +127,18 @@
       ev: [], stats: { coups: 0, rates: 0, soins: 0 },
     };
     // bulles de soin de la phase : nombre et moments tirés une fois pour toutes
-    const [mn, mx] = CFG.soins.parPhase[numPhase - 1] || [0, 0], R = s.R, F = CFG.soins.fenetre;
-    const nbSoins = mn + Math.floor(R() * (mx - mn + 1));
-    for (let k = 0; k < nbSoins; k++) s.soins.push([1 + Math.floor(R() * CFG.tour.salvesParPhase), F[0] + R() * (F[1] - F[0])]);
+    const R = s.R, F = CFG.soins.fenetre, parSalve = CFG.soins.parSalve[numPhase - 1] || 0;
+    if (parSalve > 0) {
+      // réparties régulièrement sur la salve (avec un léger décalage), jamais simultanées
+      for (let sv = 1; sv <= CFG.tour.salvesParPhase; sv++) for (let k = 0; k < parSalve; k++) {
+        const pas = (F[1] - F[0]) / parSalve;
+        s.soins.push([sv, F[0] + pas * (k + 0.25 + R() * 0.5)]);
+      }
+    } else {
+      const [mn, mx] = CFG.soins.parPhase[numPhase - 1] || [0, 0];
+      const nbSoins = mn + Math.floor(R() * (mx - mn + 1));
+      for (let k = 0; k < nbSoins; k++) s.soins.push([1 + Math.floor(R() * CFG.tour.salvesParPhase), F[0] + R() * (F[1] - F[0])]);
+    }
     return s;
   }
   // vitesse et densité d'une salve : palier de la phase, puis rampe vers le palier suivant
@@ -145,8 +160,24 @@
     const S = CFG.soins, T = CFG.tps, j = s.j, duree = s.salveFin - s.salveDebut;
     for (const p of s.soins) if (!p.fait && p[0] === s.tour && s.t - s.salveDebut >= Math.round(p[1] * duree)) {
       p.fait = true;
-      let x = 0, y = 0;
-      for (let k = 0; k < 20; k++) { x = s.x0 + 24 + s.R() * (s.x1 - s.x0 - 48); y = s.y0 + 24 + s.R() * (s.y1 - s.y0 - 48); const dx = x - j.x, dy = y - j.y; if (dx * dx + dy * dy >= S.distanceMin * S.distanceMin) break; }
+      // emplacement accessible : à bonne distance du joueur, hors laser, et dont le trajet direct
+      // depuis le joueur croise le moins de projectiles possible
+      let x = 0, y = 0, meilleur = 1e9;
+      for (let k = 0; k < S.essais; k++) {
+        const cx = s.x0 + 24 + s.R() * (s.x1 - s.x0 - 48), cy = s.y0 + 24 + s.R() * (s.y1 - s.y0 - 48);
+        const dx = cx - j.x, dy = cy - j.y, d2 = dx * dx + dy * dy;
+        let score = 0;
+        if (d2 < S.distanceMin * S.distanceMin) score += 1000;
+        if (d2 > S.distanceMax * S.distanceMax) score += 500;
+        for (const L of s.l) if (cx > L.x - 20 && cx < L.x + L.w + 20 && cy > L.y - 20 && cy < L.y + L.h + 20) score += 300;
+        const l2 = d2 || 1;
+        for (const b of s.b) {
+          const ex = b.x - cx, ey = b.y - cy; if (ex * ex + ey * ey < 50 * 50) score += 4;
+          let u = ((b.x - j.x) * dx + (b.y - j.y) * dy) / l2; u = u < 0 ? 0 : u > 1 ? 1 : u;
+          const px = j.x + u * dx - b.x, py = j.y + u * dy - b.y; if (px * px + py * py < 26 * 26) score += 3;
+        }
+        if (score < meilleur) { meilleur = score; x = cx; y = cy; }
+      }
       s.o.push({ x, y, fin: s.t + Math.round(S.vie * T) });
       s.ev.push({ e: 'bulle' });
     }
