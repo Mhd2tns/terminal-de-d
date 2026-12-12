@@ -114,12 +114,12 @@ button{font-family:inherit}
 .p3g .ctl i em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a1f17,#ff4b3e);box-shadow:0 0 14px rgba(255,60,40,.6);transition:width 1.6s ease}
 .p3g .ctl span{font:700 15px "IBM Plex Mono",monospace;color:#ff8a7a;min-width:52px;text-align:right}
 .p3g .tools{display:flex;gap:6px}.p3g .tools button{all:unset;cursor:pointer;font:600 11px "IBM Plex Mono",monospace;color:#ffc9c0;border:1px solid #6a1f17;padding:5px 9px;border-radius:3px}.p3g .tools button:hover,.p3g .tools button:focus-visible{border-color:#ff8a7a;color:#fff}
-.p3g .mid{display:flex;gap:12px;align-items:flex-start;justify-content:center}
-.p3g .nside{flex:0 0 200px;align-self:center;min-height:120px;padding:12px 12px 12px 14px;border-left:3px solid #ff3b2e;background:rgba(30,4,2,.55);border-radius:0 4px 4px 0;cursor:pointer;transition:opacity .18s}
-.p3g .nside.change{opacity:.25}
-.p3g .nside b{display:block;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.24em;color:#ff4b3e;margin-bottom:6px}
-.p3g .nside p{margin:0;font:500 14px/1.5 'Inter D',system-ui,sans-serif;color:#f3e6e4;min-height:3em}
-@media (max-width:760px){.p3g .mid{flex-direction:column;align-items:center}.p3g .nside{flex:none;width:100%;min-height:0;padding:6px 10px;align-self:stretch}.p3g .nside b{display:inline;margin-right:8px}.p3g .nside p{display:inline;font-size:12.5px;min-height:0}}
+.p3g .nbul{position:absolute;right:55.2%;top:9.6%;transform:translateY(-50%);width:max-content;max-width:min(300px,42%);padding:9px 12px 10px;border:1px solid #8a2a20;border-left:3px solid #ff3b2e;border-radius:4px;background:rgba(14,2,1,.94);box-shadow:0 0 18px rgba(255,40,30,.18);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;z-index:2}
+.p3g .nbul.on{opacity:1;visibility:visible;transition:opacity .2s}
+.p3g .nbul::after{content:"";position:absolute;right:-8px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:0;border-left:8px solid #8a2a20}
+.p3g .nbul b{display:block;font:700 11px "IBM Plex Mono",monospace;letter-spacing:.24em;color:#ff4b3e;margin-bottom:4px}
+.p3g .nbul p{margin:0;font:500 14px/1.45 'Inter D',system-ui,sans-serif;color:#f3e6e4}
+@media (max-width:700px){.p3g .nbul{top:2%;transform:none;max-width:44%;padding:6px 8px}.p3g .nbul::after{top:18px;margin-top:0}.p3g .nbul b{font-size:9.5px}.p3g .nbul p{font-size:11.5px;line-height:1.35}}
 .p3g .ar{position:relative;align-self:center;background:#000;border:1px solid #5a1610;border-radius:4px;touch-action:none}
 .p3g canvas{display:block;width:100%;height:100%}
 .p3g .ov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:20px;background:rgba(3,0,0,.82);overflow:auto}
@@ -151,6 +151,35 @@ button{font-family:inherit}
 .p3final{all:unset;cursor:pointer;position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:180px;height:180px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:20px;box-sizing:border-box;background:radial-gradient(circle,#b5ffcc,#3faa6a 60%,#0f3b22);box-shadow:0 0 60px rgba(120,255,170,.6),0 0 0 6px rgba(120,255,170,.25);color:#010302;font:400 22px/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.05em;animation:p3core 1.8s ease-in-out infinite}
 @keyframes p3core{50%{box-shadow:0 0 90px rgba(120,255,170,.85),0 0 0 14px rgba(120,255,170,.12)}}
 .p3done{z-index:9300}
+/* ---- fenêtre PROTOCOLE DE REPRISE (déclinaison rouge des fenêtres du terminal) ---- */
+.p3g .rules{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:min(640px,94vw);max-height:92vh;display:flex;flex-direction:column;background:#050101;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #5a1a12,0 40px 90px -10px #000,0 0 50px rgba(255,40,30,.14);animation:rin .22s ease-out}
+.p3g .rules.out{opacity:0;transition:opacity .18s}
+@keyframes rin{from{opacity:0;transform:translate(-50%,-48%)}}
+.p3g .rbar{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(180deg,#2a0e0a,#170705);border-bottom:1px solid #000}
+.p3g .rt{flex:1;color:#e2b9b2;font:13px "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p3g .rcap{display:flex;margin:-10px -14px -10px auto}.p3g .rcap i{display:grid;place-items:center;width:42px;min-height:36px;color:#7d5650}
+.p3g .rcap svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1;shape-rendering:crispEdges}
+.p3g .rbody{overflow:auto;padding:26px 30px 24px;display:grid;gap:20px;background:#050101 repeating-linear-gradient(0deg,rgba(255,70,50,.022) 0 1px,transparent 1px 3px);color:#f0dcd8}
+.p3g .rbody header{text-align:center;display:grid;gap:6px;padding-bottom:4px}
+.p3g .rbody h2{margin:0;font:400 clamp(30px,5vw,44px)/.95 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.06em;color:#ff5b4a;text-shadow:0 0 18px rgba(255,40,30,.25)}
+.p3g .rbody header p{margin:0;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.32em;color:#c98a80}
+.p3g .rbody h4{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.28em;color:#ff8a7a}
+.p3g .rbody h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#5a1a12,transparent)}
+.p3g .rtxt{margin:0;font:500 14.5px/1.6 'Inter D',system-ui,sans-serif;color:#f0dcd8}
+.p3g .keys{display:grid;gap:10px}
+.p3g .kr{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:14px;padding:8px 12px;border:1px solid #2e0c08;border-radius:4px;background:rgba(40,6,4,.35)}
+.p3g .kg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.p3g .kg i{font-style:normal;color:#6e3a33;font:12px "IBM Plex Mono",monospace}
+.p3g .pad{display:inline-flex;gap:3px}
+.p3g kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;border:1px solid #6a2219;border-bottom-width:3px;border-radius:4px;background:linear-gradient(180deg,#1e0705,#0d0302);color:#ffd9d2;font:600 12px "IBM Plex Mono",monospace;box-shadow:inset 0 1px 0 rgba(255,160,140,.12)}
+.p3g kbd.wide{min-width:132px;letter-spacing:.2em}
+.p3g .kl{font:500 13.5px 'Inter D',system-ui,sans-serif;color:#f0dcd8}
+.p3g .rnote{margin:10px 0 0;font:12px "IBM Plex Mono",monospace;color:#c98a80}
+.p3g .mec{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.p3g .mec li{display:flex;align-items:center;gap:12px;font:500 14px/1.45 'Inter D',system-ui,sans-serif;color:#f0dcd8}.p3g .mec svg{flex:none;width:20px;height:20px}
+.p3g .ract{display:flex;justify-content:center;padding-top:4px}
+.p3g .rgo{all:unset;cursor:pointer;display:inline-flex;align-items:center;height:40px;padding:0 20px;border:1px solid #c3271c;border-radius:4px;background:#140403;color:#ffd9d2;font:600 13px "IBM Plex Mono",monospace;letter-spacing:.14em;transition:box-shadow .2s,border-color .2s,color .2s}
+.p3g .rgo:hover,.p3g .rgo:focus-visible{border-color:#ff6b5a;color:#fff;box-shadow:0 0 16px rgba(255,60,40,.35)}
+@media (max-width:600px){.p3g .rules{top:54px;transform:translateX(-50%);max-height:calc(100dvh - 64px);animation:none}.p3g .rbody{padding:20px 16px}.p3g .kr{grid-template-columns:1fr;gap:8px}.p3g kbd{min-width:24px;height:25px;font-size:11px}.p3g kbd.wide{min-width:110px}}
 .p3pas{z-index:9700;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;background:rgba(6,0,0,.92)}
 .p3pas h3{margin:0;font:400 clamp(28px,4vw,46px)/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.06em;color:#ff5b4a}
 .p3pas p{margin:0;max-width:560px;font:500 15px/1.6 'Inter D',system-ui,sans-serif;color:#f0dcd8}
@@ -258,7 +287,7 @@ button{font-family:inherit}
   const etouffer = on => {
     if (!AUD.ctx || AUD.etouffe === on) return;
     AUD.etouffe = on;
-    const E = MIX.etouffe || { frequence: 700, volume: 0.75, entree: 0.25, sortie: 0.3 }, t = AUD.ctx.currentTime, d = on ? E.entree : E.sortie;
+    const E = MIX.etouffe || { frequence: 600, volume: 0.30, entree: 0.25, sortie: 0.3 }, t = AUD.ctx.currentTime, d = on ? E.entree : E.sortie;
     const f = AUD.passeBas.frequency, g = AUD.sourdine.gain;
     f.cancelScheduledValues(t); f.setValueAtTime(f.value, t); f.exponentialRampToValueAtTime(on ? E.frequence : 20000, t + d);
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? E.volume : 1, t + d);
@@ -770,22 +799,21 @@ button{font-family:inherit}
     o.innerHTML = `<div class="gw">
 <div class="gh"><div class="nm"><b>NASS</b><small>CONTRÔLE ADVERSE</small></div><div class="ctl"><i><em style="width:100%"></em></i><span>100 %</span></div>
 <div class="tools"><button type="button" class="bson" aria-label="réglages du son">♪ son</button><button type="button" class="bpz">❚❚ pause</button></div></div>
-<div class="mid"><aside class="nside" aria-live="polite"><b>NASS</b><p></p></aside><div class="ar"><canvas width="900" height="520" aria-label="arène du protocole de reprise"></canvas></div></div>
+<div class="ar"><canvas width="900" height="520" aria-label="arène du protocole de reprise"></canvas><div class="nbul" aria-live="polite"><b>NASS</b><p></p></div></div>
 <div class="gf"><div class="hp"><small>INTÉGRITÉ</small><i><em style="width:100%"></em></i><b>100/100</b></div>
 <div class="st"><small>BOUCLIER (E)</small><b class="sh ok">PRÊT</b></div>
 <div class="obj"><small>OBJECTIF</small><span class="ob"></span></div></div></div>`;
     const L = couche(); L.root.appendChild(o); G.host = L.host;
-    G.o = o; G.cv = o.querySelector('canvas'); G.cx = G.cv.getContext('2d'); G.ar = o.querySelector('.ar'); G.side = o.querySelector('.nside');
+    G.o = o; G.cv = o.querySelector('canvas'); G.cx = G.cv.getContext('2d'); G.ar = o.querySelector('.ar'); G.side = o.querySelector('.nbul');
     G.q = s => o.querySelector(s); G.fx = { pop: [], flash: 0, soins: [] };
     // cliquer sur la réplique termine instantanément son écriture
     G.nctl = { clic: false, passer: false, pause: false };
     G.side.addEventListener('click', () => { G.nctl.clic = true; });
     const taille = () => {
       if (!G.o) return;
-      const r = o.querySelector('.gw').getBoundingClientRect(), large = r.width > 760;
-      const cote = large ? G.side.getBoundingClientRect().width + 12 : 0;
+      const r = o.querySelector('.gw').getBoundingClientRect();
       const libre = innerHeight * 0.97 - (r.height - G.ar.getBoundingClientRect().height) - 6;
-      const w = Math.min(r.width - 24 - cote, libre * 900 / 520);
+      const w = Math.min(r.width - 24, libre * 900 / 520);
       G.ar.style.width = Math.max(280, w) + 'px'; G.ar.style.height = Math.max(160, w) * 520 / 900 + 'px';
     };
     G.taille = taille; addEventListener('resize', taille); taille(); setTimeout(taille, 50);
@@ -805,15 +833,17 @@ button{font-family:inherit}
     const t = window.P3D.combat && window.P3D.combat[Math.round(ctl / 10)];
     if (!t || !G.o) { L.fini = true; return L; }
     const p = G.side.querySelector('p');
-    G.side.classList.add('change');
     (async () => {
       try {
-        await att(180);
-        if (G.ligne !== L) return;
-        G.side.classList.remove('change'); G.nctl.clic = false;
+        // la bulle (masquée pendant l'esquive) apparaît, s'écrit, reste le temps de la lecture, puis s'efface
+        p.textContent = ''; G.nctl.clic = false;
+        G.side.classList.add('on');
         await ecrire(p, t, () => {}, G.nctl, true);
-        await att(1000);
-      } catch (_) {} finally { L.fini = true; }
+        await att(1200 + t.length * 20);
+        if (G.ligne !== L) return;
+        G.side.classList.remove('on');
+        await att(200);
+      } catch (_) {} finally { if (G.ligne === L) L.fini = true; }
     })();
     return L;
   };
@@ -1051,14 +1081,45 @@ button{font-family:inherit}
     G.ligne = null;
   };
 
+  // fenêtre « PROTOCOLE DE REPRISE » : déclinaison rouge des fenêtres du terminal (barre de titre, polices, bordures)
+  const K = t => `<kbd>${t}</kbd>`;
+  const instructions = () => {
+    const id = FLOW, tactileOn = !!G.tactile;
+    const w = el('div', 'rules');
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Protocole de reprise — instructions opérationnelles');
+    w.innerHTML = `<div class="rbar"><span class="rt">D:\\SYSTEM\\reprise.exe — terminal de D.</span><span class="rcap" aria-hidden="true"><i><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></i><i><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></i><i><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></i></span></div>
+<div class="rbody">
+  <header><h2>PROTOCOLE DE REPRISE</h2><p>INSTRUCTIONS OPÉRATIONNELLES</p></header>
+  <section><h4>OBJECTIF</h4><p class="rtxt">Survivez aux attaques de Nass et profitez de chaque ouverture pour reprendre le contrôle du système.</p></section>
+  <section><h4>COMMANDES</h4>
+    <div class="keys">
+      <div class="kr"><span class="kg"><span class="pad">${K('Z')}${K('Q')}${K('S')}${K('D')}</span><i>/</i><span class="pad">${K('W')}${K('A')}${K('S')}${K('D')}</span><i>/</i><span class="pad">${K('↑')}${K('←')}${K('↓')}${K('→')}</span></span><span class="kl">Déplacement</span></div>
+      <div class="kr"><span class="kg">${K('E')}</span><span class="kl">Activation du bouclier</span></div>
+      <div class="kr"><span class="kg"><kbd class="wide">ESPACE</kbd></span><span class="kl">Contre-attaque</span></div>
+    </div>${tactileOn ? '<p class="rnote">Sur mobile : joystick à gauche, boutons BOUCLIER et ATTAQUE à droite.</p>' : ''}
+  </section>
+  <section><h4>MÉCANIQUES</h4>
+    <ul class="mec">
+      <li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="#ff3b2e" stroke="#ffb3a8" stroke-width="1.5"/><circle cx="10" cy="10" r="2.3" fill="#5a0f0a"/></svg>Esquivez les projectiles.</li>
+      <li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="rgba(120,200,255,.15)" stroke="#aae6ff" stroke-width="1.6"/><circle cx="10" cy="10" r="3" fill="#5fe08f"/></svg>Utilisez votre bouclier en cas de danger.</li>
+      <li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="#5fe08f" stroke="#b5ffcc" stroke-width="1.2"/><path d="M10 6.5v7M6.5 10h7" stroke="#04140a" stroke-width="2"/></svg>Récupérez les bulles de soins lorsqu'elles apparaissent.</li>
+      <li><svg viewBox="0 0 20 20"><rect x="2" y="6" width="16" height="8" fill="#3a0a06" stroke="#f3dcd8"/><rect x="7" y="6" width="6" height="8" fill="#2f8a4f"/><rect x="9.3" y="4.5" width="1.4" height="11" fill="#fff"/></svg>Contre-attaquez lorsque Nass devient vulnérable.</li>
+    </ul>
+  </section>
+  <div class="ract"><button type="button" class="rgo">LANCER LA CONTRE-OFFENSIVE</button></div>
+</div>`;
+    G.o.appendChild(w);
+    const b = w.querySelector('.rgo'); setTimeout(() => b.focus({ preventScroll: true }), 60);
+    return new Promise(r => { b.onclick = () => { w.classList.add('out'); setTimeout(() => { w.remove(); r(); }, 180); }; }).then(() => verifier(id));
+  };
+
   // début du combat (ou nouvelle tentative) : écran des commandes au tout premier lancement, puis 3-2-1
   const ouverture = async ph => {
     G.phase = ph; G.sim = window.P3E.creer(ph, 1); controle(G.sim.ctl); hud(); rendu();
     G.q('.ob').textContent = 'Ramener le contrôle de Nass à 0 %.';
     if (REPLAY ? !G.cmdsVus : ls.get('d_p3_cmds') !== '1') {
       G.cmdsVus = true;
-      const ov = surcouche(`<p class="k">PROTOCOLE DE REPRISE</p><h3 class="v">COMMANDES</h3><table><tr><td>ZQSD · WASD · flèches</td><td>déplacer le noyau pendant les salves</td></tr><tr><td>E</td><td>bouclier (1,5 s, une fois par salve)</td></tr><tr><td>Espace</td><td>contre-attaquer quand le curseur est dans la zone verte (clic ou toucher dans l'arène aussi)</td></tr><tr><td>Bulle verte « + »</td><td>rend 15 points d'intégrité</td></tr><tr><td>Échap · P</td><td>pause</td></tr><tr><td>Mobile</td><td>joystick à gauche, boutons BOUCLIER et ATTAQUE à droite</td></tr></table><p>Survivez aux salves de Nass, puis frappez au bon moment : chaque contre-attaque lui retire 10 % du contrôle du système.</p>`);
-      await bouton(ov, 'COMPRIS'); if (!REPLAY) ls.set('d_p3_cmds', '1');
+      await instructions(); if (!REPLAY) ls.set('d_p3_cmds', '1');
     }
     const ov = surcouche('<div class="cpt">3</div>');
     for (const n of [3, 2, 1]) { ov.querySelector('.cpt').textContent = n; await att(reduce ? 300 : 650); }

@@ -27,7 +27,8 @@ window.P3MIX = {
   cibleLUFS: -16.0,
   fonduMusique: 1.5,      // s, fondu par défaut entre deux musiques
   // musique étouffée pendant les répliques de Nass en combat (filtre passe-bas sur la musique seule)
-  etouffe: { frequence: 700, volume: 0.75, entree: 0.25, sortie: 0.3 },
+  // volume : fraction du niveau de la musique pendant la réplique (0,30 = −70 %), appliquée par-dessus les réglages du joueur
+  etouffe: { frequence: 600, volume: 0.30, entree: 0.25, sortie: 0.3 },
   // limiteur de sécurité sur la sortie : agit surtout sur les pics (superpositions)
   limiteur: { seuil: -10, genou: 6, ratio: 10, attaque: 0.003, relache: 0.25, sortie: 0.85 },
   sons: {
