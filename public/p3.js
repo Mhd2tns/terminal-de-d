@@ -80,6 +80,10 @@ button{font-family:inherit}
 .p3com .msg.N b{color:#ff4b3e}.p3com .msg.N{border-left:2px solid #c3271c;padding-left:10px}
 .p3com .msg.D b{color:#5fe08f}.p3com .msg.D{border-left:2px solid #3faa6a;padding-left:10px;align-self:flex-end}.p3com .msg.D p{color:#e2fbe9}
 .p3com .msg.S{align-self:center;text-align:center}.p3com .msg.S p{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#c9a9a4}
+.tw{display:inline-block;width:.55em;height:1em;margin-left:2px;background:currentColor;vertical-align:-2px;animation:p3cur .9s steps(1) infinite}
+.p3cmd pre .dmsg{display:block;margin:8px 0 10px;padding-left:10px;border-left:2px solid #3faa6a;white-space:pre-wrap}
+.p3cmd pre .dmsg b{display:block;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.2em;color:#5fe08f;margin-bottom:2px}
+.p3cmd pre .dmsg span{color:#8dffb3;font-weight:600}
 .p3com .msg.C p{font:700 13px "IBM Plex Mono",monospace;color:#ff2d22;letter-spacing:.06em}.p3com .msg.O p{font:700 13px "IBM Plex Mono",monospace;color:#5fe08f;letter-spacing:.06em}
 .p3com.glitch,.p3cmd.glitch{animation:p3gl .5s steps(2) 1}
 @keyframes p3gl{0%{clip-path:inset(10% 0 60% 0);transform:translate(calc(-50% - 12px),-50%)}25%{clip-path:inset(50% 0 20% 0);transform:translate(calc(-50% + 14px),-50%)}50%{clip-path:inset(0 0 80% 0);filter:hue-rotate(90deg)}75%{clip-path:inset(70% 0 0 0);transform:translate(calc(-50% - 6px),-50%)}100%{clip-path:inset(0);transform:translate(-50%,-50%)}}
@@ -102,7 +106,7 @@ button{font-family:inherit}
 .p3g .ov table{border-collapse:collapse;font:13px "IBM Plex Mono",monospace;color:#f0dcd8}.p3g .ov td{padding:4px 12px;border-bottom:1px solid #3a120c;text-align:left}.p3g .ov td:first-child{color:#ffb3a8;white-space:nowrap}
 .p3g .ov .ill{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}.p3g .ov .ill figure{margin:0;display:grid;justify-items:center;gap:4px;font:600 11px "IBM Plex Mono",monospace;color:#c98a80}
 .p3g .ov .cpt{font:400 110px/1 var(--cap,'American Captain',Impact,sans-serif);color:#ff5b4a}
-.p3g .gf{display:grid;grid-template-columns:minmax(220px,1.2fr) repeat(2,auto) minmax(240px,1.8fr);gap:10px 18px;align-items:center;font:12px "IBM Plex Mono",monospace}
+.p3g .gf{display:grid;grid-template-columns:minmax(200px,1.1fr) repeat(3,auto) minmax(240px,1.8fr);gap:10px 18px;align-items:center;font:12px "IBM Plex Mono",monospace}
 .p3g .hp{display:grid;gap:4px}.p3g .hp small,.p3g .st small{font-size:10px;letter-spacing:.16em;color:#c98a80}
 .p3g .hp i{height:14px;border:1px solid #2f8a4f;background:#03110a;border-radius:3px;overflow:hidden;position:relative}.p3g .hp i em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2f8a4f,#8ff0b0);transition:width .25s}
 .p3g .hp i em.bas{background:linear-gradient(90deg,#b3261c,#ff6b5a)}
@@ -118,7 +122,7 @@ button{font-family:inherit}
 .p3g .joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,120,100,.45)}
 .p3g .tb2{position:absolute;right:14px;bottom:14px;display:grid;gap:10px;pointer-events:auto}
 .p3g .tb2 button{all:unset;width:84px;height:54px;display:grid;place-items:center;border-radius:10px;border:2px solid rgba(255,120,100,.45);background:rgba(40,8,6,.55);color:#ffd0c6;font:700 11px "IBM Plex Mono",monospace;letter-spacing:.06em;touch-action:none}
-.p3g .tb2 button.on{background:rgba(255,80,60,.45)}
+.p3g .tb2 button.on{background:rgba(255,80,60,.45)}.p3g .tb2 button.off{opacity:.35}.p3g .tb2 .tsh{border-color:rgba(140,210,255,.6);color:#cfeaff}
 .p3g .vol{position:absolute;right:12px;top:52px;z-index:3;display:grid;gap:8px;padding:12px 14px;background:#0e0302;border:1px solid #6a1f17;border-radius:5px;font:12px "IBM Plex Mono",monospace;color:#ffc9c0}
 .p3g .vol label{display:grid;grid-template-columns:80px 140px;align-items:center;gap:8px}.p3g .vol input[type=range]{accent-color:#ff5b4a}
 .p3final{all:unset;cursor:pointer;position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:180px;height:180px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:20px;box-sizing:border-box;background:radial-gradient(circle,#b5ffcc,#3faa6a 60%,#0f3b22);box-shadow:0 0 60px rgba(120,255,170,.6),0 0 0 6px rgba(120,255,170,.25);color:#010302;font:400 22px/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.05em;animation:p3core 1.8s ease-in-out infinite}
@@ -146,7 +150,7 @@ button{font-family:inherit}
     AUD.ok[n] = false;
     return fetch(url(n), { method: 'HEAD' }).then(r => (AUD.ok[n] = r.ok && !/text\/html/.test(r.headers.get('content-type') || ''))).catch(() => false);
   };
-  ['boot', 'warning', 'alarm', 'glitch', 'dialogue', 'boss', 'hit', 'attack', 'phase_complete', 'defeat', 'victory'].forEach(existe);
+  ['boot', 'warning', 'alarm', 'glitch', 'dialogue', 'boss', 'hit', 'shield', 'attack', 'phase_complete', 'defeat', 'victory'].forEach(existe);
   const son = (n, vol) => {
     if (AUD.v.mute || !AUD.ok[n]) return;
     const now = performance.now(); if (now - (AUD.last[n] || 0) < 90 || AUD.actifs > 5) return; AUD.last[n] = now;
@@ -334,6 +338,30 @@ button{font-family:inherit}
   };
   const arreter = () => { FLOW++; ACTIF = false; fermerTout(); };
 
+  /* ======================= ÉCRITURE DES RÉPLIQUES ======================= */
+  // Animation unique pour Nass et D. (canal, canal de secours, dialogue final) :
+  // nom et barre immédiats, 300 ms de pause, texte caractère par caractère avec curseur,
+  // pauses naturelles après la ponctuation, défilement automatique.
+  const ECR = { avant: 300, car: 30, virgule: 170, point: 340, suspension: 480 };
+  const ecrire = async (cible, texte, defiler, enPause) => {
+    const pause = async () => { while (enPause && enPause()) await att(60); };
+    if (reduce) { cible.textContent = texte; defiler(); return; }
+    const txt = document.createTextNode(''), cur = el('span', 'tw'); cur.setAttribute('aria-hidden', 'true');
+    cible.textContent = ''; cible.append(txt, cur); defiler();
+    await att(ECR.avant);
+    for (let k = 0; k < texte.length; k++) {
+      await pause();
+      const ch = texte[k], suiv = texte[k + 1] || '';
+      txt.data += ch; defiler();
+      let d = ECR.car;
+      if (ch === '…' || (ch === '.' && texte[k - 1] === '.' && suiv !== '.')) d = ECR.suspension;
+      else if (/[.!?;:]/.test(ch) && !/[.!?]/.test(suiv)) d = ECR.point;
+      else if (ch === ',') d = ECR.virgule;
+      await att(d);
+    }
+    cur.remove();
+  };
+
   /* ======================= CANAL DE COMMUNICATION ======================= */
   // Lecture imposée à la première diffusion : pas de bouton « tout afficher », pause autorisée.
   // depart : index du premier message à diffuser (les précédents sont déjà affichés).
@@ -358,8 +386,7 @@ button{font-family:inherit}
         const l = lignes[i], p = bulle(l);
         if (opt.onLigne) opt.onLigne(l, w);
         if (l.q === 'N' || l.q === 'D') son('dialogue', 0.5);
-        if (reduce) p.textContent = l.t;
-        else for (let k = 0; k < l.t.length; k++) { while (pause) await att(60); p.textContent = l.t.slice(0, k + 1); if (k % 2 === 0) { hist.scrollTop = hist.scrollHeight; await att(24); } }
+        await ecrire(p, l.t, () => { hist.scrollTop = hist.scrollHeight; }, () => pause);
         hist.scrollTop = hist.scrollHeight;
         if (/INTERRUPTION DU SIGNAL/.test(l.t)) { w.classList.add('glitch'); son('glitch'); await attendre(2800); w.classList.remove('glitch'); if (opt.suivi) opt.suivi(i + 1); continue; }
         if (/TENTATIVE DE FERMETURE/.test(l.t) && !reduce) { w.classList.add('glitch'); setTimeout(() => w.classList.remove('glitch'), 520); }
@@ -426,7 +453,14 @@ button{font-family:inherit}
     if (frais) await att(2600);
     for (const t of ['[RECOVERY] Attempting auxiliary connection...', '[RECOVERY] Connection established.', '[RECOVERY] Secondary authority detected.', '[RECOVERY] Emergency protocol available.']) { ligne(t, 'g'); await att(900); }
     ligne('');
-    for (const t of window.P3D.secours) { ligne('D. : ' + t, 'dd'); son('dialogue', 0.5); await att(1300 + t.length * 30); }
+    CMD.cur.style.visibility = 'hidden';
+    for (const t of window.P3D.secours) {
+      const m = el('span', 'dmsg', '<b>D.</b><span></span>'); CMD.pre.insertBefore(m, CMD.cur); CMD.n++;
+      son('dialogue', 0.5);
+      await ecrire(m.querySelector('span'), t, () => { CMD.pre.scrollTop = CMD.pre.scrollHeight; });
+      await att(1100 + t.length * 38);
+    }
+    CMD.cur.style.visibility = '';
     for (let k = 0; k < 6; k++) ligne('');
     const id = FLOW;
     await new Promise(r => { const b = el('button', 'p3btn act', 'LANCER LE PROTOCOLE DE REPRISE'); b.type = 'button'; CMD.w.appendChild(b); b.focus(); b.onclick = () => { b.remove(); r(); }; });
@@ -438,11 +472,11 @@ button{font-family:inherit}
   const CTX = { faits: {}, dernier: 0, echecs: {}, intro: {} };
   const ROMN = n => ROM[n - 1];
   const EXPL = {
-    1: "<p>Nass attaque par <b>salves</b>. Déplacez le noyau vert dans la zone d'esquive avec <b>ZQSD</b>, <b>WASD</b> ou les <b>flèches</b>, et survivez jusqu'à la fin de la salve.</p><p>Une <b>ouverture</b> apparaît alors : appuyez sur <b>Espace</b> quand le curseur passe au <b>centre de la jauge</b>. Plus vous êtes près du centre, plus les dégâts au contrôle de Nass sont importants. Une attaque imparfaite inflige toujours des dégâts.</p>",
-    2: "<p>Nass tente d'isoler la connexion. Nouvelles attaques : <b>murs de projectiles</b> avec une ouverture, et <b>lasers</b> annoncés par un contour clignotant avant de s'activer.</p>",
-    3: "<p>Nouvelle attaque : <b>anneaux de projectiles</b>, annoncés à l'avance, avec une ouverture. Les attaques peuvent désormais se <b>combiner</b>.</p>",
-    4: "<p>Nass accélère et combine plus souvent ses attaques. Le curseur de la jauge est plus rapide.</p>",
-    5: "<p>Dernière contre-attaque : toutes les attaques, plus nombreuses et plus rapides. Tenez bon.</p>",
+    1: "<p>Nass attaque par <b>salves</b>. Déplacez le noyau vert dans la zone d'esquive avec <b>ZQSD</b>, <b>WASD</b> ou les <b>flèches</b>, et survivez jusqu'à la fin de la salve.</p><p><b>E</b> active un <b>bouclier</b> pendant 1,5 s, une fois par salve. Il se recharge au début de la salve suivante.</p><p>À la fin de la salve, une <b>ouverture</b> apparaît : appuyez sur <b>Espace</b> quand le curseur passe dans la <b>zone verte</b>. Chaque contre-attaque réussie retire 10 % du contrôle de Nass. Deux salves par phase.</p>",
+    2: "<p>Nass tente d'isoler la connexion. Nouvelles attaques : <b>murs de projectiles</b> dont l'ouverture se décale d'un mur à l'autre, et <b>lasers</b> annoncés par un contour clignotant avant de s'activer.</p>",
+    3: "<p>Nouvelle attaque : <b>spirales</b> de projectiles, annoncées à l'avance. Les attaques commencent à se <b>combiner</b>.</p>",
+    4: "<p>Nass accélère, densifie ses salves et combine plus souvent ses attaques. Anticipez vos déplacements.</p>",
+    5: "<p>Dernière contre-attaque : toutes les attaques, plus rapides et plus denses, souvent combinées. Tenez bon.</p>",
   };
 
   const construireJeu = () => {
@@ -454,7 +488,7 @@ button{font-family:inherit}
 <div class="tools"><button type="button" class="bson" aria-label="réglages du son">♪ son</button><button type="button" class="bpz">❚❚ pause</button></div></div>
 <div class="ar"><canvas width="900" height="520" aria-label="arène du protocole de reprise"></canvas></div>
 <div class="gf"><div class="hp"><small>INTÉGRITÉ</small><i><em style="width:100%"></em></i><b>100/100</b></div>
-<div class="st"><small>PHASE</small><b class="ph">I/5</b></div><div class="st"><small>TOUR</small><b class="tr">1</b></div>
+<div class="st"><small>PHASE</small><b class="ph">I/5</b></div><div class="st"><small>SALVE</small><b class="tr">1/2</b></div><div class="st"><small>BOUCLIER (E)</small><b class="sh ok">PRÊT</b></div>
 <div class="obj"><small>OBJECTIF</small><span class="ob"></span></div></div>
 <div class="dlg" aria-live="polite"></div></div>`;
     const L = couche(); L.root.appendChild(o); G.host = L.host;
@@ -492,10 +526,10 @@ button{font-family:inherit}
 
   // ---------- entrées (le clavier n'arrive ici que par window.P3K, voir index.html) ----------
   const B = () => window.P3E.BIT;
-  const TOUCHES = { z: 'haut', w: 'haut', arrowup: 'haut', s: 'bas', arrowdown: 'bas', q: 'gauche', a: 'gauche', arrowleft: 'gauche', d: 'droite', arrowright: 'droite', ' ': 'attaque', spacebar: 'attaque' };
-  const tenu = {}; let tactileMasque = 0, frappe = false;
+  const TOUCHES = { z: 'haut', w: 'haut', arrowup: 'haut', s: 'bas', arrowdown: 'bas', q: 'gauche', a: 'gauche', arrowleft: 'gauche', d: 'droite', arrowright: 'droite', ' ': 'attaque', spacebar: 'attaque', e: 'bouclier' };
+  const tenu = {}; let tactileMasque = 0, frappe = false, protege = false;
   // un appui très bref (entre deux pas de simulation) compte quand même : il est mémorisé un pas
-  const masque = () => { let m = tactileMasque; for (const k in tenu) if (tenu[k]) m |= B()[k]; if (frappe) { m |= B().attaque; frappe = false; } return m; };
+  const masque = () => { let m = tactileMasque; for (const k in tenu) if (tenu[k]) m |= B()[k]; if (frappe) { m |= B().attaque; frappe = false; } if (protege) { m |= B().bouclier; protege = false; } return m; };
   const clavier = e => {
     const tg = (e.composedPath && e.composedPath()[0]) || e.target;
     const champ = tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName);
@@ -506,6 +540,7 @@ button{font-family:inherit}
     e.preventDefault();
     if (e.type === 'keypress') return;
     if (k === 'attaque' && e.type === 'keydown' && !e.repeat && !tenu.attaque) frappe = true;
+    if (k === 'bouclier' && e.type === 'keydown' && !e.repeat && !tenu.bouclier) protege = true;
     tenu[k] = e.type === 'keydown';
   };
   addEventListener('blur', () => { for (const k in tenu) tenu[k] = false; if (G.sim && G.run && !G.pause) pauser(true); });
@@ -513,7 +548,7 @@ button{font-family:inherit}
 
   const tactile = () => {
     G.tactile = true;
-    const t = el('div', 'tch'); t.innerHTML = '<div class="joy"><i></i></div><div class="tb2"><button type="button" class="tat">ATTAQUE</button></div>';
+    const t = el('div', 'tch'); t.innerHTML = '<div class="joy"><i></i></div><div class="tb2"><button type="button" class="tsh">BOUCLIER</button><button type="button" class="tat">ATTAQUE</button></div>';
     G.ar.after(t);
     const joy = t.querySelector('.joy'), nub = joy.querySelector('i');
     let id = null;
@@ -529,6 +564,9 @@ button{font-family:inherit}
     joy.addEventListener('pointermove', e => { if (e.pointerId === id) maj(e); });
     const lache = e => { if (e.pointerId !== id) return; id = null; nub.style.transform = ''; tactileMasque &= ~15; };
     joy.addEventListener('pointerup', lache); joy.addEventListener('pointercancel', lache);
+    const bs = t.querySelector('.tsh'); G.tsh = bs;
+    bs.addEventListener('pointerdown', e => { e.preventDefault(); protege = true; bs.classList.add('on'); });
+    const ups = () => bs.classList.remove('on'); bs.addEventListener('pointerup', ups); bs.addEventListener('pointercancel', ups); bs.addEventListener('pointerleave', ups);
     const b = t.querySelector('.tat');
     b.addEventListener('pointerdown', e => { e.preventDefault(); frappe = true; tactileMasque |= B().attaque; b.classList.add('on'); });
     const up = () => { tactileMasque &= ~B().attaque; b.classList.remove('on'); };
@@ -567,15 +605,19 @@ button{font-family:inherit}
     const w = s.x1 - s.x0 - 70, h = 64, x = s.x0 + 35, y = (s.y0 + s.y1) / 2 - h / 2;
     const app = s.mode === 'ouverture' ? Math.min(1, (t - s.debut) / (window.P3E.CFG.tour.apparition * 60)) : 1;
     c.save(); c.globalAlpha = app;
+    const z = window.P3E.CFG.contreAttaque.zone;
     const g = c.createLinearGradient(x, 0, x + w, 0);
-    g.addColorStop(0, '#3a0a06'); g.addColorStop(0.32, '#8a2a20'); g.addColorStop(0.46, '#2f8a4f'); g.addColorStop(0.5, '#b5ffcc'); g.addColorStop(0.54, '#2f8a4f'); g.addColorStop(0.68, '#8a2a20'); g.addColorStop(1, '#3a0a06');
+    g.addColorStop(0, '#3a0a06'); g.addColorStop(0.5 - z - 0.001, '#8a2a20'); g.addColorStop(0.5 - z, '#2f8a4f'); g.addColorStop(0.5, '#8ff0b0'); g.addColorStop(0.5 + z, '#2f8a4f'); g.addColorStop(0.5 + z + 0.001, '#8a2a20'); g.addColorStop(1, '#3a0a06');
     c.fillStyle = g; c.fillRect(x, y, w, h);
+    c.strokeStyle = 'rgba(200,255,220,.8)'; c.lineWidth = 1.5; c.strokeRect(x + (0.5 - z) * w, y, 2 * z * w, h);
     c.strokeStyle = '#f3dcd8'; c.lineWidth = 2; c.strokeRect(x, y, w, h);
     c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(x + w / 2 - 1, y - 6, 2, h + 12);
     c.fillStyle = '#f3dcd8'; c.font = '700 13px "IBM Plex Mono",monospace'; c.textAlign = 'center';
-    c.fillText(s.mode === 'ouverture' ? (G.tactile ? 'OUVERTURE — TOUCHEZ ATTAQUE AU CENTRE' : 'OUVERTURE — ESPACE AU CENTRE') : 'CONTRE-ATTAQUE', x + w / 2, y - 16);
+    c.fillText(s.mode === 'ouverture' ? (G.tactile ? 'OUVERTURE — ATTAQUE DANS LA ZONE VERTE' : 'OUVERTURE — ESPACE DANS LA ZONE VERTE') : 'CONTRE-ATTAQUE', x + w / 2, y - 16);
     if (s.jauge) { const cx = x + s.jauge.x * w; c.fillStyle = '#fff'; c.shadowColor = '#fff'; c.shadowBlur = 10; c.fillRect(cx - 3, y - 4, 6, h + 8); c.shadowBlur = 0; }
-    if (s.mode === 'impact' && s.coup) { c.fillStyle = s.coup.parfait ? '#b5ffcc' : s.coup.manque ? '#ff8a7a' : '#ffe2a6'; c.font = '400 30px ' + "'American Captain',Impact,sans-serif"; c.fillText(s.coup.parfait ? 'CRITIQUE' : s.coup.manque ? 'ATTAQUE MANQUÉE' : 'IMPACT', x + w / 2, y + h + 40); }
+    c.font = '400 30px ' + "'American Captain',Impact,sans-serif";
+    if (s.mode === 'impact') { c.fillStyle = '#b5ffcc'; c.fillText('CONTRE-ATTAQUE RÉUSSIE', x + w / 2, y + h + 40); }
+    else if (s.blocage > 0) { c.fillStyle = '#ff8a7a'; c.fillText('RATÉ', x + w / 2, y + h + 40); }
     c.textAlign = 'start'; c.restore();
   };
   const rendu = () => {
@@ -609,6 +651,11 @@ button{font-family:inherit}
       c.shadowColor = '#5fe08f'; c.shadowBlur = 18; c.beginPath(); c.arc(j.x, j.y, 8, 0, 6.283); c.fillStyle = '#5fe08f'; c.fill(); c.shadowBlur = 0;
       c.fillStyle = '#010302'; c.fillRect(j.x - 3, j.y - 3, 6, 6);
     }
+    if (s.mode === 'salve' && j.bt > 0) {
+      const fin = j.bt < 30 && Math.floor(now / 4) % 2;
+      c.save(); c.shadowColor = '#8fd8ff'; c.shadowBlur = 24; c.beginPath(); c.arc(j.x, j.y, 20 + Math.sin(now / 5) * 1.5, 0, 6.283);
+      c.strokeStyle = fin ? 'rgba(160,220,255,.45)' : 'rgba(170,230,255,.95)'; c.lineWidth = 3; c.stroke(); c.fillStyle = 'rgba(120,200,255,.14)'; c.fill(); c.restore();
+    }
     if (s.mode === 'ouverture' || s.mode === 'impact') jauge(c, s, now);
     c.restore();
     c.strokeStyle = '#f3dcd8'; c.lineWidth = 3; c.strokeRect(s.x0 - 1.5, s.y0 - 1.5, s.x1 - s.x0 + 3, s.y1 - s.y0 + 3);
@@ -619,11 +666,16 @@ button{font-family:inherit}
   };
   const pct = v => (v / 10).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
   const controle = d => { G.q('.ctl em').style.width = d / 10 + '%'; G.q('.ctl span').textContent = pct(d); };
-  const OBJ = { salve: 'Esquivez la salve de Nass.', ouverture: 'Ouverture : attaquez quand le curseur passe au centre.', impact: 'Contre-attaque portée.' };
+  const OBJ = { salve: 'Esquivez la salve de Nass.', ouverture: 'Ouverture : Espace quand le curseur est dans la zone verte.', impact: 'Contre-attaque portée.' };
   const hud = () => {
     const s = G.sim, j = s.j;
     const hp = G.q('.hp em'); hp.style.width = j.pv + '%'; hp.classList.toggle('bas', j.pv <= 30); G.q('.hp b').textContent = j.pv + '/100';
-    G.q('.ph').textContent = ROMN(G.phase) + '/5'; G.q('.tr').textContent = s.tour;
+    G.q('.ph').textContent = ROMN(G.phase) + '/5'; G.q('.tr').textContent = Math.min(s.tour, window.P3E.CFG.tour.salvesParPhase) + '/' + window.P3E.CFG.tour.salvesParPhase;
+    const sh = G.q('.sh'), C = window.P3E.CFG;
+    if (j.bt > 0) { sh.textContent = 'ACTIF ' + (j.bt / C.tps).toFixed(1) + ' s'; sh.className = 'sh ok'; }
+    else if (s.mode !== 'salve' || j.bu < C.bouclier.parSalve) { sh.textContent = 'PRÊT'; sh.className = 'sh ok'; }
+    else { sh.textContent = 'UTILISÉ'; sh.className = 'sh no'; }
+    if (G.tsh) G.tsh.classList.toggle('off', j.bu >= C.bouclier.parSalve && j.bt <= 0 && s.mode === 'salve');
     if (G.run) G.q('.ob').textContent = OBJ[s.mode] + ' Contrôle à ramener à ' + s.fin / 10 + ' %.';
   };
 
@@ -633,9 +685,11 @@ button{font-family:inherit}
       if (e.e === 'coup') { son('hit'); if (!CTX.faits.blesse) { CTX.faits.blesse = 1; contexte('premiereBlessure', true); } else if (s.j.pv <= 30) contexte('integriteFaible'); }
       else if (e.e === 'avert') son('warning', 0.35);
       else if (e.e === 'ouverture') son('warning', 0.5);
+      else if (e.e === 'bouclier') son('shield');
+      else if (e.e === 'rate') son('glitch', 0.4);
       else if (e.e === 'impact') {
         son('attack'); controle(e.ctl);
-        G.fx.pop.push({ t: '−' + pct(e.d), v: 70, c: e.parfait ? '#b5ffcc' : e.manque ? '#ff8a7a' : '#ffe2a6' });
+        G.fx.pop.push({ t: '−' + pct(e.d), v: 70, c: '#b5ffcc' });
         if (!reduce) { G.ar.style.filter = 'brightness(1.6)'; setTimeout(() => { if (G.ar) G.ar.style.filter = ''; }, 90); }
       }
     }
@@ -680,7 +734,7 @@ button{font-family:inherit}
     if (!CTX.intro[ph]) {
       CTX.intro[ph] = 1;
       if (premiere) {
-        const ov = surcouche(`<p class="k">PROTOCOLE DE REPRISE</p><h3 class="v">COMMANDES</h3><table><tr><td>ZQSD · WASD · flèches</td><td>déplacer le noyau pendant la salve</td></tr><tr><td>Espace</td><td>attaquer pendant l'ouverture (clic ou toucher dans l'arène aussi)</td></tr><tr><td>Échap · P</td><td>pause</td></tr><tr><td>Mobile</td><td>joystick à gauche, bouton ATTAQUE à droite</td></tr></table><p>Survivez aux salves de Nass, puis frappez au bon moment pour réduire son contrôle du système.</p>`);
+        const ov = surcouche(`<p class="k">PROTOCOLE DE REPRISE</p><h3 class="v">COMMANDES</h3><table><tr><td>ZQSD · WASD · flèches</td><td>déplacer le noyau pendant la salve</td></tr><tr><td>E</td><td>bouclier (1,5 s, une fois par salve)</td></tr><tr><td>Espace</td><td>contre-attaquer pendant l'ouverture (clic ou toucher dans l'arène aussi)</td></tr><tr><td>Échap · P</td><td>pause</td></tr><tr><td>Mobile</td><td>joystick à gauche, boutons BOUCLIER et ATTAQUE à droite</td></tr></table><p>Survivez aux salves de Nass, puis frappez au bon moment pour réduire son contrôle du système.</p>`);
         await bouton(ov, 'COMPRIS');
       }
       if (dl.avant) for (const t of dl.avant) dire({ q: 'S', t });
