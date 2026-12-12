@@ -19,6 +19,7 @@
   const hex = n => Math.floor(Math.random() * 16 ** n).toString(16).toUpperCase().padStart(n, '0');
   const ROM = ['I', 'II', 'III', 'IV', 'V'];
   // sprite du boss (au-dessus de l'arène) : largeur en % de l'arène, pieds posés à … % du haut de l'arène
+  // contour blanc : épaisseur réglable dans --contour (CSS .p3g .boss)
   const BOSS = { image: 'images/phase3/nass_boss.png', largeur: 15, pieds: 24.2 };
 
   /* ======================= STYLE ======================= */
@@ -117,14 +118,14 @@ button{font-family:inherit}
 .p3g .ctl span{font:700 15px "IBM Plex Mono",monospace;color:#ff8a7a;min-width:52px;text-align:right}
 .p3g .tools{display:flex;gap:6px}.p3g .tools button{all:unset;cursor:pointer;font:600 11px "IBM Plex Mono",monospace;color:#ffc9c0;border:1px solid #6a1f17;padding:5px 9px;border-radius:3px}.p3g .tools button:hover,.p3g .tools button:focus-visible{border-color:#ff8a7a;color:#fff}
 .p3g .nbul{position:absolute;right:calc(50% + var(--larg) / 2 + 1.2%);top:10.5%;transform:translateY(-50%);width:max-content;max-width:min(300px,42%);padding:9px 12px 10px;border:1px solid #8a2a20;border-left:3px solid #ff3b2e;border-radius:4px;background:rgba(14,2,1,.94);box-shadow:0 0 18px rgba(255,40,30,.18);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;z-index:2}
-.p3g .boss{position:absolute;left:50%;bottom:calc(100% - var(--pieds));width:var(--larg);transform:translateX(-50%);pointer-events:none;z-index:1}
-.p3g .boss img{display:block;width:100%;height:auto;image-rendering:pixelated;transform-origin:50% 100%;animation:souffle 2.8s ease-in-out infinite;user-select:none}
+.p3g .boss{--contour:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff);position:absolute;left:50%;bottom:calc(100% - var(--pieds));width:var(--larg);transform:translateX(-50%);pointer-events:none;z-index:1}
+.p3g .boss img{display:block;width:100%;height:auto;image-rendering:pixelated;filter:var(--contour);transform-origin:50% 100%;animation:souffle 2.8s ease-in-out infinite;user-select:none}
 @keyframes souffle{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.5px) scaleY(1.02)}}
 .p3g .boss.touche{animation:bossTremble .34s linear}
-.p3g .boss.touche img{filter:brightness(1.9) drop-shadow(-3px 0 rgba(255,0,60,.75)) drop-shadow(3px 0 rgba(0,220,255,.6));animation:souffle 2.8s ease-in-out infinite,bossGlitch .34s steps(1)}
+.p3g .boss.touche img{filter:var(--contour) brightness(1.9) drop-shadow(-3px 0 rgba(255,0,60,.75)) drop-shadow(3px 0 rgba(0,220,255,.6));animation:souffle 2.8s ease-in-out infinite,bossGlitch .34s steps(1)}
 @keyframes bossTremble{0%,100%{transform:translateX(-50%)}15%{transform:translateX(calc(-50% - 6px))}30%{transform:translateX(calc(-50% + 5px))}45%{transform:translateX(calc(-50% - 4px))}60%{transform:translateX(calc(-50% + 3px))}80%{transform:translateX(calc(-50% - 1px))}}
 @keyframes bossGlitch{0%{clip-path:inset(0)}20%{clip-path:inset(18% 0 52% 0)}40%{clip-path:inset(0)}55%{clip-path:inset(60% 0 12% 0)}70%,100%{clip-path:inset(0)}}
-.p3g .boss.vaincu img{opacity:.35;filter:grayscale(.7)}
+.p3g .boss.vaincu img{opacity:.35;filter:var(--contour) grayscale(.7)}
 @media (prefers-reduced-motion:reduce){.p3g .boss img{animation:none}.p3g .boss.touche{animation:none}}
 .p3g .nbul.on{opacity:1;visibility:visible;transition:opacity .2s}
 .p3g .nbul::after{content:"";position:absolute;right:-8px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:0;border-left:8px solid #8a2a20}
