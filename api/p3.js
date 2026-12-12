@@ -36,7 +36,15 @@ module.exports = async (req, res) => {
 
   if (q.action === 'etat') { const r = P3S.finaliser(b, st); return ok(r ? { ...r, rendu: true } : {}, true); }
 
-  // transmission_03.txt ouverte par le joueur (condition de la commande d'exécution)
+  // bouton INITIALISER ANCRAGE (fin de transmission_03.txt) : l'étape est enregistrée AVANT toute animation
+  if (q.action === 'lancer') {
+    if (!b.ar.includes('phase3')) return non(403);
+    if (st.e === 'NOT_STARTED') { st.lu = true; P3S.entrer(st, 'ANCHOR_INITIALIZATION'); await P3S.sauver(b, st); }
+    else P3S.finaliser(b, st);                                            // déjà en cours : reprise ; déjà terminé : rien
+    return ok({}, true);
+  }
+
+  // transmission_03.txt ouverte par le joueur (enregistré dans la progression)
   if (q.action === 'lu') {
     if (!b.ar.includes('phase3')) return non(403);
     if (!st.lu) { st.lu = true; await P3S.sauver(b, st); }

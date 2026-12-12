@@ -13,8 +13,6 @@ const NB = 5;
 // durée minimale (s) passée dans une étape avant de pouvoir passer à la suivante
 const MIN = { ANCHOR_INITIALIZATION: 8, NASS_INTRUSION: 15, AUXILIARY_CHANNEL: 6 };
 const NB_CANAL = D.canal.length, NB_FINAL = D.final.length;
-// commandes qui lancent la phase (comparées lettres et chiffres seulement)
-const COMMANDES = ['protocoleancrageexe', 'protocoleancrage', 'ancrage', 'ancrageexe'];
 
 const CLE = crypto.createHash('sha256').update('p3code|' + (process.env.BADGE_SECRET || S.badgeKey)).digest();
 const B32 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -67,6 +65,5 @@ const finaliser = (b, st) => {
   for (const a of ['comm03', 'trans04']) if (!b.ar.includes(a)) b.ar.push(a);
   return r;
 };
-const estCommande = (cmd, norm) => COMMANDES.includes(norm(cmd));
 
-module.exports = { ETATS, rang, NB, MIN, NB_CANAL, NB_FINAL, charger, sauver, entrer, verrouille, nom, publique, code, estCommande, finaliser, lireBase, vide };
+module.exports = { ETATS, rang, NB, MIN, NB_CANAL, NB_FINAL, charger, sauver, entrer, verrouille, nom, publique, code, finaliser, lireBase, vide };

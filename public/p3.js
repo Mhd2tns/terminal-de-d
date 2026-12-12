@@ -33,6 +33,8 @@ html.p3-vert body>*:not(.p3l):not(.p3h){transition:filter 2.6s ease}
 @media (prefers-reduced-motion:reduce){.p3-gyro{animation:none;opacity:.45}}
 .p3-block{inset:0;z-index:8970;background:rgba(10,0,0,.8);cursor:not-allowed;pointer-events:auto;touch-action:none}
 .p3-code{left:10px;bottom:8px;z-index:9650;font:600 10.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;color:rgba(255,190,180,.55);pointer-events:none}
+.p3-quit{top:10px;left:50%;transform:translateX(-50%);z-index:9800;height:34px;padding:0 16px;border:1px solid #c3271c;border-radius:4px;background:rgba(20,2,1,.92);color:#ffc9c0;font:600 12px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;cursor:pointer}
+.p3-quit:hover,.p3-quit:focus-visible{border-color:#ff8a7a;color:#fff;box-shadow:0 0 16px rgba(255,60,40,.35);outline:none}
 .p3-net{right:10px;bottom:8px;z-index:9650;font:600 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;color:#ffd54a;pointer-events:none}
 `;
   // styles des fenêtres de la phase III : isolés dans un shadow DOM (aucun conflit avec le terminal)
@@ -45,6 +47,9 @@ button{font-family:inherit}
 .p3cmd{z-index:9000;left:50%;top:50%;width:93vw;height:88vh;transform:translate(-50%,-50%);display:flex;flex-direction:column;background:#020403;border:1px solid #2b6a42;border-radius:6px;box-shadow:0 30px 90px rgba(0,0,0,.8),0 0 40px rgba(60,200,110,.15);overflow:hidden;transition:border-color 1.2s,box-shadow 1.2s}
 .p3cmd .tb{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#0b1d12;border-bottom:1px solid #1f4a2c;color:#bfe8cc;font-size:12.5px;transition:background 1.2s,color 1.2s,border-color 1.2s}
 .p3cmd .tb b{font-weight:600}.p3cmd .tb span{margin-left:auto;opacity:.6}
+.p3cmd .tb .bson{all:unset;cursor:pointer;font:600 11px "IBM Plex Mono",monospace;color:inherit;border:1px solid currentColor;opacity:.75;padding:3px 8px;border-radius:3px}.p3cmd .tb .bson:hover,.p3cmd .tb .bson:focus-visible{opacity:1}
+.vol{position:absolute;right:12px;top:44px;z-index:5;display:grid;gap:8px;padding:12px 14px;background:#0e0302;border:1px solid #6a1f17;border-radius:5px;font:12px "IBM Plex Mono",monospace;color:#ffc9c0}
+.vol label{display:grid;grid-template-columns:80px 140px;align-items:center;gap:8px}.vol input[type=range]{accent-color:#ff5b4a}
 .p3cmd pre{flex:1;margin:0;padding:12px 16px;overflow:hidden;color:#5fe08f;font:12.5px/1.42 "IBM Plex Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-all}
 .p3cmd pre .w{color:#ffd54a}.p3cmd pre .e{color:#ff5b4a}.p3cmd pre .c{color:#ff2d22;font-weight:700;text-shadow:0 0 8px rgba(255,40,30,.5)}.p3cmd pre .g{color:#69f59a;text-shadow:0 0 8px rgba(90,255,150,.45)}.p3cmd pre .dd{color:#8dffb3;font-weight:600}.p3cmd pre .m{color:#9fb7a6}
 .p3cmd .cur{display:inline-block;width:.6em;height:1.05em;background:currentColor;vertical-align:-2px;animation:p3cur 1s steps(1) infinite}
@@ -137,35 +142,110 @@ button{font-family:inherit}
 @media (prefers-reduced-motion:reduce){.p3-gyro{animation:none;opacity:.45}.p3cmd.shake,.p3com.glitch,.p3cmd.glitch{animation:none}.p3final{animation:none}}
 `;
   const st = document.createElement('style'); st.textContent = cssGlobal; document.head.appendChild(st);
-  const couche = () => { const host = document.createElement('div'); host.className = 'p3h'; const root = host.attachShadow({ mode: 'open' }); const sty = document.createElement('style'); sty.textContent = css; root.appendChild(sty); document.body.appendChild(host); return { host, root }; };
+  const couche = () => { const host = document.createElement('div'); host.className = 'p3h'; const root = host.attachShadow({ mode: 'open' }); root.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.classList.contains('bson')) son('interface'); }); const sty = document.createElement('style'); sty.textContent = css; root.appendChild(sty); document.body.appendChild(host); return { host, root }; };
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
   /* ======================= AUDIO ======================= */
-  // Fichiers dans public/audio/phase3/. Absents : le jeu reste silencieux, sans erreur.
-  const AUD = { v: { g: 0.8, m: 0.65, s: 0.8, mute: false }, ok: {}, last: {}, actifs: 0, music: null, musicNom: '' };
-  try { Object.assign(AUD.v, JSON.parse(ls.get('d_p3_vol') || '{}')); } catch (_) {}
-  const url = n => 'audio/phase3/' + n + '.mp3';
-  const existe = n => {
-    if (AUD.ok[n] !== undefined) return Promise.resolve(AUD.ok[n]);
-    AUD.ok[n] = false;
-    return fetch(url(n), { method: 'HEAD' }).then(r => (AUD.ok[n] = r.ok && !/text\/html/.test(r.headers.get('content-type') || ''))).catch(() => false);
+  // Gestionnaire audio unique du protocole ANCRAGE (Web Audio API).
+  // Réglages par fichier : public/audio/phase3/mixage.js (window.P3MIX). Les MP3 ne sont jamais modifiés.
+  // Chaîne : source → gain du fichier (volume × correction LUFS) → bus musique (avec ducking) ou bus effets
+  //          → volume général (coupure incluse) → limiteur de sécurité → sortie.
+  const MIX = window.P3MIX || { general: 0.6, musique: 1, effets: 1, fonduMusique: 1.5, limiteur: { seuil: -10, genou: 6, ratio: 10, attaque: 0.003, relache: 0.25, sortie: 0.85 }, sons: {} };
+  const AUD = { v: { g: MIX.general, m: MIX.musique, s: MIX.effets, mute: false }, ctx: null, buf: {}, pret: {}, last: {}, actifs: {}, music: null, musicNom: '' };
+  try { const v = JSON.parse(ls.get('d_p3_vol') || 'null'); if (v) Object.assign(AUD.v, v); } catch (_) {}   // préférences du joueur, jamais réinitialisées
+  const dB = x => Math.pow(10, (x || 0) / 20);
+  const reglage = n => MIX.sons[n] || null;
+  const ctx = () => {
+    if (AUD.ctx) return AUD.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    const c = new AC(), L = MIX.limiteur || {};
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = L.seuil ?? -10; lim.knee.value = L.genou ?? 6; lim.ratio.value = L.ratio ?? 10; lim.attack.value = L.attaque ?? 0.003; lim.release.value = L.relache ?? 0.25;
+    const sortie = c.createGain(); sortie.gain.value = L.sortie ?? 0.85;             // marge avant saturation
+    const general = c.createGain(), busM = c.createGain(), duck = c.createGain(), busS = c.createGain();
+    busM.connect(duck).connect(general); busS.connect(general); general.connect(lim).connect(sortie).connect(c.destination);
+    Object.assign(AUD, { ctx: c, general, busM, duck, busS });
+    appliquerVol(true);
+    return c;
   };
-  ['boot', 'warning', 'alarm', 'glitch', 'dialogue', 'boss', 'hit', 'shield', 'attack', 'phase_complete', 'defeat', 'victory'].forEach(existe);
-  const son = (n, vol) => {
-    if (AUD.v.mute || !AUD.ok[n]) return;
-    const now = performance.now(); if (now - (AUD.last[n] || 0) < 90 || AUD.actifs > 5) return; AUD.last[n] = now;
-    try { const a = new Audio(url(n)); a.volume = Math.min(1, AUD.v.g * AUD.v.s * (vol || 1)); AUD.actifs++; a.onended = a.onerror = () => AUD.actifs--; a.play().catch(() => AUD.actifs--); } catch (_) {}
+  // le navigateur n'autorise le son qu'après une interaction : on relance le contexte à chaque geste
+  const reveil = () => { const c = ctx(); if (c && c.state === 'suspended') c.resume().catch(() => {}); };
+  addEventListener('pointerdown', reveil, true);
+  const appliquerVol = immediat => {
+    if (!AUD.ctx) return;
+    const t = AUD.ctx.currentTime, r = (g, v) => immediat ? (g.gain.value = v) : g.gain.setTargetAtTime(v, t, 0.05);
+    r(AUD.general, AUD.v.mute ? 0 : AUD.v.g); r(AUD.busM, AUD.v.m); r(AUD.busS, AUD.v.s);
   };
-  const fondu = (a, de, a2, ms) => new Promise(r => { const t0 = performance.now(); const k = t => { const p = Math.min(1, (t - t0) / ms); try { a.volume = Math.max(0, Math.min(1, de + (a2 - de) * p)); } catch (_) {} if (p < 1) requestAnimationFrame(k); else r(); }; requestAnimationFrame(k); });
-  const volMus = () => AUD.v.mute ? 0 : AUD.v.g * AUD.v.m;
-  const musique = async (n, ms = 1200) => {
-    if (AUD.musicNom === n) return;
+  const majVol = () => { ls.set('d_p3_vol', JSON.stringify(AUD.v)); appliquerVol(false); };
+  const charger = n => {
+    const S = reglage(n); if (!S || !S.fichier) return Promise.resolve(null);
+    if (AUD.buf[n] !== undefined) return AUD.buf[n];
+    const c = ctx(); if (!c) return Promise.resolve(null);
+    return (AUD.buf[n] = fetch('audio/phase3/' + S.fichier).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw 0; return r.arrayBuffer(); })
+      .then(a => new Promise((ok, ko) => c.decodeAudioData(a, ok, ko))).then(buf => (AUD.pret[n] = buf)).catch(() => null));
+  };
+  const precharger = () => { for (const n in MIX.sons) charger(n); };
+  // ducking léger : la musique baisse pendant un bruitage important, puis remonte progressivement
+  const ducker = (f, sec) => {
+    if (!AUD.ctx || !f) return;
+    const t = AUD.ctx.currentTime, g = AUD.duck.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(Math.min(g.value, f), t + 0.08);
+    g.setValueAtTime(Math.min(g.value, f), t + Math.max(0.1, sec - 0.3));
+    g.linearRampToValueAtTime(1, t + sec + 0.6);
+  };
+  // bruitage : anti-répétition (intervalle), lectures simultanées limitées, jamais avec le son coupé
+  const son = (n, o) => {
+    o = typeof o === 'number' ? { vol: o } : (o || {});
+    const S = reglage(n); if (!S || !S.fichier || AUD.v.mute) return null;
+    const c = ctx(); if (!c) return null;
+    const now = performance.now();
+    if (now - (AUD.last[n] || 0) < (S.intervalle || 0) || (AUD.actifs[n] || 0) >= (S.max || 1)) return null;
+    const buf = AUD.pret[n];
+    if (!buf) { charger(n); return null; }                                // pas encore décodé : ignoré plutôt que joué en retard
+    let fini = false;
+    AUD.last[n] = now; AUD.actifs[n] = (AUD.actifs[n] || 0) + 1;
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = !!o.boucle;
+    const g = c.createGain(); g.gain.value = 0;
+    const cible = (S.volume ?? 1) * dB(S.correction) * (o.vol ?? 1);
+    src.connect(g).connect(S.type === 'musique' ? AUD.busM : AUD.busS);
+    const t = c.currentTime; g.gain.setTargetAtTime(cible, t, o.fondu || 0.004);          // micro-fondu : jamais de clic au démarrage
+    src.onended = () => { AUD.actifs[n]--; fini = true; BOUCLES.delete(h); };
+    src.start(t);
+    const h = { stop: (ms = 120) => { if (fini) return; fini = true; const t2 = c.currentTime; g.gain.setTargetAtTime(0, t2, ms / 3000); try { src.stop(t2 + ms / 1000 + 0.05); } catch (_) {} } };
+    if (o.boucle) BOUCLES.add(h);
+    if (o.duree) setTimeout(() => h.stop(150), o.duree * 1000);
+    if (S.ducking) ducker(S.ducking, Math.min(buf.duration, 3));
+    return h;
+  };
+  // musique : une seule à la fois, fondu enchaîné ; niveau = fraction du volume prévu (ex. 0,5 pendant le dialogue)
+  const musique = (n, ms, niveau = 1) => {
+    ms = ms ?? MIX.fonduMusique * 1000;
+    const c = ctx(); if (!c) return;
+    if (AUD.musicNom === n && AUD.music) { if (AUD.music.niv !== niveau) { AUD.music.niv = niveau; AUD.music.g.gain.setTargetAtTime(AUD.music.cible * niveau, c.currentTime, ms / 3000); } return; }
     const old = AUD.music; AUD.music = null; AUD.musicNom = n;
-    if (old) fondu(old, old.volume, 0, ms).then(() => old.pause());
-    if (!n || !(await existe(n)) || AUD.musicNom !== n) return;
-    try { const a = new Audio(url(n)); a.loop = true; a.volume = 0; AUD.music = a; await a.play().catch(() => {}); fondu(a, 0, volMus(), ms); } catch (_) {}
+    if (old) { old.g.gain.setTargetAtTime(0, c.currentTime, ms / 3000); try { old.src.stop(c.currentTime + ms / 1000 * 1.6); } catch (_) {} }
+    const S = reglage(n); if (!n || !S || !S.fichier) return;
+    charger(n).then(buf => {
+      if (!buf || AUD.musicNom !== n || AUD.music) return;
+      const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+      const g = c.createGain(); g.gain.value = 0; src.connect(g).connect(AUD.busM);
+      const cible = (S.volume ?? 1) * dB(S.correction);
+      AUD.music = { src, g, cible, niv: niveau };
+      src.start(); g.gain.setTargetAtTime(cible * niveau, c.currentTime, ms / 3000);
+    });
   };
-  const majVol = () => { ls.set('d_p3_vol', JSON.stringify(AUD.v)); if (AUD.music) AUD.music.volume = volMus(); };
+  // panneau de réglage (molette générale, musique, effets, coupure) : agit sur tous les sons du protocole
+  const panneauSon = hote => {
+    const old = hote.querySelector('.vol'); if (old) { old.remove(); return; }
+    const v = el('div', 'vol');
+    const sl = (k, l) => `<label>${l}<input type="range" min="0" max="1" step="0.05" value="${AUD.v[k]}" data-k="${k}"></label>`;
+    v.innerHTML = sl('g', 'Général') + sl('m', 'Musique') + sl('s', 'Effets') + `<label>Couper<input type="checkbox" data-k="mute"${AUD.v.mute ? ' checked' : ''}></label>`;
+    v.oninput = e => { const k = e.target.dataset.k; if (!k) return; AUD.v[k] = k === 'mute' ? e.target.checked : +e.target.value; majVol(); if (k === 'mute' && AUD.v.mute) arreterBoucles(); };
+    hote.style.position = hote.style.position || 'relative'; hote.appendChild(v);
+  };
+  const BOUCLES = new Set();
+  const arreterBoucles = () => { BOUCLES.forEach(h => h.stop(80)); BOUCLES.clear(); };
 
   /* ======================= AMBIANCE ROUGE ======================= */
   const AMB = { gyro: null, halo: null, timer: 0 };
@@ -187,11 +267,12 @@ button{font-family:inherit}
   const ouvrirCmd = () => {
     const dim = el('div', 'p3l p3-dim'), w = el('div', 'p3l p3cmd');
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Protocole ANCRAGE');
-    w.innerHTML = `<div class="tb"><b>D:\\SYSTEM\\cmd.exe</b> — PROTOCOLE ANCRAGE<span>LATVERIA_OS</span></div><pre aria-live="off"></pre><div class="pg"><span>ANCRAGE</span><i><em></em></i><b>0 %</b></div>`;
+    w.innerHTML = `<div class="tb"><b>D:\\SYSTEM\\cmd.exe</b> — PROTOCOLE ANCRAGE<span>LATVERIA_OS</span><button type="button" class="bson" aria-label="réglages du son">♪ son</button></div><pre aria-live="off"></pre><div class="pg"><span>ANCRAGE</span><i><em></em></i><b>0 %</b></div>`;
     const L = couche(); L.root.append(dim, w);
     const pre = w.querySelector('pre'), cur = el('span', 'cur');
     pre.appendChild(cur);
     CMD = { host: L.host, w, dim, pre, cur, n: 0, pg: w.querySelector('.pg em'), pgt: w.querySelector('.pg b') };
+    w.querySelector('.bson').onclick = () => panneauSon(w);
     return CMD;
   };
   const ligne = (t, c) => {
@@ -242,10 +323,22 @@ button{font-family:inherit}
   // fin) incrémente FLOW : toute attente de l'ancienne séquence lève ABORT.
   const ABORT = { abort: true };
   let FLOW = 0, ETAT = null, ACTIF = false;
+  // RELECTURE : séquence rejouée après la réussite, entièrement locale. Aucun appel au serveur :
+  // ni fragment, ni checkpoint, ni document, ni matricule ne peuvent être modifiés.
+  let REPLAY = false, ETAT_REEL = null;
+  const simuler = (action, x) => {
+    x = x || {}; const E = ETAT, ok = extra => ({ ok: true, st: 200, p3: E, ...(extra || {}) });
+    if (action === 'etape') { if (x.e === E.e) { if ((x.i | 0) > E.i) E.i = x.i | 0; } else Object.assign(E, { e: x.e, i: x.i | 0 }); return ok(); }
+    if (action === 'debut') return ok({ phase: E.cp + 1, seed: Math.floor(Math.random() * 4294967296), jeton: 'relecture' });
+    if (action === 'fin') { E.cp++; if (E.cp >= 5) Object.assign(E, { e: 'VICTORY_SEQUENCE', i: 0, cm: false }); return ok({ phase: E.cp }); }
+    if (action === 'contremesure') { E.cm = true; E.i = 0; return ok(); }
+    return ok({ relecture: true });
+  };
   const att = async ms => { const id = FLOW; await wait(ms); if (id !== FLOW) throw ABORT; };
   const verifier = id => { if (id !== FLOW) throw ABORT; };
 
   const appel = async (action, extra) => {
+    if (REPLAY) { await wait(20); return simuler(action, extra); }
     let r;
     try { r = await T().api('p3', { action, badge: T().badge(), ...(extra || {}) }); } catch (_) { r = { st: 0 }; }
     if (r.badge) T().saveBadge(r.badge);
@@ -277,7 +370,11 @@ button{font-family:inherit}
   const VER = { block: null, code: null, net: null, inertes: [] };
   const verrouiller = () => {
     const h = document.documentElement;
-    h.classList.add('p3-lock'); ls.set('d_p3_lock', '1');
+    h.classList.add('p3-lock'); if (!REPLAY) ls.set('d_p3_lock', '1');
+    if (REPLAY && !VER.quit) {
+      VER.quit = el('button', 'p3l p3-quit', 'QUITTER LA RELECTURE'); VER.quit.type = 'button';
+      VER.quit.onclick = quitterRelecture; document.body.appendChild(VER.quit);
+    }
     if (!VER.block) {
       VER.block = el('div', 'p3l p3-block'); VER.block.setAttribute('aria-hidden', 'true');
       ['pointerdown', 'click', 'wheel', 'touchmove', 'contextmenu'].forEach(t => VER.block.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
@@ -291,7 +388,8 @@ button{font-family:inherit}
   };
   const deverrouiller = () => {
     const h = document.documentElement;
-    h.classList.remove('p3-lock', 'p3-boot'); ls.del('d_p3_lock');
+    h.classList.remove('p3-lock', 'p3-boot'); if (!REPLAY) ls.del('d_p3_lock');
+    if (VER.quit) { VER.quit.remove(); VER.quit = null; }
     if (VER.block) { VER.block.remove(); VER.block = null; }
     if (VER.code) { VER.code.remove(); VER.code = null; }
     reseau(false);
@@ -315,7 +413,7 @@ button{font-family:inherit}
   const diffuser = k => { try { BC && BC.postMessage({ k, id: ID }); } catch (_) {} };
   let reponseMoi = null;
   if (BC) BC.onmessage = ev => {
-    const m = ev.data || {}; if (m.id === ID) return;
+    const m = ev.data || {}; if (m.id === ID || REPLAY) return;
     if (m.k === 'qui' && ACTIF) diffuser('moi');
     else if (m.k === 'moi' && reponseMoi) reponseMoi();
     else if (m.k === 'prise') { if (ACTIF || document.documentElement.classList.contains('p3-lock') || window.DTERM) { arreter(); verrouiller(); passif(); } }
@@ -343,14 +441,17 @@ button{font-family:inherit}
   // nom et barre immédiats, 300 ms de pause, texte caractère par caractère avec curseur,
   // pauses naturelles après la ponctuation, défilement automatique.
   const ECR = { avant: 300, car: 30, virgule: 170, point: 340, suspension: 480 };
-  const ecrire = async (cible, texte, defiler, enPause) => {
-    const pause = async () => { while (enPause && enPause()) await att(60); };
-    if (reduce) { cible.textContent = texte; defiler(); return; }
+  const ecrire = async (cible, texte, defiler, enPause, voix) => {
+    const pause = async () => { while (enPause && enPause()) { if (bab) { bab.stop(80); bab = null; } await att(60); } };
+    let bab = null;
+    if (reduce) { cible.textContent = texte; defiler(); if (voix) son('dialogue', { duree: 0.6 }); return; }
     const txt = document.createTextNode(''), cur = el('span', 'tw'); cur.setAttribute('aria-hidden', 'true');
     cible.textContent = ''; cible.append(txt, cur); defiler();
     await att(ECR.avant);
+    try {
     for (let k = 0; k < texte.length; k++) {
       await pause();
+      if (voix && !bab) bab = son('dialogue', { boucle: true, fondu: 0.02 });
       const ch = texte[k], suiv = texte[k + 1] || '';
       txt.data += ch; defiler();
       let d = ECR.car;
@@ -359,6 +460,7 @@ button{font-family:inherit}
       else if (ch === ',') d = ECR.virgule;
       await att(d);
     }
+    } finally { if (bab) bab.stop(150); }
     cur.remove();
   };
 
@@ -385,8 +487,7 @@ button{font-family:inherit}
       for (let i = depart; i < lignes.length; i++) {
         const l = lignes[i], p = bulle(l);
         if (opt.onLigne) opt.onLigne(l, w);
-        if (l.q === 'N' || l.q === 'D') son('dialogue', 0.5);
-        await ecrire(p, l.t, () => { hist.scrollTop = hist.scrollHeight; }, () => pause);
+        await ecrire(p, l.t, () => { hist.scrollTop = hist.scrollHeight; }, () => pause, l.q === 'N' || l.q === 'D');
         hist.scrollTop = hist.scrollHeight;
         if (/INTERRUPTION DU SIGNAL/.test(l.t)) { w.classList.add('glitch'); son('glitch'); await attendre(2800); w.classList.remove('glitch'); if (opt.suivi) opt.suivi(i + 1); continue; }
         if (/TENTATIVE DE FERMETURE/.test(l.t) && !reduce) { w.classList.add('glitch'); setTimeout(() => w.classList.remove('glitch'), 520); }
@@ -407,9 +508,12 @@ button{font-family:inherit}
     return CMD;
   };
   // ANCHOR_INITIALIZATION : démarrage (~10 s, ~200 lignes)
+  let BOOT_SON = null;
   const initialisation = async () => {
     assurerCmd(false); progres(0);
-    son('boot');
+    musique('', 1200);
+    await Promise.race([charger('boot'), att(1500)]);
+    BOOT_SON = son('boot', { fondu: 0.15 });
     const total = 200; let bi = 0;
     for (let k = 0; k < total; k++) {
       const imp = bi < BOOT.length && k >= Math.floor(bi * total / BOOT.length);
@@ -423,11 +527,12 @@ button{font-family:inherit}
   // NASS_INTRUSION : intrusion (~20 s), puis « OVERRIDE SUSPENDU »
   const intrusion = async () => {
     assurerCmd(false); progres(87);
-    son('warning'); rouge(true); CMD.w.classList.add('rouge'); musique('alarm', 2000);
+    if (BOOT_SON) { BOOT_SON.stop(1500); BOOT_SON = null; }
+    son('warning'); son('glitch'); rouge(true); CMD.w.classList.add('rouge'); musique('alarm', 2000);
     let ai = 0;
     for (let k = 0; k < 170; k++) {
       const niv = k < 40 ? 1 : k < 100 ? 2 : 3;
-      if (ai < ATTAQUE.length && k >= Math.floor(ai * 160 / ATTAQUE.length)) { const [cl, t] = ATTAQUE[ai++]; ligne(t, cl); if (cl === 'c') { secoue(); son('alarm', 0.6); } else if (cl === 'w') son('warning', 0.5); }
+      if (ai < ATTAQUE.length && k >= Math.floor(ai * 160 / ATTAQUE.length)) { const [cl, t] = ATTAQUE[ai++]; ligne(t, cl); if (cl === 'c') { secoue(); son('glitch'); } else if (cl === 'w') son('warning'); }
       else { const [cl, t] = defense(niv); ligne(t, cl); }
       progres(87 - Math.random() * 4 * (niv - 1));
       if (k % 3 === 0) await att(Math.max(40, 230 - niv * 50));
@@ -441,7 +546,7 @@ button{font-family:inherit}
   };
   // COMMUNICATION : canal Nass / D. (le CMD continue d'afficher des erreurs derrière)
   const communication = async depart => {
-    assurerCmd(true); progres(0); musique('alarm', 1200);
+    assurerCmd(true); progres(0); musique('alarm', 1500, 0.45);      // l'alarme reste en fond, plus bas, pendant le dialogue
     if (depart > 0) ligne('[RECOVERY] Signal intercepté — reprise du canal...', 'w');
     const bruit = setInterval(() => { const [cl, t] = defense(3); ligne(t, cl); }, 1300);
     try { await canal(window.P3D.canal, { depart, onLigne: l => { if (l.q === 'C') secoue(); }, suivi: k => etape('COMMUNICATION', k) }); }
@@ -456,8 +561,7 @@ button{font-family:inherit}
     CMD.cur.style.visibility = 'hidden';
     for (const t of window.P3D.secours) {
       const m = el('span', 'dmsg', '<b>D.</b><span></span>'); CMD.pre.insertBefore(m, CMD.cur); CMD.n++;
-      son('dialogue', 0.5);
-      await ecrire(m.querySelector('span'), t, () => { CMD.pre.scrollTop = CMD.pre.scrollHeight; });
+      await ecrire(m.querySelector('span'), t, () => { CMD.pre.scrollTop = CMD.pre.scrollHeight; }, null, true);
       await att(1100 + t.length * 38);
     }
     CMD.cur.style.visibility = '';
@@ -502,19 +606,12 @@ button{font-family:inherit}
     G.cv.addEventListener('pointerdown', e => { if (G.sim && G.sim.mode === 'ouverture') { e.preventDefault(); frappe = true; } });
     if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) tactile();
   };
-  const reglages = () => {
-    const old = G.o.querySelector('.vol'); if (old) { old.remove(); return; }
-    const v = el('div', 'vol');
-    const sl = (k, l) => `<label>${l}<input type="range" min="0" max="1" step="0.05" value="${AUD.v[k]}" data-k="${k}"></label>`;
-    v.innerHTML = sl('g', 'Général') + sl('m', 'Musique') + sl('s', 'Effets') + `<label>Couper<input type="checkbox" data-k="mute"${AUD.v.mute ? ' checked' : ''}></label>`;
-    v.oninput = e => { const k = e.target.dataset.k; if (!k) return; AUD.v[k] = k === 'mute' ? e.target.checked : +e.target.value; majVol(); };
-    G.o.querySelector('.gw').style.position = 'relative'; G.o.querySelector('.gw').appendChild(v);
-  };
+  const reglages = () => panneauSon(G.o.querySelector('.gw'));
   const dire = l => {
     if (!G.dlg) return;
     const p = el('p', l.q); p.innerHTML = (NOMS[l.q] ? `<b>${NOMS[l.q]}</b>` : '') + esc(l.t);
     G.dlg.appendChild(p); while (G.dlg.children.length > 2) G.dlg.firstChild.remove();
-    if (l.q === 'N' || l.q === 'D') son('dialogue', 0.4);
+    if (l.q === 'N' || l.q === 'D') son('dialogue', { duree: 0.6 });
   };
   const contexte = (cle, unique) => {
     const now = performance.now();
@@ -531,6 +628,7 @@ button{font-family:inherit}
   // un appui très bref (entre deux pas de simulation) compte quand même : il est mémorisé un pas
   const masque = () => { let m = tactileMasque; for (const k in tenu) if (tenu[k]) m |= B()[k]; if (frappe) { m |= B().attaque; frappe = false; } if (protege) { m |= B().bouclier; protege = false; } return m; };
   const clavier = e => {
+    if (e.type === 'keydown') reveil();
     const tg = (e.composedPath && e.composedPath()[0]) || e.target;
     const champ = tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName);
     if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (e.type === 'keydown' && !champ && G.sim && G.run) { e.preventDefault(); pauser(!G.pause); } return; }
@@ -683,10 +781,10 @@ button{font-family:inherit}
     const s = G.sim;
     for (const e of s.ev) {
       if (e.e === 'coup') { son('hit'); if (!CTX.faits.blesse) { CTX.faits.blesse = 1; contexte('premiereBlessure', true); } else if (s.j.pv <= 30) contexte('integriteFaible'); }
-      else if (e.e === 'avert') son('warning', 0.35);
-      else if (e.e === 'ouverture') son('warning', 0.5);
+      else if (e.e === 'avert') son('warning', 0.7);
+      else if (e.e === 'ouverture') son('warning');
       else if (e.e === 'bouclier') son('shield');
-      else if (e.e === 'rate') son('glitch', 0.4);
+      else if (e.e === 'rate') son('interface');
       else if (e.e === 'impact') {
         son('attack'); controle(e.ctl);
         G.fx.pop.push({ t: '−' + pct(e.d), v: 70, c: '#b5ffcc' });
@@ -718,13 +816,14 @@ button{font-family:inherit}
   });
 
   const echec = async () => {
-    son('defeat');
+    son('defeat'); musique('boss', 900, 0.3);
     CTX.echecs[G.phase] = (CTX.echecs[G.phase] || 0) + 1;
     const tot = Object.values(CTX.echecs).reduce((a, b) => a + b, 0);
     if (!reduce) { G.ar.style.filter = 'hue-rotate(40deg) contrast(1.6)'; await att(140); G.ar.style.filter = ''; }
     const ov = surcouche(`<p class="k">INTÉGRITÉ : 0/100</p><h3>ACCÈS PERDU</h3><p>La phase ${ROMN(G.phase)} recommence avec une intégrité de 100. Les phases déjà validées restent acquises.</p>`);
     dire(tot >= 3 ? window.P3D.contexte.echecs : window.P3D.contexte.premierEchec);
     await bouton(ov, 'RÉINITIALISER LA CONNEXION', 'rouge');
+    son('restauration');
   };
 
   const preparer = async (ph, premiere) => {
@@ -820,6 +919,7 @@ button{font-family:inherit}
 
   // déverrouillage final : seulement quand le serveur a enregistré le fragment III
   const fin = r => {
+    if (REPLAY) return quitterRelecture();
     FLOW++; fermerTout(); deverrouiller(); diffuser('fin');
     document.documentElement.classList.remove('p3-rouge');
     setTimeout(() => T().apply(r), 500);
@@ -830,19 +930,20 @@ button{font-family:inherit}
     if (G.o) { G.host.remove(); G.o = null; } removeEventListener('resize', G.taille || (() => {}));
     CANAUX.forEach(h => h.remove()); CANAUX.clear();
     if (PAS) { PAS.remove(); PAS = null; }
-    fermerCmd(); musique('', 1500);
+    fermerCmd(); musique('', 1500); arreterBoucles();
   };
   const fermerCmd = () => { if (CMD) { CMD.host.remove(); CMD = null; } };
 
   const erreur = () => {
     const L = couche(); const o = el('div', 'p3l p3err', '<p>Le protocole a rencontré une erreur. Il reprendra à la dernière étape enregistrée.</p>');
     const b = el('button', 'p3btn rouge', 'REPRENDRE LE PROTOCOLE'); b.type = 'button'; o.appendChild(b); L.root.appendChild(o);
-    b.onclick = () => { L.host.remove(); fermerTout(); reprendre(); };
+    b.onclick = () => { L.host.remove(); fermerTout(); if (REPLAY) quitterRelecture(); else reprendre(); };
   };
 
   /* ======================= MACHINE À ÉTATS (page) ======================= */
   const executer = async () => {
-    const id = ++FLOW; ACTIF = true; diffuser('prise');
+    const id = ++FLOW; ACTIF = true; if (!REPLAY) diffuser('prise');
+    precharger();
     verrouiller();
     let precedent = '';
     try {
@@ -882,7 +983,35 @@ button{font-family:inherit}
   };
   // transmission_03.txt ouverte : enregistrée dans la progression authentifiée
   let luEnvoye = false;
-  const lu = async () => { if (luEnvoye) return; luEnvoye = true; await pret(); const r = await appel('lu'); if (!r.ok) luEnvoye = false; };
-  window.P3 = { demarrer, reprendre, lu };
+  const lu = async () => { if (luEnvoye) return; luEnvoye = true; await pret(); precharger(); const r = await appel('lu'); if (!r.ok) luEnvoye = false; };
+  // bouton INITIALISER ANCRAGE : le serveur enregistre le lancement, puis la séquence verrouillée commence
+  let lancement = false;
+  const lancer = async () => {
+    if (lancement || ACTIF) return; lancement = true;
+    try {
+      await pret(); reveil();
+      const r = await appel('lancer');
+      if (r.p3 && r.p3.verrou) return demarrer(r);
+      if (r.p3 && r.p3.fini) T().toast('Protocole ANCRAGE', '> autorité déjà restaurée.');
+      else T().toast('Protocole indisponible', '> liaison instable. réessaie.');
+    } finally { lancement = false; }
+  };
+  // relecture après la réussite : séquence complète ou combat seul, quittable à tout moment
+  const rejouer = async mode => {
+    if (ACTIF) return;
+    await pret(); reveil();
+    ETAT_REEL = ETAT; REPLAY = true; CTX.intro = {}; CTX.faits = {}; CTX.echecs = {};
+    ETAT = mode === 'combat' ? { e: 'BOSS_PHASE', i: 0, cp: 0, cm: false, verrou: true, fini: false } : { e: 'ANCHOR_INITIALIZATION', i: 0, cp: 0, cm: false, verrou: true, fini: false };
+    executer();
+  };
+  function quitterRelecture() {
+    FLOW++; fermerTout(); deverrouiller();
+    if (document.documentElement.classList.contains('p3-rouge')) rouge(false);
+    setTimeout(() => { if (!ACTIF) document.documentElement.classList.remove('p3-vert'); }, 3000);
+    REPLAY = false; ETAT = ETAT_REEL; ACTIF = false;
+  }
+  // diagnostic (console) : état du mixage en cours
+  const audioEtat = () => ({ contexte: AUD.ctx && AUD.ctx.state, musique: AUD.musicNom, niveauMusique: AUD.music && AUD.music.niv, enCours: { ...AUD.actifs }, charges: Object.keys(AUD.pret), reglages: { ...AUD.v } });
+  window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat };
   if (window.P3_ATTENTE) { const v = window.P3_ATTENTE; window.P3_ATTENTE = null; reprendre(v); }
 })();
