@@ -1,16 +1,14 @@
-Ressources audio de la Phase III (format .mp3, noms exacts) :
+Sons de la Phase III (protocole ANCRAGE et combat « Protocole de reprise »).
+Déposer ici des fichiers .mp3 portant exactement ces noms. Un fichier absent est simplement ignoré.
 
 boot.mp3            démarrage du protocole ANCRAGE
-warning.mp3         avertissements, annonces de lasers et de zones
-alarm.mp3           alarme / ambiance de tension pendant l'intrusion (en boucle)
-glitch.mp3          coupures du canal, écrans de glitch
-dialogue.mp3        petit son à chaque réplique
+warning.mp3         avertissements (intrusion, annonces de lasers et d'anneaux, ouverture)
+alarm.mp3           alarme de l'intrusion (jouée en boucle pendant l'intrusion et le canal)
+glitch.mp3          coupures et glitchs
+dialogue.mp3        apparition d'une réplique de Nass ou de D.
 boss.mp3            musique du combat (en boucle)
-hit.mp3             impact subi
-collect.mp3         donnée ou réparation récupérée
-shield.mp3          activation du bouclier
-phase_complete.mp3  phase réussie
-defeat.mp3          accès perdu
+hit.mp3             le joueur est touché
+attack.mp3          contre-attaque portée au contrôle de Nass
+phase_complete.mp3  phase du combat validée
+defeat.mp3          intégrité tombée à 0
 victory.mp3         autorité restaurée
-
-Un fichier absent est simplement ignoré : le jeu reste silencieux, sans erreur.

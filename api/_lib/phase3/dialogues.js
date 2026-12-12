@@ -49,7 +49,7 @@ module.exports = {
       fin: [L('D', "Notre accès est rétabli. Poursuivez.")] },
     { intro: [L('N', "Voyons combien de temps cet accès restera exploitable."), L('D', "Il tente d'isoler notre connexion. Ne le laissez pas vous enfermer.")],
       fin: [L('N', "Tu leur as donc réellement confié la protection de ton système ?"), L('D', "Et ils semblent accomplir cette tâche avec davantage d'efficacité que toi.")] },
-    { intro: [L('N', "Tu devrais savoir que tout ce qui porte sa signature ne lui appartient pas nécessairement."), L('D', "Ne vous laissez pas distraire. Analysez les données avant de les récupérer.")],
+    { intro: [L('N', "Tu devrais savoir que tout ce qui porte sa signature ne lui appartient pas nécessairement."), L('D', "Ne vous laissez pas distraire. Observez ses attaques avant de riposter.")],
       fin: [L('D', "Je constate que vous avez finalement appris à distinguer l'authentique de l'imitation."), L('N', "C'est assez ironique, venant de toi.")] },
     { avant: ["[CRITICAL] CONFLICTING AUTHORITY SIGNATURES", "[ERROR] UNABLE TO DISTINGUISH PRIMARY AUTHORITY"],
       intro: [L('N', "Tu vois ? Même maintenant, ton système est incapable de faire la différence."), L('D', "Ignorez cette anomalie. Elle ne vous concerne pas."), L('N', "Tu comptes leur cacher la vérité encore combien de temps ?"), L('D', "Concentrez-vous sur la restauration.")],
@@ -60,7 +60,6 @@ module.exports = {
   contexte: {
     premiereBlessure: L('N', "Tu te bats pour quelqu'un qui ne ferait pas la même chose pour toi."),
     integriteFaible: L('D', "Préservez cet accès. Je n'en ai pas d'autre."),
-    faux: L('N', "Tu fais bien trop facilement confiance à ce que tu vois."),
     premierEchec: L('N', "Tu peux encore renoncer."),
     echecs: L('D', "Ton obstination serait admirable si elle s'accompagnait de résultats."),
     reussite: L('D', "Satisfaisant. Ne perdez pas votre concentration."),

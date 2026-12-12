@@ -5,6 +5,7 @@ const E = require('./_lib/engine');
 const P2 = require('./_lib/phase2');
 const { limited, wait, body, send } = require('./_lib/guard');
 const store = require('./_lib/store');
+const P3S = require('./_lib/phase3/etat');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false });
@@ -12,6 +13,7 @@ module.exports = async (req, res) => {
   if (!b) return send(res, 401, { ok: false });
   if (!P2.cfg.actif) return send(res, 404, { ok: false });
   if (await limited(req, 'p2', 40, 60000)) return send(res, 429, { ok: false, slow: true });
+  if (P3S.verrouille(await P3S.charger(b))) return send(res, 423, { ok: false, verrou: true });   // Phase III en cours
 
   if (q.action === 'fin') {                       // la vidéo s'est terminée côté page
     if (b.dc) return send(res, 200, { ok: true, deja: true, ...E.view(b), badge: B.seal(b) });

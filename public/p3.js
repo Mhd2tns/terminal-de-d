@@ -1,8 +1,11 @@
 /* ==========================================================================
    PHASE III — CONTRE-OFFENSIVE
-   Cinématique ANCRAGE, intrusion de Nass, canal de communication et combat
-   « Protocole de reprise ». Module séparé : il ne touche au terminal qu'au
-   travers de window.DTERM (api, badge, apply…) exposé par index.html.
+   Séquence verrouillée : initialisation ANCRAGE, intrusion de Nass, canal de
+   communication, canal de secours, combat « Protocole de reprise » (tour par tour)
+   et séquence de victoire. Chaque étape est enregistrée par le serveur (api/p3.js) :
+   actualiser la page, fermer le navigateur ou ouvrir un autre onglet reprend la
+   séquence là où elle s'était arrêtée. Module séparé : il ne touche au terminal
+   qu'au travers de window.DTERM (api, badge, apply…) exposé par index.html.
    Le moteur de combat (window.P3E) et les textes (window.P3D) viennent de /api/p3e.
    ========================================================================== */
 (() => {
@@ -11,7 +14,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const T = () => window.DTERM;
-  const ls = { get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} }, del: k => { try { localStorage.removeItem(k); } catch (_) {} } };
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const hex = n => Math.floor(Math.random() * 16 ** n).toString(16).toUpperCase().padStart(n, '0');
   const ROM = ['I', 'II', 'III', 'IV', 'V'];
@@ -28,6 +31,9 @@ html.p3-vert body>*:not(.p3l):not(.p3h){transition:filter 2.6s ease}
 .p3-bar{left:0;right:0;height:6px;pointer-events:none;z-index:9500;background:linear-gradient(90deg,transparent,rgba(255,60,60,.5),rgba(90,255,160,.3),transparent);transform:translateX(-30px);opacity:.75}
 @keyframes p3gyro{0%,100%{opacity:.25}50%{opacity:.85}}
 @media (prefers-reduced-motion:reduce){.p3-gyro{animation:none;opacity:.45}}
+.p3-block{inset:0;z-index:8970;background:rgba(10,0,0,.8);cursor:not-allowed;pointer-events:auto;touch-action:none}
+.p3-code{left:10px;bottom:8px;z-index:9650;font:600 10.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;color:rgba(255,190,180,.55);pointer-events:none}
+.p3-net{right:10px;bottom:8px;z-index:9650;font:600 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;color:#ffd54a;pointer-events:none}
 `;
   // styles des fenêtres de la phase III : isolés dans un shadow DOM (aucun conflit avec le terminal)
   const css = `
@@ -96,7 +102,7 @@ button{font-family:inherit}
 .p3g .ov table{border-collapse:collapse;font:13px "IBM Plex Mono",monospace;color:#f0dcd8}.p3g .ov td{padding:4px 12px;border-bottom:1px solid #3a120c;text-align:left}.p3g .ov td:first-child{color:#ffb3a8;white-space:nowrap}
 .p3g .ov .ill{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}.p3g .ov .ill figure{margin:0;display:grid;justify-items:center;gap:4px;font:600 11px "IBM Plex Mono",monospace;color:#c98a80}
 .p3g .ov .cpt{font:400 110px/1 var(--cap,'American Captain',Impact,sans-serif);color:#ff5b4a}
-.p3g .gf{display:grid;grid-template-columns:minmax(220px,1.2fr) repeat(4,auto) minmax(220px,1.6fr);gap:10px 16px;align-items:center;font:12px "IBM Plex Mono",monospace}
+.p3g .gf{display:grid;grid-template-columns:minmax(220px,1.2fr) repeat(2,auto) minmax(240px,1.8fr);gap:10px 18px;align-items:center;font:12px "IBM Plex Mono",monospace}
 .p3g .hp{display:grid;gap:4px}.p3g .hp small,.p3g .st small{font-size:10px;letter-spacing:.16em;color:#c98a80}
 .p3g .hp i{height:14px;border:1px solid #2f8a4f;background:#03110a;border-radius:3px;overflow:hidden;position:relative}.p3g .hp i em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2f8a4f,#8ff0b0);transition:width .25s}
 .p3g .hp i em.bas{background:linear-gradient(90deg,#b3261c,#ff6b5a)}
@@ -118,7 +124,12 @@ button{font-family:inherit}
 .p3final{all:unset;cursor:pointer;position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:180px;height:180px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:20px;box-sizing:border-box;background:radial-gradient(circle,#b5ffcc,#3faa6a 60%,#0f3b22);box-shadow:0 0 60px rgba(120,255,170,.6),0 0 0 6px rgba(120,255,170,.25);color:#010302;font:400 22px/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.05em;animation:p3core 1.8s ease-in-out infinite}
 @keyframes p3core{50%{box-shadow:0 0 90px rgba(120,255,170,.85),0 0 0 14px rgba(120,255,170,.12)}}
 .p3done{z-index:9300}
-@media (max-width:820px){.p3g .gf{grid-template-columns:1fr 1fr;font-size:11px}.p3g .nm b{font-size:24px;letter-spacing:.3em}.p3g .gh{grid-template-columns:auto 1fr}.p3g .tools{grid-column:1/-1;justify-content:flex-end}.p3cmd pre{font-size:10.5px}}
+.p3pas{z-index:9700;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;background:rgba(6,0,0,.92)}
+.p3pas h3{margin:0;font:400 clamp(28px,4vw,46px)/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.06em;color:#ff5b4a}
+.p3pas p{margin:0;max-width:560px;font:500 15px/1.6 'Inter D',system-ui,sans-serif;color:#f0dcd8}
+.p3err{z-index:9700;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;background:rgba(6,0,0,.9)}
+.p3err p{margin:0;max-width:520px;font:500 15px/1.6 'Inter D',system-ui,sans-serif;color:#f0dcd8}
+@media (max-width:820px){.p3g .gf{grid-template-columns:1fr 1fr 1fr;font-size:11px}.p3g .obj{grid-column:1/-1}.p3g .nm b{font-size:24px;letter-spacing:.3em}.p3g .gh{grid-template-columns:auto 1fr}.p3g .tools{grid-column:1/-1;justify-content:flex-end}.p3cmd pre{font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){.p3-gyro{animation:none;opacity:.45}.p3cmd.shake,.p3com.glitch,.p3cmd.glitch{animation:none}.p3final{animation:none}}
 `;
   const st = document.createElement('style'); st.textContent = cssGlobal; document.head.appendChild(st);
@@ -135,7 +146,7 @@ button{font-family:inherit}
     AUD.ok[n] = false;
     return fetch(url(n), { method: 'HEAD' }).then(r => (AUD.ok[n] = r.ok && !/text\/html/.test(r.headers.get('content-type') || ''))).catch(() => false);
   };
-  ['boot', 'warning', 'alarm', 'glitch', 'dialogue', 'boss', 'hit', 'collect', 'shield', 'phase_complete', 'defeat', 'victory'].forEach(existe);
+  ['boot', 'warning', 'alarm', 'glitch', 'dialogue', 'boss', 'hit', 'attack', 'phase_complete', 'defeat', 'victory'].forEach(existe);
   const son = (n, vol) => {
     if (AUD.v.mute || !AUD.ok[n]) return;
     const now = performance.now(); if (now - (AUD.last[n] || 0) < 90 || AUD.actifs > 5) return; AUD.last[n] = now;
@@ -222,131 +233,239 @@ button{font-family:inherit}
     () => ['m', `[0x${hex(6)}] ${pick(['segfault', 'write denied', 'checksum drift', 'handle hijacked', 'stack overwrite'])}`],
   ])();
 
+  /* ======================= DÉROULÉ, ANNULATION, SERVEUR ======================= */
+  // Une seule séquence tourne à la fois dans un onglet. Arrêter la séquence (autre onglet,
+  // fin) incrémente FLOW : toute attente de l'ancienne séquence lève ABORT.
+  const ABORT = { abort: true };
+  let FLOW = 0, ETAT = null, ACTIF = false;
+  const att = async ms => { const id = FLOW; await wait(ms); if (id !== FLOW) throw ABORT; };
+  const verifier = id => { if (id !== FLOW) throw ABORT; };
+
+  const appel = async (action, extra) => {
+    let r;
+    try { r = await T().api('p3', { action, badge: T().badge(), ...(extra || {}) }); } catch (_) { r = { st: 0 }; }
+    if (r.badge) T().saveBadge(r.badge);
+    if (r.p3) { ETAT = r.p3; majCode(); }
+    return r;
+  };
+  // appel répété jusqu'à une réponse du serveur (coupure réseau : nouvelle tentative)
+  const appelSur = async (action, extra) => {
+    for (let n = 0; ; n++) {
+      const r = await appel(action, extra);
+      if (r.st && r.st !== 429 && r.st < 500) { reseau(false); return r; }
+      reseau(true); await att(Math.min(8000, 800 * 2 ** n));
+    }
+  };
+  // étapes enregistrées dans l'ordre, une à la fois
+  let FILE = Promise.resolve();
+  const etape = (e, i) => (FILE = FILE.catch(() => {}).then(() => envoyer(e, i)));
+  const envoyer = async (e, i) => {
+    for (let n = 0; ; n++) {
+      const r = await appel('etape', { e, i });
+      if (r.ok) { reseau(false); return r; }
+      if (r.attente) { reseau(false); await att(r.attente + 250); continue; }
+      if (r.st && r.st !== 429 && r.st < 500) { reseau(false); return r; }
+      reseau(true); await att(Math.min(8000, 800 * 2 ** n));
+    }
+  };
+
+  /* ======================= VERROUILLAGE DU TERMINAL ======================= */
+  const VER = { block: null, code: null, net: null, inertes: [] };
+  const verrouiller = () => {
+    const h = document.documentElement;
+    h.classList.add('p3-lock'); ls.set('d_p3_lock', '1');
+    if (!VER.block) {
+      VER.block = el('div', 'p3l p3-block'); VER.block.setAttribute('aria-hidden', 'true');
+      ['pointerdown', 'click', 'wheel', 'touchmove', 'contextmenu'].forEach(t => VER.block.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
+      document.body.appendChild(VER.block);
+    }
+    // tout le terminal en arrière-plan devient inerte (ni clic, ni focus clavier)
+    for (const n of document.body.children) if (!n.classList.contains('p3h') && !n.classList.contains('p3l') && n.tagName !== 'SCRIPT' && !n.inert) { n.inert = true; VER.inertes.push(n); }
+    majCode();
+    window.P3K = clavier;
+    h.classList.remove('p3-boot');
+  };
+  const deverrouiller = () => {
+    const h = document.documentElement;
+    h.classList.remove('p3-lock', 'p3-boot'); ls.del('d_p3_lock');
+    if (VER.block) { VER.block.remove(); VER.block = null; }
+    if (VER.code) { VER.code.remove(); VER.code = null; }
+    reseau(false);
+    VER.inertes.forEach(n => { n.inert = false; }); VER.inertes = [];
+    window.P3K = null; ACTIF = false;
+  };
+  const majCode = () => {
+    if (!document.documentElement.classList.contains('p3-lock')) return;
+    if (!VER.code) { VER.code = el('div', 'p3l p3-code'); document.body.appendChild(VER.code); }
+    VER.code.textContent = ETAT && ETAT.code ? 'SESSION ' + ETAT.code : '';
+    VER.code.title = 'Code à communiquer à l’organisateur en cas de blocage';
+  };
+  const reseau = on => {
+    if (on && !VER.net) { VER.net = el('div', 'p3l p3-net', 'LIAISON INSTABLE — NOUVELLE TENTATIVE…'); document.body.appendChild(VER.net); }
+    else if (!on && VER.net) { VER.net.remove(); VER.net = null; }
+  };
+
+  /* ======================= PLUSIEURS ONGLETS ======================= */
+  const ID = Math.random().toString(36).slice(2);
+  let BC = null; try { BC = new BroadcastChannel('d_p3'); } catch (_) {}
+  const diffuser = k => { try { BC && BC.postMessage({ k, id: ID }); } catch (_) {} };
+  let reponseMoi = null;
+  if (BC) BC.onmessage = ev => {
+    const m = ev.data || {}; if (m.id === ID) return;
+    if (m.k === 'qui' && ACTIF) diffuser('moi');
+    else if (m.k === 'moi' && reponseMoi) reponseMoi();
+    else if (m.k === 'prise') { if (ACTIF || document.documentElement.classList.contains('p3-lock') || window.DTERM) { arreter(); verrouiller(); passif(); } }
+    else if (m.k === 'fin' && !ACTIF && document.documentElement.classList.contains('p3-lock')) location.reload();
+  };
+  // sans BroadcastChannel : le stockage local sert de signal entre onglets
+  addEventListener('storage', e => {
+    if (e.key !== 'd_p3_lock') return;
+    if (e.newValue === '1' && !ACTIF && window.DTERM && !document.documentElement.classList.contains('p3-lock')) { verrouiller(); passif(); }
+    else if (!e.newValue && !ACTIF && document.documentElement.classList.contains('p3-lock')) location.reload();
+  });
+  const autreOngletActif = () => new Promise(r => { if (!BC) return r(false); const t = setTimeout(() => { reponseMoi = null; r(false); }, 450); reponseMoi = () => { clearTimeout(t); reponseMoi = null; r(true); }; diffuser('qui'); });
+  let PAS = null;
+  const passif = () => {
+    if (PAS) return;
+    const L = couche(); PAS = L.host;
+    const o = el('div', 'p3l p3pas', '<h3>PROTOCOLE ANCRAGE EN COURS</h3><p>La séquence se déroule dans un autre onglet du terminal. Ce terminal reste verrouillé jusqu’à la restauration de l’autorité.</p>');
+    const b = el('button', 'p3btn rouge', 'CONTINUER DANS CET ONGLET'); b.type = 'button'; o.appendChild(b); L.root.appendChild(o);
+    b.onclick = async () => { b.disabled = true; PAS.remove(); PAS = null; const r = await appelSur('etat'); if (r.p3 && r.p3.verrou) executer(); else if (r.ok) fin(r); };
+  };
+  const arreter = () => { FLOW++; ACTIF = false; fermerTout(); };
+
   /* ======================= CANAL DE COMMUNICATION ======================= */
+  // Lecture imposée à la première diffusion : pas de bouton « tout afficher », pause autorisée.
+  // depart : index du premier message à diffuser (les précédents sont déjà affichés).
+  // suivi(k) : appelé quand k messages ont été entièrement diffusés.
   const NOMS = { N: 'NASS', D: 'D.' };
-  const canal = (lignes, opt = {}) => new Promise(fin => {
+  const canal = (lignes, opt = {}) => new Promise((fin, echoue) => {
     const w = el('div', 'p3l p3com' + (opt.vert ? ' vert' : ''));
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Canal de communication');
-    w.innerHTML = `<div class="ct"><i aria-hidden="true"></i><span>${esc(opt.titre || 'CANAL DE COMMUNICATION — NON AUTORISÉ')}</span><span class="sp"><button type="button" class="pz">❚❚ pause</button><button type="button" class="all">tout afficher ⏭</button></span></div><div class="hist" aria-live="polite"></div>`;
+    w.innerHTML = `<div class="ct"><i aria-hidden="true"></i><span>${esc(opt.titre || 'CANAL DE COMMUNICATION — NON AUTORISÉ')}</span><span class="sp"><button type="button" class="pz">❚❚ pause</button></span></div><div class="hist" aria-live="polite"></div>`;
     if (opt.z) w.style.zIndex = opt.z;
-    const L = couche(); L.root.appendChild(w);
-    const hist = w.querySelector('.hist'), bpz = w.querySelector('.pz'), ball = w.querySelector('.all');
-    let pause = false, tout = false, i = 0, fini = false;
+    const L = couche(); L.root.appendChild(w); CANAUX.add(L.host);
+    const hist = w.querySelector('.hist'), bpz = w.querySelector('.pz');
+    let pause = false;
     bpz.onclick = () => { pause = !pause; bpz.textContent = pause ? '▶ reprendre' : '❚❚ pause'; };
-    ball.onclick = () => { tout = true; };
-    const attendre = async ms => { const t0 = performance.now(); while (performance.now() - t0 < ms || pause) { if (tout && !pause) return; await wait(60); } };
+    const attendre = async ms => { let t = 0; while (t < ms || pause) { await att(60); if (!pause) t += 60; } };
+    const bulle = l => { const m = el('div', 'msg ' + l.q); m.innerHTML = (NOMS[l.q] ? `<b>${NOMS[l.q]}</b>` : '') + '<p></p>'; hist.appendChild(m); return m.querySelector('p'); };
+    const depart = opt.depart || 0;
+    for (let k = 0; k < depart && k < lignes.length; k++) bulle(lignes[k]).textContent = lignes[k].t;
+    hist.scrollTop = hist.scrollHeight;
     (async () => {
-      for (; i < lignes.length; i++) {
-        const l = lignes[i], m = el('div', 'msg ' + l.q);
-        m.innerHTML = (NOMS[l.q] ? `<b>${NOMS[l.q]}</b>` : '') + '<p></p>';
-        hist.appendChild(m); const p = m.querySelector('p');
+      for (let i = depart; i < lignes.length; i++) {
+        const l = lignes[i], p = bulle(l);
         if (opt.onLigne) opt.onLigne(l, w);
         if (l.q === 'N' || l.q === 'D') son('dialogue', 0.5);
-        if (tout || reduce) p.textContent = l.t;
-        else for (let k = 0; k < l.t.length; k++) { while (pause) await wait(60); if (tout) { p.textContent = l.t; break; } p.textContent = l.t.slice(0, k + 1); if (k % 2 === 0) { hist.scrollTop = hist.scrollHeight; await wait(24); } }
+        if (reduce) p.textContent = l.t;
+        else for (let k = 0; k < l.t.length; k++) { while (pause) await att(60); p.textContent = l.t.slice(0, k + 1); if (k % 2 === 0) { hist.scrollTop = hist.scrollHeight; await att(24); } }
         hist.scrollTop = hist.scrollHeight;
-        if (/INTERRUPTION DU SIGNAL/.test(l.t)) { w.classList.add('glitch'); son('glitch'); await attendre(2800); w.classList.remove('glitch'); continue; }
-        if (/TENTATIVE DE FERMETURE/.test(l.t)) { if (!reduce) { w.classList.add('glitch'); setTimeout(() => w.classList.remove('glitch'), 520); } }
+        if (/INTERRUPTION DU SIGNAL/.test(l.t)) { w.classList.add('glitch'); son('glitch'); await attendre(2800); w.classList.remove('glitch'); if (opt.suivi) opt.suivi(i + 1); continue; }
+        if (/TENTATIVE DE FERMETURE/.test(l.t) && !reduce) { w.classList.add('glitch'); setTimeout(() => w.classList.remove('glitch'), 520); }
         await attendre(l.q === 'C' || l.q === 'O' ? 650 : 1100 + l.t.length * 38);
+        if (opt.suivi) opt.suivi(i + 1);
       }
-      fini = true;
-      if (opt.garder) return fin(w);
-      await wait(400);
-      if (!reduce) { w.classList.add('glitch'); son('glitch'); await wait(480); }
-      L.host.remove(); fin(null);
-    })();
+      await att(400);
+      if (!reduce) { w.classList.add('glitch'); son('glitch'); await att(480); }
+      L.host.remove(); CANAUX.delete(L.host); fin(null);
+    })().catch(e => { L.host.remove(); CANAUX.delete(L.host); echoue(e); });
   });
+  const CANAUX = new Set();
 
-  /* ======================= CINÉMATIQUE ANCRAGE ======================= */
-  const cinematique = async () => {
-    const vu = ls.get('d_p3_cine') === '1';
-    const c = ouvrirCmd();
-    let saute = false;
-    if (vu) { const b = el('button', 'p3btn sec p3skip', 'passer la séquence ⏭'); b.type = 'button'; b.onclick = () => { saute = true; b.remove(); }; c.w.appendChild(b); }
-    const dly = ms => saute ? Promise.resolve() : wait(ms);
-    // 1. démarrage (≈ 10 s, ~200 lignes)
+  /* ======================= ÉTAPES NARRATIVES ======================= */
+  const assurerCmd = rougeMode => {
+    if (!CMD) ouvrirCmd();
+    if (rougeMode) { rouge(true); CMD.w.classList.add('rouge'); }
+    return CMD;
+  };
+  // ANCHOR_INITIALIZATION : démarrage (~10 s, ~200 lignes)
+  const initialisation = async () => {
+    assurerCmd(false); progres(0);
     son('boot');
     const total = 200; let bi = 0;
     for (let k = 0; k < total; k++) {
-      if (saute) break;
       const imp = bi < BOOT.length && k >= Math.floor(bi * total / BOOT.length);
       ligne(imp ? BOOT[bi++] : deco(), imp ? '' : (Math.random() < .25 ? 'm' : ''));
       progres(Math.min(87, (k + 1) / total * 87));
-      if (k % 4 === 0) await dly(reduce ? 40 : 200);
+      if (k % 4 === 0) await att(reduce ? 40 : 200);
     }
     progres(87); ligne('[ANCHOR] Dimensional lock at 87 % ...');
-    await dly(1700);
-    // 2. intrusion (≈ 20 s)
-    son('warning'); rouge(true); c.w.classList.add('rouge'); musique('alarm', 2000);
+    await att(1700);
+  };
+  // NASS_INTRUSION : intrusion (~20 s), puis « OVERRIDE SUSPENDU »
+  const intrusion = async () => {
+    assurerCmd(false); progres(87);
+    son('warning'); rouge(true); CMD.w.classList.add('rouge'); musique('alarm', 2000);
     let ai = 0;
     for (let k = 0; k < 170; k++) {
-      if (saute) break;
       const niv = k < 40 ? 1 : k < 100 ? 2 : 3;
       if (ai < ATTAQUE.length && k >= Math.floor(ai * 160 / ATTAQUE.length)) { const [cl, t] = ATTAQUE[ai++]; ligne(t, cl); if (cl === 'c') { secoue(); son('alarm', 0.6); } else if (cl === 'w') son('warning', 0.5); }
       else { const [cl, t] = defense(niv); ligne(t, cl); }
       progres(87 - Math.random() * 4 * (niv - 1));
-      if (k % 3 === 0) await dly(Math.max(40, 230 - niv * 50));
+      if (k % 3 === 0) await att(Math.max(40, 230 - niv * 50));
       if (Math.random() < .05 * niv) barre();
     }
-    for (const [cl, t] of FINAUTH) { ligne(t, cl); if (cl === 'c') secoue(); await dly(reduce ? 120 : 620); }
+    for (const [cl, t] of FINAUTH) { ligne(t, cl); if (cl === 'c') secoue(); await att(reduce ? 120 : 620); }
     progres(0);
     const big = el('div', 'big', '<b>OVERRIDE SUSPENDU</b><small>SYSTEM CONTROL COMPROMISED</small>');
-    c.w.appendChild(big); secoue(); son('glitch');
-    await dly(3200); big.remove();
-    // 3. canal de communication (le CMD continue d'afficher des erreurs derrière)
-    const bruit = setInterval(() => { const [cl, t] = defense(3); ligne(t, cl); }, 1300);
-    if (!saute) await canal(window.P3D.canal, { onLigne: l => { if (l.q === 'C') secoue(); } });
-    clearInterval(bruit);
-    // 4. silence, puis canal de secours
-    await dly(2600);
-    for (const t of ['[RECOVERY] Attempting auxiliary connection...', '[RECOVERY] Connection established.', '[RECOVERY] Secondary authority detected.', '[RECOVERY] Emergency protocol available.']) { ligne(t, 'g'); await dly(900); }
-    ligne('');
-    for (const t of window.P3D.secours) { ligne('D. : ' + t, 'dd'); son('dialogue', 0.5); await dly(1300 + t.length * 30); }
-    ls.set('d_p3_cine', '1');
-    for (let k = 0; k < 6; k++) ligne('');
-    await new Promise(r => { const b = el('button', 'p3btn act', 'LANCER LE PROTOCOLE DE REPRISE'); b.type = 'button'; c.w.appendChild(b); b.focus(); b.onclick = () => { b.remove(); r(); }; });
+    CMD.w.appendChild(big); secoue(); son('glitch');
+    try { await att(3200); } finally { big.remove(); }
   };
-  const fermerCmd = () => { if (CMD) { CMD.host.remove(); CMD = null; } };
+  // COMMUNICATION : canal Nass / D. (le CMD continue d'afficher des erreurs derrière)
+  const communication = async depart => {
+    assurerCmd(true); progres(0); musique('alarm', 1200);
+    if (depart > 0) ligne('[RECOVERY] Signal intercepté — reprise du canal...', 'w');
+    const bruit = setInterval(() => { const [cl, t] = defense(3); ligne(t, cl); }, 1300);
+    try { await canal(window.P3D.canal, { depart, onLigne: l => { if (l.q === 'C') secoue(); }, suivi: k => etape('COMMUNICATION', k) }); }
+    finally { clearInterval(bruit); }
+  };
+  // AUXILIARY_CHANNEL : canal de secours, message de D., lancement du protocole de reprise
+  const secours = async frais => {
+    assurerCmd(true); progres(0); musique('', 1500);
+    if (frais) await att(2600);
+    for (const t of ['[RECOVERY] Attempting auxiliary connection...', '[RECOVERY] Connection established.', '[RECOVERY] Secondary authority detected.', '[RECOVERY] Emergency protocol available.']) { ligne(t, 'g'); await att(900); }
+    ligne('');
+    for (const t of window.P3D.secours) { ligne('D. : ' + t, 'dd'); son('dialogue', 0.5); await att(1300 + t.length * 30); }
+    for (let k = 0; k < 6; k++) ligne('');
+    const id = FLOW;
+    await new Promise(r => { const b = el('button', 'p3btn act', 'LANCER LE PROTOCOLE DE REPRISE'); b.type = 'button'; CMD.w.appendChild(b); b.focus(); b.onclick = () => { b.remove(); r(); }; });
+    verifier(id);
+  };
 
   /* ======================= COMBAT ======================= */
   const G = {};
-  const CTX = { faits: {}, dernier: 0, echecs: {} };
+  const CTX = { faits: {}, dernier: 0, echecs: {}, intro: {} };
   const ROMN = n => ROM[n - 1];
-  const OBJ = {
-    1: "Esquivez les projectiles rouges et récupérez les données (losanges dorés).",
-    2: "Lasers, zones et murs sont annoncés avant de s'activer. Ne vous laissez pas enfermer.",
-    3: "Ne ramassez que les objets authentiques : les faux ont un contour interrompu et une marque de corruption.",
-    4: "Changez de polarité (E) : votre noyau absorbe les projectiles de sa couleur.",
-    5: "Survivez à la dernière contre-attaque et récupérez les données.",
-  };
   const EXPL = {
-    1: "<p>Déplacez le noyau vert avec <b>ZQSD</b>, <b>WASD</b> ou les <b>flèches</b>. Évitez les projectiles rouges et récupérez les <b>données de restauration</b> (losanges dorés). Les <b>symboles verts</b> réparent votre intégrité.</p><p><b>Espace</b> active un bouclier pendant 1,5 s (recharge : 12 s).</p>",
-    2: "<p>Nass tente d'isoler la connexion : <b>lasers</b>, <b>zones dangereuses</b> et <b>murs mobiles</b>. Chacun est annoncé par un contour clignotant avant de s'activer. Un passage reste toujours ouvert.</p>",
-    3: "<p>Nass <b>falsifie</b> désormais certains objets. Un faux a toujours un <b>contour interrompu</b> et une <b>marque de corruption ✕</b>. Le ramasser inflige des dégâts et ne compte pas dans l'objectif.</p><div class=\"ill\" data-ill=\"1\"></div>",
-    4: "<p>Nouvelle capacité : <b>E</b> (ou bouton POLARITÉ) change la polarité du noyau. En <b>vert</b>, il absorbe les projectiles verts <b>carrés</b>. En <b>rouge</b>, il absorbe les projectiles rouges <b>triangulaires</b>. Les projectiles de l'autre couleur blessent. Lasers et murs restent dangereux dans les deux modes.</p><div class=\"ill\" data-ill=\"2\"></div>",
-    5: "<p>Toutes les mécaniques se combinent : projectiles, lasers, murs, zones, faux objets et polarité. Tenez bon.</p>",
+    1: "<p>Nass attaque par <b>salves</b>. Déplacez le noyau vert dans la zone d'esquive avec <b>ZQSD</b>, <b>WASD</b> ou les <b>flèches</b>, et survivez jusqu'à la fin de la salve.</p><p>Une <b>ouverture</b> apparaît alors : appuyez sur <b>Espace</b> quand le curseur passe au <b>centre de la jauge</b>. Plus vous êtes près du centre, plus les dégâts au contrôle de Nass sont importants. Une attaque imparfaite inflige toujours des dégâts.</p>",
+    2: "<p>Nass tente d'isoler la connexion. Nouvelles attaques : <b>murs de projectiles</b> avec une ouverture, et <b>lasers</b> annoncés par un contour clignotant avant de s'activer.</p>",
+    3: "<p>Nouvelle attaque : <b>anneaux de projectiles</b>, annoncés à l'avance, avec une ouverture. Les attaques peuvent désormais se <b>combiner</b>.</p>",
+    4: "<p>Nass accélère et combine plus souvent ses attaques. Le curseur de la jauge est plus rapide.</p>",
+    5: "<p>Dernière contre-attaque : toutes les attaques, plus nombreuses et plus rapides. Tenez bon.</p>",
   };
 
   const construireJeu = () => {
+    if (G.o) return;
     const o = el('div', 'p3l p3g');
     o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Protocole de reprise');
     o.innerHTML = `<div class="gw">
 <div class="gh"><div class="nm"><b>NASS</b><small>CONTRÔLE ADVERSE</small></div><div class="ctl"><i><em style="width:100%"></em></i><span>100 %</span></div>
-<div class="tools"><button type="button" class="bson" aria-label="réglages du son">♪ son</button><button type="button" class="bpz">❚❚ pause</button><button type="button" class="bq">quitter</button></div></div>
+<div class="tools"><button type="button" class="bson" aria-label="réglages du son">♪ son</button><button type="button" class="bpz">❚❚ pause</button></div></div>
 <div class="ar"><canvas width="900" height="520" aria-label="arène du protocole de reprise"></canvas></div>
 <div class="gf"><div class="hp"><small>INTÉGRITÉ</small><i><em style="width:100%"></em></i><b>100/100</b></div>
-<div class="st"><small>DONNÉES</small><b class="dn">0/0</b></div><div class="st"><small>PHASE</small><b class="ph">I/5</b></div><div class="st"><small>BOUCLIER</small><b class="sh ok">PRÊT</b></div><div class="st pol" hidden><small>POLARITÉ</small><b class="pl ok">VERTE ■</b></div>
+<div class="st"><small>PHASE</small><b class="ph">I/5</b></div><div class="st"><small>TOUR</small><b class="tr">1</b></div>
 <div class="obj"><small>OBJECTIF</small><span class="ob"></span></div></div>
 <div class="dlg" aria-live="polite"></div></div>`;
     const L = couche(); L.root.appendChild(o); G.host = L.host;
-    G.o = o; G.deco = []; G.cv = o.querySelector('canvas'); G.cx = G.cv.getContext('2d'); G.ar = o.querySelector('.ar'); G.dlg = o.querySelector('.dlg');
-    G.q = s => o.querySelector(s);
-    const taille = () => { const r = o.querySelector('.gw').getBoundingClientRect(); const libre = innerHeight * 0.97 - (r.height - G.ar.getBoundingClientRect().height) - 6; const w = Math.min(r.width - 24, libre * 900 / 520); G.ar.style.width = Math.max(280, w) + 'px'; G.ar.style.height = Math.max(160, w) * 520 / 900 + 'px'; };
+    G.o = o; G.cv = o.querySelector('canvas'); G.cx = G.cv.getContext('2d'); G.ar = o.querySelector('.ar'); G.dlg = o.querySelector('.dlg');
+    G.q = s => o.querySelector(s); G.fx = { pop: [], flash: 0 };
+    const taille = () => { if (!G.o) return; const r = o.querySelector('.gw').getBoundingClientRect(); const libre = innerHeight * 0.97 - (r.height - G.ar.getBoundingClientRect().height) - 6; const w = Math.min(r.width - 24, libre * 900 / 520); G.ar.style.width = Math.max(280, w) + 'px'; G.ar.style.height = Math.max(160, w) * 520 / 900 + 'px'; };
     G.taille = taille; addEventListener('resize', taille); taille(); setTimeout(taille, 50);
     G.q('.bpz').onclick = () => G.sim && G.run ? pauser(!G.pause) : null;
-    G.q('.bq').onclick = quitter;
     G.q('.bson').onclick = reglages;
-    // tactile
+    // toucher ou cliquer dans l'arène pendant l'ouverture = attaquer
+    G.cv.addEventListener('pointerdown', e => { if (G.sim && G.sim.mode === 'ouverture') { e.preventDefault(); frappe = true; } });
     if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) tactile();
   };
   const reglages = () => {
@@ -357,7 +476,7 @@ button{font-family:inherit}
     v.oninput = e => { const k = e.target.dataset.k; if (!k) return; AUD.v[k] = k === 'mute' ? e.target.checked : +e.target.value; majVol(); };
     G.o.querySelector('.gw').style.position = 'relative'; G.o.querySelector('.gw').appendChild(v);
   };
-  const dire = (l, garder) => {
+  const dire = l => {
     if (!G.dlg) return;
     const p = el('p', l.q); p.innerHTML = (NOMS[l.q] ? `<b>${NOMS[l.q]}</b>` : '') + esc(l.t);
     G.dlg.appendChild(p); while (G.dlg.children.length > 2) G.dlg.firstChild.remove();
@@ -368,30 +487,33 @@ button{font-family:inherit}
     if (now - CTX.dernier < 9000) return;
     const id = unique ? cle : cle + ':' + (G.phase || 0);
     if (CTX.faits[id]) return; CTX.faits[id] = 1; CTX.dernier = now;
-    dire(window.P3D.contexte[cle]);
+    const l = window.P3D.contexte[cle]; if (l) dire(l);
   };
 
-  // ---------- entrées ----------
+  // ---------- entrées (le clavier n'arrive ici que par window.P3K, voir index.html) ----------
   const B = () => window.P3E.BIT;
-  const TOUCHES = { z: 'haut', w: 'haut', arrowup: 'haut', s: 'bas', arrowdown: 'bas', q: 'gauche', a: 'gauche', arrowleft: 'gauche', d: 'droite', arrowright: 'droite', ' ': 'bouclier', spacebar: 'bouclier', e: 'polarite' };
-  const tenu = {}; let tactileMasque = 0;
-  const masque = () => { let m = tactileMasque; for (const k in tenu) if (tenu[k]) m |= B()[k]; return m; };
+  const TOUCHES = { z: 'haut', w: 'haut', arrowup: 'haut', s: 'bas', arrowdown: 'bas', q: 'gauche', a: 'gauche', arrowleft: 'gauche', d: 'droite', arrowright: 'droite', ' ': 'attaque', spacebar: 'attaque' };
+  const tenu = {}; let tactileMasque = 0, frappe = false;
+  // un appui très bref (entre deux pas de simulation) compte quand même : il est mémorisé un pas
+  const masque = () => { let m = tactileMasque; for (const k in tenu) if (tenu[k]) m |= B()[k]; if (frappe) { m |= B().attaque; frappe = false; } return m; };
   const clavier = e => {
-    if (!G.o) return;
-    const k = TOUCHES[(e.key || '').toLowerCase()];
-    if (!k) { if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'p') && G.sim && G.run) pauser(!G.pause); return; }
     const tg = (e.composedPath && e.composedPath()[0]) || e.target;
-    if (tg && /INPUT|TEXTAREA/.test(tg.tagName) && tg.type !== 'range' && tg.type !== 'checkbox') return;
-    if (tg && tg.tagName === 'BUTTON' && k === 'bouclier' && !(G.sim && G.run)) return;
+    const champ = tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName);
+    if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (e.type === 'keydown' && !champ && G.sim && G.run) { e.preventDefault(); pauser(!G.pause); } return; }
+    const k = TOUCHES[(e.key || '').toLowerCase()];
+    if (!k || champ) return;
+    if (tg && tg.tagName === 'BUTTON' && k === 'attaque' && !(G.sim && G.run)) return;   // Espace active le bouton
     e.preventDefault();
+    if (e.type === 'keypress') return;
+    if (k === 'attaque' && e.type === 'keydown' && !e.repeat && !tenu.attaque) frappe = true;
     tenu[k] = e.type === 'keydown';
   };
-  addEventListener('keydown', clavier, { capture: true }); addEventListener('keyup', clavier, { capture: true });
   addEventListener('blur', () => { for (const k in tenu) tenu[k] = false; if (G.sim && G.run && !G.pause) pauser(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.sim && G.run && !G.pause) pauser(true); });
 
   const tactile = () => {
-    const t = el('div', 'tch'); t.innerHTML = '<div class="joy"><i></i></div><div class="tb2"><button type="button" class="tsh">BOUCLIER</button><button type="button" class="tpo" hidden>POLARITÉ</button></div>';
+    G.tactile = true;
+    const t = el('div', 'tch'); t.innerHTML = '<div class="joy"><i></i></div><div class="tb2"><button type="button" class="tat">ATTAQUE</button></div>';
     G.ar.after(t);
     const joy = t.querySelector('.joy'), nub = joy.querySelector('i');
     let id = null;
@@ -407,134 +529,117 @@ button{font-family:inherit}
     joy.addEventListener('pointermove', e => { if (e.pointerId === id) maj(e); });
     const lache = e => { if (e.pointerId !== id) return; id = null; nub.style.transform = ''; tactileMasque &= ~15; };
     joy.addEventListener('pointerup', lache); joy.addEventListener('pointercancel', lache);
-    const bouton = (sel, bit) => { const b = t.querySelector(sel); b.addEventListener('pointerdown', e => { e.preventDefault(); tactileMasque |= B()[bit]; b.classList.add('on'); }); const up = () => { tactileMasque &= ~B()[bit]; b.classList.remove('on'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); };
-    bouton('.tsh', 'bouclier'); bouton('.tpo', 'polarite');
-    G.tpo = t.querySelector('.tpo');
+    const b = t.querySelector('.tat');
+    b.addEventListener('pointerdown', e => { e.preventDefault(); frappe = true; tactileMasque |= B().attaque; b.classList.add('on'); });
+    const up = () => { tactileMasque &= ~B().attaque; b.classList.remove('on'); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
   };
 
   // ---------- surcouches de l'arène ----------
   const surcouche = (html, cls) => { const old = G.ar.querySelector('.ov'); if (old) old.remove(); if (!html) return null; const o = el('div', 'ov ' + (cls || ''), html); G.ar.appendChild(o); return o; };
-  const bouton = (ov, txt, cls) => new Promise(r => { const b = el('button', 'p3btn ' + (cls || ''), txt); b.type = 'button'; ov.appendChild(b); setTimeout(() => b.focus(), 50); b.onclick = () => r(); });
+  const bouton = (ov, txt, cls) => { const id = FLOW; return new Promise(r => { const b = el('button', 'p3btn ' + (cls || ''), txt); b.type = 'button'; ov.appendChild(b); setTimeout(() => b.focus(), 50); b.onclick = () => r(); }).then(() => verifier(id)); };
 
   const pauser = p => {
     G.pause = p; G.q('.bpz').textContent = p ? '▶ reprendre' : '❚❚ pause';
-    if (p) { const ov = surcouche('<p class="k">PROTOCOLE DE REPRISE</p><h3>EN PAUSE</h3><p>Le combat reprend quand vous le décidez.</p>'); bouton(ov, 'REPRENDRE').then(() => { surcouche(null); G.pause = false; G.q('.bpz').textContent = '❚❚ pause'; G.acc = 0; G.prev = performance.now(); }); }
+    if (p) { const ov = surcouche('<p class="k">PROTOCOLE DE REPRISE</p><h3>EN PAUSE</h3><p>Le combat reprend quand vous le décidez.</p>'); bouton(ov, 'REPRENDRE').then(() => { surcouche(null); G.pause = false; G.q('.bpz').textContent = '❚❚ pause'; G.acc = 0; G.prev = performance.now(); }).catch(() => {}); }
   };
 
   // ---------- rendu ----------
-  const dessin = {
-    donnee(c, x, y, faux, t) {
-      c.save(); c.translate(x, y); const s = 11 + Math.sin(t / 8) * 1;
-      c.shadowColor = '#ffd54a'; c.shadowBlur = 14;
-      c.beginPath(); c.moveTo(0, -s); c.lineTo(s * 0.75, 0); c.lineTo(0, s); c.lineTo(-s * 0.75, 0); c.closePath();
-      c.fillStyle = faux ? 'rgba(212,170,50,.55)' : '#ffd54a'; c.fill();
-      c.shadowBlur = 0; c.lineWidth = 2.2; c.strokeStyle = faux ? '#fff1b8' : '#fff6d0';
-      if (faux) { c.setLineDash([4, 4]); c.lineDashOffset = 0; } c.stroke(); c.setLineDash([]);
-      if (faux) { c.strokeStyle = '#ff2d22'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(s * 0.45, -s * 0.95); c.lineTo(s * 1.05, -s * 0.35); c.moveTo(s * 1.05, -s * 0.95); c.lineTo(s * 0.45, -s * 0.35); c.stroke(); c.fillStyle = 'rgba(255,45,34,.85)'; c.fillRect(-s - 3, 2, 5, 3); }
-      c.restore();
-    },
-    soin(c, x, y, faux, t) {
-      c.save(); c.translate(x, y); const r = 13;
-      c.shadowColor = '#5fe08f'; c.shadowBlur = 14;
-      c.beginPath(); c.arc(0, 0, r, 0, 6.283); c.fillStyle = 'rgba(10,40,22,.85)'; c.fill();
-      c.lineWidth = 2; c.strokeStyle = '#8ff0b0'; if (faux) c.setLineDash([5, 4]); c.stroke(); c.setLineDash([]); c.shadowBlur = 0;
-      c.fillStyle = '#8ff0b0';
-      if (faux) { c.save(); c.rotate(0.35); c.fillRect(-2.5, -8, 5, 16); c.restore(); c.fillRect(-8, -2.5, 16, 5); c.strokeStyle = '#ff2d22'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(r * 0.45, -r * 1.05); c.lineTo(r * 1.05, -r * 0.45); c.moveTo(r * 1.05, -r * 1.05); c.lineTo(r * 0.45, -r * 0.45); c.stroke(); }
-      else { c.fillRect(-2.5, -8, 5, 16); c.fillRect(-8, -2.5, 16, 5); }
-      c.restore();
-    },
-    tir(c, p) {
-      if (p.pol === 'V') { c.fillStyle = '#5fe08f'; c.strokeStyle = '#d9ffe6'; c.lineWidth = 1.5; const r = p.r; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); c.strokeRect(p.x - r, p.y - r, r * 2, r * 2); return; }
-      if (p.pol === 'R') { c.fillStyle = '#ff4b3e'; c.strokeStyle = '#ffd0c6'; c.lineWidth = 1.5; const r = p.r + 2; c.beginPath(); c.moveTo(p.x, p.y - r); c.lineTo(p.x + r * 0.9, p.y + r * 0.7); c.lineTo(p.x - r * 0.9, p.y + r * 0.7); c.closePath(); c.fill(); c.stroke(); return; }
-      c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fillStyle = '#ff3b2e'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#ffb3a8'; c.stroke();
-      if (p.f === 2) { c.strokeStyle = '#2a0705'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(p.x - 3, p.y - 3); c.lineTo(p.x + 3, p.y + 3); c.moveTo(p.x + 3, p.y - 3); c.lineTo(p.x - 3, p.y + 3); c.stroke(); }
-      else { c.beginPath(); c.arc(p.x, p.y, p.r * 0.38, 0, 6.283); c.fillStyle = '#5a0f0a'; c.fill(); }
-    },
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const coeur = (c, s, t) => {
+    // le noyau de Nass, au-dessus de la zone d'esquive ; il encaisse les contre-attaques
+    if (s.mode === 'fin') c.globalAlpha = 0.35;
+    const x = 450, y = 50, imp = s.mode === 'impact' ? (t - s.debut) : 999;
+    const sec = imp < 999 ? Math.max(0, 1 - imp / 50) : 0;
+    const dx = sec && !reduce ? (Math.random() - 0.5) * 10 * sec : 0;
+    const pul = 1 + Math.sin(t / 14) * 0.05;
+    c.save(); c.translate(x + dx, y);
+    c.shadowColor = '#ff3b2e'; c.shadowBlur = 26;
+    c.beginPath(); c.arc(0, 0, 26 * pul, 0, 6.283); c.fillStyle = sec > 0.6 ? '#fff1ee' : '#c3271c'; c.fill();
+    c.shadowBlur = 0; c.lineWidth = 2; c.strokeStyle = 'rgba(255,140,120,.7)';
+    c.setLineDash([5, 6]); c.lineDashOffset = -t / 2; c.beginPath(); c.arc(0, 0, 36, 0, 6.283); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#2a0705'; c.font = '700 15px "IBM Plex Mono",monospace'; c.textAlign = 'center'; c.fillText('N', 0, 5); c.textAlign = 'start';
+    // entaille de la contre-attaque
+    if (imp < 40) { const p = Math.min(1, imp / 12); c.strokeStyle = 'rgba(160,255,190,' + (1 - imp / 40) + ')'; c.lineWidth = 5; c.beginPath(); c.moveTo(-60, -30); c.lineTo(-60 + 120 * p, -30 + 60 * p); c.stroke(); }
+    c.restore(); c.globalAlpha = 1;
+  };
+  const jauge = (c, s, t) => {
+    const w = s.x1 - s.x0 - 70, h = 64, x = s.x0 + 35, y = (s.y0 + s.y1) / 2 - h / 2;
+    const app = s.mode === 'ouverture' ? Math.min(1, (t - s.debut) / (window.P3E.CFG.tour.apparition * 60)) : 1;
+    c.save(); c.globalAlpha = app;
+    const g = c.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, '#3a0a06'); g.addColorStop(0.32, '#8a2a20'); g.addColorStop(0.46, '#2f8a4f'); g.addColorStop(0.5, '#b5ffcc'); g.addColorStop(0.54, '#2f8a4f'); g.addColorStop(0.68, '#8a2a20'); g.addColorStop(1, '#3a0a06');
+    c.fillStyle = g; c.fillRect(x, y, w, h);
+    c.strokeStyle = '#f3dcd8'; c.lineWidth = 2; c.strokeRect(x, y, w, h);
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(x + w / 2 - 1, y - 6, 2, h + 12);
+    c.fillStyle = '#f3dcd8'; c.font = '700 13px "IBM Plex Mono",monospace'; c.textAlign = 'center';
+    c.fillText(s.mode === 'ouverture' ? (G.tactile ? 'OUVERTURE — TOUCHEZ ATTAQUE AU CENTRE' : 'OUVERTURE — ESPACE AU CENTRE') : 'CONTRE-ATTAQUE', x + w / 2, y - 16);
+    if (s.jauge) { const cx = x + s.jauge.x * w; c.fillStyle = '#fff'; c.shadowColor = '#fff'; c.shadowBlur = 10; c.fillRect(cx - 3, y - 4, 6, h + 8); c.shadowBlur = 0; }
+    if (s.mode === 'impact' && s.coup) { c.fillStyle = s.coup.parfait ? '#b5ffcc' : s.coup.manque ? '#ff8a7a' : '#ffe2a6'; c.font = '400 30px ' + "'American Captain',Impact,sans-serif"; c.fillText(s.coup.parfait ? 'CRITIQUE' : s.coup.manque ? 'ATTAQUE MANQUÉE' : 'IMPACT', x + w / 2, y + h + 40); }
+    c.textAlign = 'start'; c.restore();
   };
   const rendu = () => {
     const s = G.sim, c = G.cx, A = window.P3E.CFG.arene, now = s.t;
     c.clearRect(0, 0, A.w, A.h);
     c.fillStyle = '#050101'; c.fillRect(0, 0, A.w, A.h);
-    c.strokeStyle = 'rgba(255,80,60,.06)'; c.lineWidth = 1; c.beginPath();
+    c.strokeStyle = 'rgba(255,80,60,.05)'; c.lineWidth = 1; c.beginPath();
     for (let x = 0; x < A.w; x += 30) { c.moveTo(x + .5, 0); c.lineTo(x + .5, A.h); } for (let y = 0; y < A.h; y += 30) { c.moveTo(0, y + .5); c.lineTo(A.w, y + .5); } c.stroke();
-    c.strokeStyle = '#8a2a20'; c.lineWidth = 2; c.strokeRect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
-    // messages décoratifs (phase III / V)
-    for (const d of G.deco) { c.globalAlpha = Math.max(0, d.v / 90) * 0.5; c.fillStyle = '#ff8a7a'; c.font = '600 12px "IBM Plex Mono",monospace'; c.fillText(d.t, d.x, d.y); c.globalAlpha = 1; d.v--; }
-    G.deco = G.deco.filter(d => d.v > 0);
-    // lasers et zones
+    coeur(c, s, now);
+    // zone d'esquive
+    c.fillStyle = '#000'; c.fillRect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
+    c.save(); c.beginPath(); c.rect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0); c.clip();
+    // annonces d'anneaux
+    for (const a of s.a) { const clig = Math.floor(now / 7) % 2 === 0; c.setLineDash([6, 5]); c.strokeStyle = clig ? 'rgba(255,120,100,.95)' : 'rgba(255,120,100,.4)'; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, 22, 0, 6.283); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(255,200,190,.9)'; c.font = '700 14px "IBM Plex Mono",monospace'; c.fillText('!', a.x - 4, a.y + 5); }
+    // lasers
     for (const L of s.l) {
       if (now < L.warn) {
         const clig = Math.floor(now / 8) % 2 === 0;
-        c.fillStyle = L.k === 'laser' ? 'rgba(255,60,40,.12)' : 'rgba(255,60,40,.08)'; c.fillRect(L.x, L.y, L.w, L.h);
+        c.fillStyle = 'rgba(255,60,40,.12)'; c.fillRect(L.x, L.y, L.w, L.h);
         c.setLineDash([8, 6]); c.strokeStyle = clig ? 'rgba(255,120,100,.95)' : 'rgba(255,120,100,.45)'; c.lineWidth = 2; c.strokeRect(L.x + 1, L.y + 1, L.w - 2, L.h - 2); c.setLineDash([]);
-        c.fillStyle = 'rgba(255,200,190,.8)'; c.font = '700 14px "IBM Plex Mono",monospace'; c.fillText('!', L.x + L.w / 2 - 4, L.y + L.h / 2 + 5);
-      } else if (L.k === 'laser') {
+      } else {
         c.shadowColor = '#ff3b2e'; c.shadowBlur = 20; c.fillStyle = 'rgba(255,59,46,.9)'; c.fillRect(L.x, L.y, L.w, L.h);
         c.fillStyle = 'rgba(255,230,220,.9)'; if (L.w > L.h) c.fillRect(L.x, L.y + L.h / 2 - 2, L.w, 4); else c.fillRect(L.x + L.w / 2 - 2, L.y, 4, L.h); c.shadowBlur = 0;
-      } else {
-        c.fillStyle = 'rgba(255,40,30,.32)'; c.fillRect(L.x, L.y, L.w, L.h);
-        c.strokeStyle = 'rgba(255,90,70,.9)'; c.lineWidth = 2; c.strokeRect(L.x + 1, L.y + 1, L.w - 2, L.h - 2);
-        c.save(); c.beginPath(); c.rect(L.x, L.y, L.w, L.h); c.clip(); c.strokeStyle = 'rgba(255,90,70,.25)'; c.lineWidth = 6; c.beginPath(); for (let k = -L.h; k < L.w; k += 22) { c.moveTo(L.x + k, L.y + L.h); c.lineTo(L.x + k + L.h, L.y); } c.stroke(); c.restore();
       }
     }
-    // murs
-    for (const M of s.m) {
-      const avert = now < M.warn;
-      for (const g of M.seg) {
-        if (avert) {
-          // annonce : silhouette sur le bord d'entrée + flèche
-          const clig = Math.floor(now / 8) % 2 === 0;
-          const x = clamp(g.x, s.x0, s.x1 - g.w), y = clamp(g.y, s.y0, s.y1 - g.h);
-          c.setLineDash([6, 5]); c.strokeStyle = clig ? 'rgba(255,120,100,.95)' : 'rgba(255,120,100,.4)'; c.lineWidth = 2; c.strokeRect(x, y, Math.min(g.w, s.x1 - x), Math.min(g.h, s.y1 - y)); c.setLineDash([]);
-        } else { c.fillStyle = '#c3271c'; c.fillRect(g.x, g.y, g.w, g.h); c.fillStyle = '#ff8a7a'; c.fillRect(g.x + (g.w > g.h ? 0 : g.w / 2 - 1), g.y + (g.w > g.h ? g.h / 2 - 1 : 0), g.w > g.h ? g.w : 2, g.w > g.h ? 2 : g.h); }
-      }
-    }
-    // objets
-    for (const o of s.o) { const fin = o.fin - now < 120 && Math.floor(now / 6) % 2; if (fin) c.globalAlpha = .45; dessin[o.k === 'donnee' ? 'donnee' : 'soin'](c, o.x + (o.faux && now % 40 < 3 ? 2 : 0), o.y, o.faux, now); c.globalAlpha = 1; }
     // projectiles
-    for (const p of s.b) dessin.tir(c, p);
+    for (const p of s.b) { c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fillStyle = '#ff3b2e'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#ffb3a8'; c.stroke(); c.beginPath(); c.arc(p.x, p.y, p.r * 0.38, 0, 6.283); c.fillStyle = '#5a0f0a'; c.fill(); }
     // noyau du joueur
-    const j = s.j, vis = !(j.inv > 0 && Math.floor(now / 6) % 2);
-    if (vis) {
-      const rouge = s.ph.polarite && j.pol === 'R', col = rouge ? '#ff5b4a' : '#5fe08f';
-      c.shadowColor = col; c.shadowBlur = 18; c.beginPath(); c.arc(j.x, j.y, 9, 0, 6.283); c.fillStyle = col; c.fill(); c.shadowBlur = 0;
-      c.fillStyle = '#010302';
-      if (rouge) { c.beginPath(); c.moveTo(j.x, j.y - 5); c.lineTo(j.x + 4.5, j.y + 3.5); c.lineTo(j.x - 4.5, j.y + 3.5); c.closePath(); c.fill(); }
-      else c.fillRect(j.x - 3.5, j.y - 3.5, 7, 7);
+    const j = s.j;
+    if (s.mode === 'salve' && !(j.inv > 0 && Math.floor(now / 6) % 2)) {
+      c.shadowColor = '#5fe08f'; c.shadowBlur = 18; c.beginPath(); c.arc(j.x, j.y, 8, 0, 6.283); c.fillStyle = '#5fe08f'; c.fill(); c.shadowBlur = 0;
+      c.fillStyle = '#010302'; c.fillRect(j.x - 3, j.y - 3, 6, 6);
     }
-    if (j.bt > 0) { c.beginPath(); c.arc(j.x, j.y, 22, 0, 6.283); c.strokeStyle = 'rgba(160,220,255,.9)'; c.lineWidth = 3; c.stroke(); c.fillStyle = 'rgba(120,200,255,.12)'; c.fill(); }
-    // glitch décoratif de la phase V (n'affecte pas la lecture des positions)
+    if (s.mode === 'ouverture' || s.mode === 'impact') jauge(c, s, now);
+    c.restore();
+    c.strokeStyle = '#f3dcd8'; c.lineWidth = 3; c.strokeRect(s.x0 - 1.5, s.y0 - 1.5, s.x1 - s.x0 + 3, s.y1 - s.y0 + 3);
+    // dégâts infligés au contrôle
+    for (const p of G.fx.pop) { const a = Math.max(0, p.v / 70); c.globalAlpha = a; c.fillStyle = p.c; c.font = "400 34px 'American Captain',Impact,sans-serif"; c.textAlign = 'center'; c.fillText(p.t, 450 + 70, 60 - (70 - p.v) * 0.5); c.textAlign = 'start'; c.globalAlpha = 1; if (!G.pause) p.v--; }
+    G.fx.pop = G.fx.pop.filter(p => p.v > 0);
     if (G.phase === 5 && !reduce && now % 240 < 4) { c.fillStyle = 'rgba(255,60,40,.08)'; c.fillRect(0, (now * 37) % A.h, A.w, 6); }
   };
-  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-
+  const pct = v => (v / 10).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
+  const controle = d => { G.q('.ctl em').style.width = d / 10 + '%'; G.q('.ctl span').textContent = pct(d); };
+  const OBJ = { salve: 'Esquivez la salve de Nass.', ouverture: 'Ouverture : attaquez quand le curseur passe au centre.', impact: 'Contre-attaque portée.' };
   const hud = () => {
-    const s = G.sim, j = s.j, ph = s.ph, C = window.P3E.CFG;
+    const s = G.sim, j = s.j;
     const hp = G.q('.hp em'); hp.style.width = j.pv + '%'; hp.classList.toggle('bas', j.pv <= 30); G.q('.hp b').textContent = j.pv + '/100';
-    G.q('.dn').textContent = s.donnees + '/' + ph.donnees; G.q('.dn').className = 'dn' + (s.donnees >= ph.donnees ? ' ok' : '');
-    G.q('.ph').textContent = ROMN(G.phase) + '/5';
-    const sh = G.q('.sh');
-    if (j.bt > 0) { sh.textContent = 'ACTIF'; sh.className = 'sh ok'; } else if (j.bcd > 0) { sh.textContent = 'RECHARGE ' + Math.ceil(j.bcd / C.tps) + ' s'; sh.className = 'sh no'; } else { sh.textContent = 'PRÊT'; sh.className = 'sh ok'; }
-    const pol = G.q('.pol'); pol.hidden = !ph.polarite; if (G.tpo) G.tpo.hidden = !ph.polarite;
-    if (ph.polarite) { const pl = G.q('.pl'); pl.textContent = j.pol === 'R' ? 'ROUGE ▲' : 'VERTE ■'; pl.className = 'pl ' + (j.pol === 'R' ? 'no' : 'ok'); }
-    const reste = Math.max(0, Math.ceil(ph.duree - s.t / C.tps));
-    G.q('.ob').textContent = (reste > 0 ? `Tenir ${reste} s · ` : 'Durée atteinte · ') + (s.donnees < ph.donnees ? `récupérer ${ph.donnees - s.donnees} donnée${ph.donnees - s.donnees > 1 ? 's' : ''}` : 'données complètes');
+    G.q('.ph').textContent = ROMN(G.phase) + '/5'; G.q('.tr').textContent = s.tour;
+    if (G.run) G.q('.ob').textContent = OBJ[s.mode] + ' Contrôle à ramener à ' + s.fin / 10 + ' %.';
   };
-  const controle = pc => { G.q('.ctl em').style.width = pc + '%'; G.q('.ctl span').textContent = pc + ' %'; };
 
   const evenements = () => {
     const s = G.sim;
     for (const e of s.ev) {
       if (e.e === 'coup') { son('hit'); if (!CTX.faits.blesse) { CTX.faits.blesse = 1; contexte('premiereBlessure', true); } else if (s.j.pv <= 30) contexte('integriteFaible'); }
-      else if (e.e === 'donnee') son('collect');
-      else if (e.e === 'soin') son('collect', 0.8);
-      else if (e.e === 'faux') contexte('faux');
-      else if (e.e === 'bouclier') son('shield');
       else if (e.e === 'avert') son('warning', 0.35);
-      else if (e.e === 'signature') G.deco.push({ t: pick(['SIGNATURE CORROMPUE', 'ERR 0x' + hex(4), 'AUTH ??', 'ACCESS DENIED', 'CHECKSUM FAIL']), x: Math.min(e.x, 760), y: Math.max(30, e.y - 20), v: 90 });
+      else if (e.e === 'ouverture') son('warning', 0.5);
+      else if (e.e === 'impact') {
+        son('attack'); controle(e.ctl);
+        G.fx.pop.push({ t: '−' + pct(e.d), v: 70, c: e.parfait ? '#b5ffcc' : e.manque ? '#ff8a7a' : '#ffe2a6' });
+        if (!reduce) { G.ar.style.filter = 'brightness(1.6)'; setTimeout(() => { if (G.ar) G.ar.style.filter = ''; }, 90); }
+      }
     }
     s.ev.length = 0;
-    if (G.phase === 3 && !reduce && s.t % 300 === 150) G.deco.push({ t: pick(['ERR_SIGNATURE_MISMATCH', 'FALSIFIED OBJECT', 'D. ?', 'TRUST CHAIN BROKEN']), x: 40 + Math.random() * 640, y: 40 + Math.random() * 440, v: 90 });
   };
 
   // ---------- boucle ----------
@@ -551,157 +656,179 @@ button{font-family:inherit}
       window.P3E.pas(s, m); G.acc -= dt;
     }
     evenements(); rendu(); hud();
-    if (s.etat !== 'jeu' && !G.fini) { G.fini = true; G.run = false; rendu(); hud(); (s.etat === 'gagne' ? reussite : echec)(); }
+    if (s.etat !== 'jeu' && G.issue) { G.run = false; rendu(); hud(); const f = G.issue; G.issue = null; f(s.etat); }
   };
-
-  const lancerSim = (phase, seed) => {
-    G.sim = window.P3E.creer(phase, seed); G.journal = []; G.dm = -1; G.acc = 0; G.prev = performance.now(); G.deco = []; G.fini = false; G.pause = false; G.run = true; G.t0 = Date.now();
-    hud(); requestAnimationFrame(boucle);
-  };
-
-  // ---------- déroulé d'une phase ----------
-  const illustrer = ov => {
-    const z = ov.querySelector('[data-ill]'); if (!z) return;
-    const fig = (txt, f) => { const fi = el('figure'); const cv = el('canvas'); cv.width = 60; cv.height = 50; cv.style.width = '60px'; cv.style.height = '50px'; f(cv.getContext('2d')); fi.append(cv, el('figcaption', '', txt)); z.appendChild(fi); };
-    if (z.dataset.ill === '1') { fig('donnée authentique', c => dessin.donnee(c, 30, 25, false, 0)); fig('fausse donnée', c => dessin.donnee(c, 30, 25, true, 0)); fig('réparation', c => dessin.soin(c, 30, 25, false, 0)); fig('fausse réparation', c => dessin.soin(c, 30, 25, true, 0)); }
-    else { fig('projectile vert', c => dessin.tir(c, { x: 30, y: 25, r: 8, pol: 'V' })); fig('projectile rouge', c => dessin.tir(c, { x: 30, y: 25, r: 8, pol: 'R' })); fig('noyau vert', c => { c.fillStyle = '#5fe08f'; c.beginPath(); c.arc(30, 25, 10, 0, 6.283); c.fill(); c.fillStyle = '#010302'; c.fillRect(26, 21, 8, 8); }); fig('noyau rouge', c => { c.fillStyle = '#ff5b4a'; c.beginPath(); c.arc(30, 25, 10, 0, 6.283); c.fill(); c.fillStyle = '#010302'; c.beginPath(); c.moveTo(30, 19); c.lineTo(35, 29); c.lineTo(25, 29); c.closePath(); c.fill(); }); }
-  };
-
-  const demarrerPhase = async (premiere) => {
-    let r = await T().api('p3', { action: 'debut', badge: T().badge() }).catch(() => ({}));
-    if (r.st === 429) { await wait(2500); r = await T().api('p3', { action: 'debut', badge: T().badge() }).catch(() => ({})); }
-    if (r.fini) return finDejaFaite();
-    if (!r.ok && r.cp >= r.total) { controle(0); return contreMesure(); }
-    if (!r.ok) { const ov = surcouche('<h3>LIAISON INSTABLE</h3><p>Impossible de joindre le serveur de D. Réessayez dans un instant.</p>'); await bouton(ov, 'RÉESSAYER'); return demarrerPhase(premiere); }
-    G.phase = r.phase; G.jeton = r.jeton; G.seed = r.seed;
-    const ph = window.P3E.CFG.phases[r.phase - 1], dl = window.P3D.phases[r.phase - 1];
-    controle(ph.controle[0]);
-    G.sim = window.P3E.creer(r.phase, r.seed); hud(); rendu();
-    G.q('.ob').textContent = OBJ[r.phase];
-    if (!CTX.intro || CTX.intro !== r.phase) {
-      CTX.intro = r.phase;
-      if (premiere) {
-        const ov = surcouche(`<p class="k">PROTOCOLE DE REPRISE</p><h3 class="v">COMMANDES</h3><table><tr><td>ZQSD · WASD · flèches</td><td>déplacer le noyau</td></tr><tr><td>Espace</td><td>bouclier (1,5 s, recharge 12 s)</td></tr><tr><td>E</td><td>changer de polarité (à partir de la phase IV)</td></tr><tr><td>Échap · P</td><td>pause</td></tr><tr><td>Mobile</td><td>joystick à gauche, boutons à droite</td></tr></table><p>Survivez aux attaques de Nass et récupérez les données de restauration. Vous ne tirez pas : c'est une lutte pour le contrôle du système.</p>`);
-        await bouton(ov, 'COMPRIS');
-      }
-      if (dl.avant) for (const t of dl.avant) dire({ q: 'S', t });
-      const ov = surcouche(`<p class="k">PHASE ${ROMN(r.phase)} / 5</p><h3>${esc(ph.nom)}</h3>${EXPL[r.phase]}<p class="k">DURÉE MINIMALE ${ph.duree} s · ${ph.donnees} DONNÉES</p>`);
-      illustrer(ov);
-      const bt = bouton(ov, 'COMMENCER LA PHASE ' + ROMN(r.phase), 'rouge');
-      (async () => { for (const l of dl.intro) { if (!G.o) return; dire(l); await wait(1400 + l.t.length * 32); } })();
-      await bt;
-    } else {
-      const ov = surcouche(`<p class="k">PHASE ${ROMN(r.phase)} / 5</p><h3>${esc(ph.nom)}</h3><p>Connexion réinitialisée. Intégrité restaurée à 100.</p>`);
-      await bouton(ov, 'REPRENDRE', 'rouge');
-    }
-    // compte à rebours
-    const ov = surcouche('<div class="cpt">3</div>');
-    for (const n of [3, 2, 1]) { ov.querySelector('.cpt').textContent = n; await wait(reduce ? 300 : 650); }
-    surcouche(null);
-    musique('boss', 1500);
-    lancerSim(r.phase, r.seed);
-  };
+  const jouer = (phase, seed) => new Promise(r => {
+    G.sim = window.P3E.creer(phase, seed); G.journal = []; G.dm = -1; G.acc = 0; G.prev = performance.now(); G.pause = false; G.run = true; G.issue = r; G.fx.pop = [];
+    controle(G.sim.ctl); hud(); requestAnimationFrame(boucle);
+  });
 
   const echec = async () => {
     son('defeat');
-    const n = (CTX.echecs[G.phase] = (CTX.echecs[G.phase] || 0) + 1), tot = Object.values(CTX.echecs).reduce((a, b) => a + b, 0);
-    if (!reduce) { G.ar.style.filter = 'hue-rotate(40deg) contrast(1.6)'; await wait(140); G.ar.style.filter = ''; }
-    const ov = surcouche(`<p class="k">INTÉGRITÉ : 0/100</p><h3>ACCÈS PERDU</h3><p>La phase ${ROMN(G.phase)} doit être recommencée. Les phases déjà validées restent acquises.</p>`);
+    CTX.echecs[G.phase] = (CTX.echecs[G.phase] || 0) + 1;
+    const tot = Object.values(CTX.echecs).reduce((a, b) => a + b, 0);
+    if (!reduce) { G.ar.style.filter = 'hue-rotate(40deg) contrast(1.6)'; await att(140); G.ar.style.filter = ''; }
+    const ov = surcouche(`<p class="k">INTÉGRITÉ : 0/100</p><h3>ACCÈS PERDU</h3><p>La phase ${ROMN(G.phase)} recommence avec une intégrité de 100. Les phases déjà validées restent acquises.</p>`);
     dire(tot >= 3 ? window.P3D.contexte.echecs : window.P3D.contexte.premierEchec);
     await bouton(ov, 'RÉINITIALISER LA CONNEXION', 'rouge');
-    demarrerPhase(false);
   };
 
-  const reussite = async () => {
-    son('phase_complete');
-    const ov = surcouche('<p class="k">PHASE ' + ROMN(G.phase) + ' TERMINÉE</p><h3 class="v">VALIDATION EN COURS…</h3><p>Le serveur de D. vérifie la tentative.</p>');
-    let r = {};
-    for (let k = 0; k < 3; k++) { r = await T().api('p3', { action: 'fin', badge: T().badge(), jeton: G.jeton, journal: G.journal, ticks: G.sim.t }).catch(() => ({})); if (r.ok || (r.st && r.st !== 429 && r.st < 500)) break; await wait(2500); }
-    if (!r.ok) {
-      surcouche(`<h3>VALIDATION REFUSÉE</h3><p>${r.raison === 'progression' ? "Cette phase a déjà été validée." : "Le serveur n'a pas pu confirmer cette tentative. La phase doit être rejouée."}</p>`);
-      await bouton(G.ar.querySelector('.ov'), 'CONTINUER', 'rouge');
-      return demarrerPhase(false);
+  const preparer = async (ph, premiere) => {
+    const P = window.P3E.CFG.phases[ph - 1], dl = window.P3D.phases[ph - 1];
+    G.phase = ph; G.sim = window.P3E.creer(ph, 1); controle(G.sim.ctl); hud(); rendu();
+    G.q('.ob').textContent = `Ramener le contrôle de Nass de ${P.controle[0]} % à ${P.controle[1]} %.`;
+    if (!CTX.intro[ph]) {
+      CTX.intro[ph] = 1;
+      if (premiere) {
+        const ov = surcouche(`<p class="k">PROTOCOLE DE REPRISE</p><h3 class="v">COMMANDES</h3><table><tr><td>ZQSD · WASD · flèches</td><td>déplacer le noyau pendant la salve</td></tr><tr><td>Espace</td><td>attaquer pendant l'ouverture (clic ou toucher dans l'arène aussi)</td></tr><tr><td>Échap · P</td><td>pause</td></tr><tr><td>Mobile</td><td>joystick à gauche, bouton ATTAQUE à droite</td></tr></table><p>Survivez aux salves de Nass, puis frappez au bon moment pour réduire son contrôle du système.</p>`);
+        await bouton(ov, 'COMPRIS');
+      }
+      if (dl.avant) for (const t of dl.avant) dire({ q: 'S', t });
+      const ov = surcouche(`<p class="k">PHASE ${ROMN(ph)} / 5</p><h3>${esc(P.nom)}</h3>${EXPL[ph]}<p class="k">CONTRÔLE DE NASS : ${P.controle[0]} % → ${P.controle[1]} %</p>`);
+      const id = FLOW;
+      const bt = bouton(ov, 'COMMENCER LA PHASE ' + ROMN(ph), 'rouge');
+      (async () => { for (const l of dl.intro) { if (!G.o || id !== FLOW) return; dire(l); await wait(1400 + l.t.length * 32); } })();
+      await bt;
+    } else {
+      const ov = surcouche(`<p class="k">PHASE ${ROMN(ph)} / 5</p><h3>${esc(P.nom)}</h3><p>Connexion réinitialisée. Intégrité restaurée à 100.</p>`);
+      await bouton(ov, 'REPRENDRE', 'rouge');
     }
-    T().saveBadge(r.badge);
-    const ph = window.P3E.CFG.phases[G.phase - 1];
-    controle(ph.controle[1]);
-    if (G.phase < 5) {
-      surcouche(`<p class="k">PHASE ${ROMN(G.phase)} VALIDÉE · CHECKPOINT ENREGISTRÉ</p><h3 class="v">CONTRÔLE ADVERSE : ${ph.controle[1]} %</h3>`);
-      const fin = window.P3D.phases[G.phase - 1].fin;
-      for (const l of fin) { dire(l); await wait(1500 + l.t.length * 34); }
-      if (!fin.length || Math.random() < 0.35) { contexte('reussite'); await wait(1200); }
-      CTX.intro = 0;
-      const ov2 = G.ar.querySelector('.ov'); await bouton(ov2, 'PHASE SUIVANTE', 'rouge');
-      return demarrerPhase(false);
+    const ov = surcouche('<div class="cpt">3</div>');
+    for (const n of [3, 2, 1]) { ov.querySelector('.cpt').textContent = n; await att(reduce ? 300 : 650); }
+    surcouche(null);
+  };
+
+  const valider = async () => {
+    surcouche('<p class="k">PHASE ' + ROMN(G.phase) + ' TERMINÉE</p><h3 class="v">VALIDATION EN COURS…</h3><p>Le serveur de D. vérifie la tentative.</p>');
+    const data = { jeton: G.jeton, journal: G.journal, ticks: G.sim.t };
+    for (;;) {
+      const r = await appelSur('fin', data);
+      if (r.ok || r.st !== 200 || r.raison) return r;
+      await att(1500);
     }
-    return contreMesure();
   };
 
-  const contreMesure = async () => {
-    musique('', 2500);
-    G.phase = 5; if (!G.sim || G.sim.n !== 5) { G.sim = window.P3E.creer(5, 1); G.sim.donnees = G.sim.ph.donnees; G.sim.t = G.sim.ph.duree * window.P3E.CFG.tps; }
-    G.sim.b = []; G.sim.l = []; G.sim.m = []; G.sim.o = []; rendu(); hud(); G.q('.ob').textContent = 'Activer la contre-mesure finale.';
-    const ov = surcouche('<p class="k">CONTRÔLE ADVERSE : 0 %</p><h3 class="v">CONTRE-MESURE FINALE DISPONIBLE</h3>');
-    ov.style.background = 'rgba(3,0,0,.55)'; ov.style.placeContent = 'start center'; ov.style.paddingTop = '7%';
-    const b = el('button', 'p3final', 'RESTAURER L\'AUTORITÉ'); b.type = 'button'; G.ar.appendChild(b); setTimeout(() => b.focus(), 50);
-    await new Promise(r => b.onclick = r); b.disabled = true;
-    let r = {};
-    for (let k = 0; k < 3; k++) { r = await T().api('p3', { action: 'restaurer', badge: T().badge() }).catch(() => ({})); if (r.ok) break; await wait(2000); }
-    b.remove(); surcouche(null);
-    if (!r.ok) { const o2 = surcouche('<h3>LIAISON INSTABLE</h3><p>La restauration n\'a pas pu être confirmée. Réessayez.</p>'); await bouton(o2, 'RÉESSAYER'); return contreMesure(); }
-    return finale(r);
+  // BOSS_PHASE_n : une phase après l'autre, jusqu'à la séquence de victoire
+  const combat = async () => {
+    rouge(true); construireJeu();
+    while (ETAT && ETAT.e === 'BOSS_PHASE') {
+      surcouche('<p class="k">PROTOCOLE DE REPRISE</p><h3>CONNEXION AU SYSTÈME…</h3>');
+      const r = await appelSur('debut');
+      if (!r.ok) { if (ETAT.e !== 'BOSS_PHASE') return; await att(1500); continue; }
+      const premiere = ls.get('d_p3_cmds') !== '1';
+      await preparer(r.phase, premiere); ls.set('d_p3_cmds', '1');
+      G.jeton = r.jeton;
+      musique('boss', 1500);
+      const issue = await jouer(r.phase, r.seed);
+      if (issue !== 'gagne') { await echec(); continue; }
+      son('phase_complete');
+      const v = await valider();
+      if (!v.ok) {
+        const ov = surcouche(`<h3>VALIDATION REFUSÉE</h3><p>${v.raison === 'progression' ? 'Cette phase a déjà été validée.' : "Le serveur n'a pas pu confirmer cette tentative. La phase doit être rejouée."}</p>`);
+        await bouton(ov, 'CONTINUER', 'rouge'); continue;
+      }
+      const P = window.P3E.CFG.phases[r.phase - 1];
+      controle(P.controle[1] * 10);
+      if (r.phase < 5) {
+        const ov = surcouche(`<p class="k">PHASE ${ROMN(r.phase)} VALIDÉE · CHECKPOINT ENREGISTRÉ</p><h3 class="v">CONTRÔLE ADVERSE : ${P.controle[1]} %</h3>`);
+        const fin = window.P3D.phases[r.phase - 1].fin;
+        for (const l of fin) { dire(l); await att(1500 + l.t.length * 34); }
+        if (!fin.length || Math.random() < 0.35) { contexte('reussite'); await att(1200); }
+        await bouton(ov, 'PHASE SUIVANTE', 'rouge');
+      }
+    }
   };
 
-  const finale = async r => {
+  // VICTORY_SEQUENCE : contre-mesure finale, dernier échange, fragment III
+  const victoire = async () => {
+    rouge(true); construireJeu();
+    G.phase = 5; G.sim = window.P3E.creer(5, 1); G.sim.ctl = 0; G.sim.mode = 'fin'; G.run = false;
+    musique('', 2500); rendu(); hud(); controle(0); G.q('.ob').textContent = 'Activer la contre-mesure finale.';
+    if (!ETAT.cm) {
+      const ov = surcouche('<p class="k">CONTRÔLE ADVERSE : 0 %</p><h3 class="v">CONTRE-MESURE FINALE DISPONIBLE</h3>');
+      ov.style.background = 'rgba(3,0,0,.55)'; ov.style.placeContent = 'start center'; ov.style.paddingTop = '7%';
+      const b = el('button', 'p3final', 'RESTAURER L\'AUTORITÉ'); b.type = 'button'; G.ar.appendChild(b); setTimeout(() => b.focus(), 50);
+      const id = FLOW;
+      await new Promise(r => { b.onclick = r; }); verifier(id); b.disabled = true;
+      const r = await appelSur('contremesure');
+      b.remove(); surcouche(null);
+      if (!r.ok) return;                                           // état modifié ailleurs : la boucle principale se recale
+    } else surcouche(null);
     son('victory');
     rouge(false); G.o.classList.add('vert'); if (CMD) CMD.w.classList.remove('rouge');
-    await wait(1500);
-    await canal(window.P3D.final, { vert: true, z: 9400, titre: 'CANAL DE COMMUNICATION — DERNIER ÉCHANGE' });
-    fermerTout();
-    await wait(500);
-    T().apply(r);
+    await att(1500);
+    await canal(window.P3D.final, { vert: true, z: 9400, titre: 'CANAL DE COMMUNICATION — DERNIER ÉCHANGE', depart: ETAT.i || 0, suivi: k => etape('VICTORY_SEQUENCE', k) });
+    await FILE.catch(() => {});
+    const r = await appelSur('terminer');
+    if (!r.ok) return;                                             // dialogue incomplet côté serveur : on reprend
+    fin(r);
   };
 
-  const finDejaFaite = () => { const ov = surcouche('<h3 class="v">AUTORITÉ RESTAURÉE</h3><p>Le protocole de reprise est déjà accompli. Le fragment III est acquis.</p>'); bouton(ov, 'FERMER').then(fermerTout); };
+  // déverrouillage final : seulement quand le serveur a enregistré le fragment III
+  const fin = r => {
+    FLOW++; fermerTout(); deverrouiller(); diffuser('fin');
+    document.documentElement.classList.remove('p3-rouge');
+    setTimeout(() => T().apply(r), 500);
+  };
 
   const fermerTout = () => {
-    G.run = false; G.sim = null;
+    G.run = false; G.sim = null; G.issue = null;
     if (G.o) { G.host.remove(); G.o = null; } removeEventListener('resize', G.taille || (() => {}));
+    CANAUX.forEach(h => h.remove()); CANAUX.clear();
+    if (PAS) { PAS.remove(); PAS = null; }
     fermerCmd(); musique('', 1500);
-    if (document.documentElement.classList.contains('p3-rouge')) rouge(false);
   };
-  const quitter = () => {
-    const ov = surcouche('<h3>QUITTER LE PROTOCOLE ?</h3><p>Les phases déjà validées restent enregistrées. La phase en cours devra être recommencée.</p>');
-    if (G.sim && G.run) G.pause = true;
-    bouton(ov, 'QUITTER', 'rouge').then(fermerTout);
-    bouton(ov, 'CONTINUER', 'sec').then(() => { surcouche(null); if (G.sim && G.run) { G.pause = false; G.prev = performance.now(); } });
+  const fermerCmd = () => { if (CMD) { CMD.host.remove(); CMD = null; } };
+
+  const erreur = () => {
+    const L = couche(); const o = el('div', 'p3l p3err', '<p>Le protocole a rencontré une erreur. Il reprendra à la dernière étape enregistrée.</p>');
+    const b = el('button', 'p3btn rouge', 'REPRENDRE LE PROTOCOLE'); b.type = 'button'; o.appendChild(b); L.root.appendChild(o);
+    b.onclick = () => { L.host.remove(); fermerTout(); reprendre(); };
   };
 
-  /* ======================= POINT D'ENTRÉE ======================= */
-  let enCours = false;
-  const lancer = async () => {
-    if (enCours || !T() || !window.P3E || !window.P3D) return;
-    enCours = true;
+  /* ======================= MACHINE À ÉTATS (page) ======================= */
+  const executer = async () => {
+    const id = ++FLOW; ACTIF = true; diffuser('prise');
+    verrouiller();
+    let precedent = '';
     try {
-      const e = await T().api('p3', { action: 'etat', badge: T().badge() }).catch(() => ({}));
-      if (!e.ok) { T().toast && T().toast('Protocole indisponible', '> accès refusé.'); return; }
-      if (e.fini) { T().toast && T().toast('Protocole ANCRAGE', '> autorité déjà restaurée.'); return; }
-      const dejaVu = ls.get('d_p3_cine') === '1' || e.cp > 0;
-      if (!dejaVu) { await cinematique(); }
-      else {
-        rouge(true);
-        const c = ouvrirCmd(); c.w.classList.add('rouge'); progres(0);
-        ['[RECOVERY] Auxiliary connection restored.', `[RECOVERY] Checkpoint ${e.cp}/5 loaded.`, '[RECOVERY] Emergency protocol available.'].forEach(t => ligne(t, 'g'));
-        await new Promise(r => {
-          const b = el('button', 'p3btn act', 'LANCER LE PROTOCOLE DE REPRISE'); b.type = 'button'; c.w.appendChild(b); b.focus(); b.onclick = () => r();
-          const v = el('button', 'p3btn sec p3skip', 'revoir la séquence ANCRAGE'); v.type = 'button'; c.w.appendChild(v);
-          v.onclick = async () => { fermerCmd(); await cinematique(); r(); };
-        });
+      for (;;) {
+        verifier(id);
+        const p = ETAT;
+        if (!p || !p.verrou) { if (p && p.fini) { const r = await appelSur('etat'); return fin(r); } FLOW++; fermerTout(); deverrouiller(); return; }
+        const frais = precedent !== '';
+        precedent = p.e;
+        if (p.e === 'ANCHOR_INITIALIZATION') { await initialisation(); await etape('NASS_INTRUSION'); }
+        else if (p.e === 'NASS_INTRUSION') { await intrusion(); await etape('COMMUNICATION', 0); }
+        else if (p.e === 'COMMUNICATION') { await communication(p.i || 0); await etape('AUXILIARY_CHANNEL'); }
+        else if (p.e === 'AUXILIARY_CHANNEL') { await secours(frais); await etape('BOSS_PHASE'); }
+        else if (p.e === 'BOSS_PHASE') { await combat(); }
+        else if (p.e === 'VICTORY_SEQUENCE') { await victoire(); }
+        else { await att(1000); await appelSur('etat'); }
       }
-      if (CMD) CMD.w.querySelectorAll('.act,.p3skip').forEach(b => b.remove());
-      construireJeu();
-      await demarrerPhase(true);
-    } finally { enCours = false; }
+    } catch (e) { if (e !== ABORT) { console.error(e); if (id === FLOW) erreur(); } }
   };
-  window.P3 = { lancer };
+
+  const pret = () => new Promise(r => { const k = () => (window.DTERM && window.P3E && window.P3D ? r() : setTimeout(k, 50)); k(); });
+
+  /* ======================= POINTS D'ENTRÉE ======================= */
+  // commande d'exécution acceptée par le serveur (état ANCHOR_INITIALIZATION déjà enregistré)
+  const demarrer = async r => { await pret(); if (r && r.p3) ETAT = r.p3; if (ACTIF) return; executer(); };
+  // chargement de la page, ou refus « verrou » d'une API : on rétablit l'étape enregistrée
+  const reprendre = async vue => {
+    if (vue && vue.p3) ETAT = vue.p3;
+    if (ETAT && ETAT.verrou) verrouiller();
+    await pret();
+    if (!vue || !vue.p3) await appelSur('etat');
+    if (!ETAT || !ETAT.verrou) { if (!ACTIF) deverrouiller(); return; }
+    if (ACTIF) return;
+    verrouiller();
+    if (await autreOngletActif()) return passif();
+    executer();
+  };
+  // transmission_03.txt ouverte : enregistrée dans la progression authentifiée
+  let luEnvoye = false;
+  const lu = async () => { if (luEnvoye) return; luEnvoye = true; await pret(); const r = await appel('lu'); if (!r.ok) luEnvoye = false; };
+  window.P3 = { demarrer, reprendre, lu };
+  if (window.P3_ATTENTE) { const v = window.P3_ATTENTE; window.P3_ATTENTE = null; reprendre(v); }
 })();

@@ -59,10 +59,13 @@ const view = b => {
     .map(a => b.ar.includes(a.id) ? { ...doc('a:' + a.id, a.nom, a.contenu || {}), arc: 1 } : { id: 'a:' + a.id, n: a.nom, arc: 1, lock: 1, code: !!a.code });
   const o = C.override;
   const done = all5(b) && b.m;
+  const st = b._p3, verrou = !!st && st.e !== 'NOT_STARTED' && st.e !== 'COMPLETED';
+  // Phase III en cours : le terminal est pris en otage, les documents ne sont plus servis
+  const masque = l => l.map(f => ({ id: f.id, n: f.n, ...(f.arc ? { arc: 1 } : {}), ...(f.lock ? { lock: 1 } : { t: '' }) }));
   return {
-    files, archives,
+    files: verrou ? masque(files) : files, archives: verrou ? masque(archives) : archives,
     p2: P2.cfg.actif ? P2.statut(b) : { tx: false, dc: false },
-    p3: b.fr.includes('II') ? { cp: b.p3 || 0, fini: b.fr.includes('III') } : null,
+    p3: b.fr.includes('II') ? (st ? require('./phase3/etat').publique(b, st) : { cp: b.p3 || 0, fini: b.fr.includes('III') }) : null,
     override: {
       slots: (done ? o.ordre : ROM).map(n => ({ n, w: b.fr.includes(n) ? o.fragments[n] : null })),
       count: ROM.filter(r => b.fr.includes(r)).length,

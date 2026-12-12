@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const S = require('./_lib/secret');
 const E = require('./_lib/engine');
 const store = require('./_lib/store');
+const P3S = require('./_lib/phase3/etat');
 const { limited, wait, body, send } = require('./_lib/guard');
 const PASS = process.env.GESTION_PASSWORD || '';
 const sig = s => crypto.createHmac('sha256', S.gestKey + PASS).update(s).digest('base64url');
@@ -26,6 +27,24 @@ module.exports = async (req, res) => {
       const ms = await store.list('mats');
       const all = (await Promise.all(ms.map(rec))).filter(Boolean);
       return send(res, 200, { ok: true, persistent: store.persistent, liste: all });
+    }
+    // Phase III : récupération d'un joueur bloqué, retrouvé par le code affiché sur son écran
+    if (q.action === 'p3voir' || q.action === 'p3agir') {
+      const c = String(q.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (c.length !== 8) return send(res, 200, { ok: false, err: 'Code attendu : 8 caractères (ex. ABCD-2345).' });
+      const sid = await store.get('p3c:' + c.slice(0, 4) + '-' + c.slice(4));
+      if (!sid) return send(res, 200, { ok: false, err: 'Code inconnu (aucune Phase III enregistrée avec ce code).' });
+      const st = { ...P3S.vide(), ...((await P3S.lireBase(sid)) || {}) };
+      if (q.action === 'p3agir') {
+        const op = String(q.op || '');
+        if (op === 'liberer') P3S.entrer(st, 'NOT_STARTED', { cm: false });                 // terminal rendu, checkpoints gardés
+        else if (op === 'combat') P3S.entrer(st, st.cp >= P3S.NB ? 'VICTORY_SEQUENCE' : 'BOSS_PHASE', { cm: false });
+        else if (op === 'terminer') P3S.entrer(st, 'COMPLETED', { cp: P3S.NB });               // fragment III rendu au prochain chargement
+        else return send(res, 400, { ok: false });
+        st.admin = new Date().toISOString();
+        await store.set('p3:' + sid, JSON.stringify(st));
+      }
+      return send(res, 200, { ok: true, etat: P3S.nom(st), cp: st.cp, depuis: st.t ? new Date(st.t).toISOString() : '', admin: st.admin || '' });
     }
     const m = E.matFormat(q.m);
     if (!m) return send(res, 200, { ok: true, verdict: 'invalide', detail: 'Format incorrect (attendu : D-123456AB).' });
