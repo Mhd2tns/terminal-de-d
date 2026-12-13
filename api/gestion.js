@@ -26,7 +26,8 @@ module.exports = async (req, res) => {
     if (q.action === 'liste') {
       const ms = await store.list('mats');
       const all = (await Promise.all(ms.map(rec))).filter(Boolean);
-      return send(res, 200, { ok: true, persistent: store.persistent, liste: all });
+      const oeufs = (await store.list('eggs')).map(x => { try { return typeof x === 'string' ? JSON.parse(x) : x; } catch (_) { return null; } }).filter(Boolean);
+      return send(res, 200, { ok: true, persistent: store.persistent, liste: all, oeufs });
     }
     // Phase III : récupération d'un joueur bloqué, retrouvé par le code affiché sur son écran
     if (q.action === 'p3voir' || q.action === 'p3agir') {

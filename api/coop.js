@@ -144,6 +144,7 @@ module.exports = async (req, res) => {
       const l = C.lien(await store.get('csj:' + sid)), s = l && await C.lireS(l.id);
       if (!s || !s.fini || !s.j.includes(sid)) return non(409, 'ordre');
       const r = E.debloquer(b, 'IV', null);
+      if (!b.ar.includes('tfinale')) b.ar.push('tfinale');   // décret « TRANSMISSION FINALE » (signalé comme nouveau, non ouvert automatiquement)
       if (!st.dc) { st.dc = 1; await P4.sauver(b, st); }
       await store.del('csj:' + sid);
       return ok({ ...r, deja: !r.gained.length }, true);

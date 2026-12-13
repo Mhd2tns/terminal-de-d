@@ -236,7 +236,13 @@ button{font-family:inherit}
   const appliquerVol = immediat => {
     if (!AUD.ctx) return;
     const t = AUD.ctx.currentTime, r = (g, v) => immediat ? (g.gain.value = v) : g.gain.setTargetAtTime(v, t, 0.05);
-    r(AUD.general, AUD.v.mute ? 0 : AUD.v.g); r(AUD.busM, AUD.v.m); r(AUD.busS, AUD.v.s);
+    r(AUD.general, AUD.v.mute ? 0 : AUD.v.g); r(AUD.busM, SUSP >= 1 ? 0 : AUD.v.m); r(AUD.busS, SUSP >= 2 ? 0 : AUD.v.s);
+  };
+  // suspension temporaire du son du site (cinématiques vidéo) : 0 = rien, 1 = musique, 2 = musique + effets
+  let SUSP = 0;
+  const suspendre = (niveau, ms = 1200) => {
+    SUSP = niveau | 0; const c = ctx(); if (!c) return; const t = c.currentTime, k = Math.max(.01, ms / 3000);
+    AUD.busM.gain.setTargetAtTime(SUSP >= 1 ? 0 : AUD.v.m, t, k); AUD.busS.gain.setTargetAtTime(SUSP >= 2 ? 0 : AUD.v.s, t, k);
   };
   const majVol = () => { ls.set('d_p3_vol', JSON.stringify(AUD.v)); appliquerVol(false); };
   const url = S => S.fichier.includes('/') ? S.fichier : 'audio/phase3/' + S.fichier;
@@ -1317,6 +1323,8 @@ button{font-family:inherit}
     v: AUD.v, majVol, existe: n => !!(reglage(n) && reglage(n).fichier),
     enregistrer: (prefixe, dossier, sons) => { for (const [n, r] of Object.entries(sons || {})) if (r && r.fichier) MIX.sons[prefixe + n] = { correction: 'auto', intervalle: 0, max: 1, ...r, fichier: dossier + r.fichier }; },
     fx: () => FX,
+    suspendre,
+    volumeVideo: () => AUD.v.mute ? 0 : Math.max(0, Math.min(1, AUD.v.g)),   // volume général / sourdine appliqués aux vidéos
   };
 
   const erreur = () => {

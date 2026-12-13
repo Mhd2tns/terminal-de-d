@@ -69,6 +69,11 @@ th{color:var(--dim);font-weight:400}
     </form>
 
     <div class="box">
+      <b style="color:var(--hi)">Transmission secrète (sceau) — visionnages complets : <span id="neg">0</span></b>
+      <p class="note" style="margin:6px 0 8px">Code attendu en message privé : celui affiché à la fin de la vidéo secrète. Récompense attribuée manuellement.</p>
+      <div style="overflow:auto"><table><thead><tr><th>Sceau découvert le</th><th>Vidéo vue le</th><th>Matricule (si obtenu)</th></tr></thead><tbody id="eggs"></tbody></table></div>
+    </div>
+    <div class="box">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
         <b style="color:var(--hi)">Matricules générés (<span id="n">0</span>)</b>
         <button type="button" class="sec" id="refresh">Actualiser</button>
@@ -94,6 +99,7 @@ const out401=r=>{if(r.st===401){T='';try{sessionStorage.removeItem('g_t')}catch(
 const load=async()=>{const r=await api({action:'liste'});if(out401(r))return;
   $('nostore').hidden=r.persistent!==false;
   const l=(r.liste||[]).sort((a,b)=>a.cree<b.cree?1:-1);$('n').textContent=l.length;
+  const eg=(r.oeufs||[]).sort((a,b)=>a.vu<b.vu?1:-1);$('neg').textContent=eg.length;$('eggs').innerHTML=eg.map(x=>`<tr><td>${fmt(x.decouvert)}</td><td>${fmt(x.vu)}</td><td>${esc(x.m)||'—'}</td></tr>`).join('');
   $('list').innerHTML=l.map(x=>`<tr><td><b>${esc(x.m)}</b></td><td>${fmt(x.cree)}</td><td class="st-${x.statut}">${x.statut==='valide'?'validé':'non utilisé'}</td><td>${esc(x.pseudo)||'—'}</td><td>${fmt(x.valide)}</td><td>${x.vu||''}</td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--dim)">Aucun matricule pour l\'instant.</td></tr>'};
 const enter=()=>{$('login').hidden=true;$('app').hidden=false;load()};
 

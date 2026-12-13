@@ -14,6 +14,6 @@ module.exports = async (req, res) => {
   await E.finish(b);
   const st = await P3S.charger(b);
   P3S.finaliser(b, st);
-  if (b.fr.includes('III')) { const s4 = await P4S.charger(b); if (s4.dc && !b.fr.includes('IV')) E.debloquer(b, 'IV', null); }   // décryptage coopératif terminé : fragment IV rétabli
+  if (b.fr.includes('III')) { const s4 = await P4S.charger(b); if (s4.dc && !b.fr.includes('IV')) E.debloquer(b, 'IV', null); if (b.fr.includes('IV') && !b.ar.includes('tfinale')) b.ar.push('tfinale'); }   // décryptage coopératif terminé : fragment IV et transmission finale rétablis
   send(res, 200, { ok: true, parts: S.parts, decoys: S.decoys, ...E.view(b), badge: B.seal(b) });
 };

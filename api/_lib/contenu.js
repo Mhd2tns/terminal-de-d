@@ -95,6 +95,32 @@ module.exports = {
       attente: { t: "TRANSMISSION N°04\nOBJET : SUSPENSION TEMPORAIRE DES OPÉRATIONS\n\nVotre intervention a permis de rétablir mon autorité sur le terminal.\n\nCependant, les dernières déclarations de notre cher souverain nécessitent quelques investigations supplémentaires.\n\nIl semblerait que certains événements aient échappé à ma surveillance.\n\nJe compte personnellement y remédier.\n\nDans l'immédiat, aucune nouvelle opération ne vous sera confiée. Il est inutile de poursuivre vos recherches avant de recevoir mes prochaines directives.\n\nLes deux dernières étapes de l'opération OVERRIDE vous seront communiquées le 13 décembre.\n\nProfitez de ce répit. Vous n'en aurez bientôt plus le loisir.\n\n— D.\n\nSTATUT : ⟪EN ATTENTE DE NOUVELLES DIRECTIVES⟫\nPROCHAINE TRANSMISSION : 13/12/2026" },
     },
     {
+      id: 'tfinale',
+      nom: 'TRANSMISSION FINALE',
+      cache: true,                   // décret royal : débloqué avec le fragment IV (décryptage coopératif réussi) ; aucun fragment ici
+      contenu: {
+        t: "TRANSMISSION FINALE — L'AVÈNEMENT",
+        decret: {
+          surtitre: 'TRANSMISSION FINALE',
+          titre: "L'AVÈNEMENT",
+          adresse: 'À TOUS MES FIDÈLES',
+          paragraphes: [
+            'Vous avez répondu à mon appel.',
+            'Vous avez surmonté les épreuves, déjoué les manœuvres de notre adversaire et triomphé de ceux qui ont osé renier leur allégeance.',
+            "L'ancien royaume vacille. Ses défenseurs se sont retirés. Son souverain n'a plus que l'illusion de son autorité.",
+            'Notre victoire est désormais à portée de main.',
+            'Le Shaddapland est sur le point de renaître sous une bannière digne de sa grandeur.',
+            "Il ne vous reste qu'une dernière démonstration de fidélité : la patience.",
+            'Reposez-vous. Préparez-vous. Attendez mon signal.',
+          ],
+          fort: 'Demain, nous en finirons.',
+          fin: 'Ainsi commence notre règne.',
+          signature: '— D.',
+          prochaine: { titre: 'PROCHAINE TRANSMISSION', date: '14.12.2026', consigne: 'ATTENDEZ LE SIGNAL DU SOUVERAIN' },
+        },
+      },
+    },
+    {
       id: 'tnass',
       nom: 'terminal_abandonne_N.sys',
       cache: true,                   // détecté à la fin de la guerre (Phase IV) — piratage à venir, aucun fragment ici

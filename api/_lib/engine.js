@@ -52,7 +52,7 @@ const finish = async () => {}; // le matricule n'est plus donné automatiquement
 // ---------- ce que le joueur a le droit de voir ----------
 // transmission_04 : rapport ajouté une fois la guerre (Phase IV) terminée
 const p4texte = (b, c) => { const P4 = require('./phase4/etat'); return P4.ouverte() && b.q4 && b.q4.e === 'HACK_PENDING' ? { t: c.t + P4.SC.TRANSMISSION_FIN } : c || {}; };
-const doc = (id, n, c) => ({ id, n, ...(c.list ? { list: c.list } : { t: c.t || '' }) });
+const doc = (id, n, c) => ({ id, n, ...(c.list ? { list: c.list } : { t: c.t || '' }), ...(c.decret ? { decret: c.decret } : {}) });
 const view = b => {
   const files = S.files.map((f, i) => ({ id: f.id || 'f' + i, ...f }))
     .concat(live(C.transmissions).map(x => doc('t:' + x.id, x.nom, x)));

@@ -376,6 +376,96 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 .dl .dld{color:#9fb8a8;font:14px var(--mono);margin:0}
 @media(prefers-reduced-motion:reduce){.dlbar i::after,.dlbar.stall i{animation:none}}
 
+/* ---------- transmission secrète : téléviseur cathodique ---------- */
+.txs{position:fixed;inset:0;z-index:3000;background:#000;opacity:0;transition:opacity .5s ease;display:grid;place-items:center;overflow:hidden;cursor:none}
+.txs.on{opacity:1}
+.txs .tv{position:relative;width:100vw;height:100vh;height:100dvh;display:grid;place-items:center;transform:scale(0,.004);opacity:0;will-change:transform,filter}
+.txs video{width:100%;height:100%;object-fit:contain;display:block;background:#000;pointer-events:none}
+.txs video::-webkit-media-controls,.txs video::-webkit-media-controls-enclosure{display:none!important}
+.txs .pt{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 14px 6px rgba(220,255,235,.85),0 0 40px 14px rgba(140,255,190,.35);opacity:0;pointer-events:none}
+.txs .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.txs .nz{position:absolute;inset:-20%;opacity:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 5px);mix-blend-mode:screen}
+.txs.allume .pt{animation:tvpt .28s ease-out forwards}
+.txs.allume .tv{animation:tvon .95s cubic-bezier(.2,.7,.2,1) forwards}
+.txs.allume .fl{animation:tvfl .95s ease-out forwards}
+.txs.allume .nz{animation:tvnz .95s steps(8) forwards}
+@keyframes tvpt{0%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(.6)}}
+@keyframes tvon{0%{opacity:0;transform:scale(0,.004);filter:brightness(6)}18%{opacity:1;transform:scale(.06,.004);filter:brightness(6)}36%{transform:scale(1,.006);filter:brightness(5)}62%{transform:scale(1,1.02);filter:brightness(2.2) contrast(1.4)}74%{transform:translateX(-4px) scale(1,.995);filter:brightness(1.4)}84%{transform:translateX(3px) scale(1,1)}100%{opacity:1;transform:none;filter:none}}
+@keyframes tvfl{0%,40%{opacity:0}55%{opacity:.85}75%{opacity:.1}100%{opacity:0}}
+@keyframes tvnz{0%,45%{opacity:0;transform:translateY(0)}55%{opacity:.75;transform:translateY(3%)}70%{opacity:.45;transform:translateY(-2%)}85%{opacity:.2;transform:translateY(1%)}100%{opacity:0}}
+.txs .tv.stable{opacity:1;transform:none;filter:none}
+.txs.eteint .tv{animation:tvoff .8s cubic-bezier(.6,0,.8,.4) forwards}
+.txs.eteint .pt{animation:tvptoff .8s ease-out forwards}
+@keyframes tvoff{0%{opacity:1;transform:none;filter:none}38%{opacity:1;transform:scale(1,.006);filter:brightness(4)}68%{opacity:1;transform:scale(.004,.006);filter:brightness(7)}72%{opacity:0;transform:scale(0,0)}100%{opacity:0;transform:scale(0,0)}}
+@keyframes tvptoff{0%,62%{opacity:0;transform:scale(1)}70%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.3);box-shadow:0 0 30px 12px rgba(140,255,190,.25)}}
+.txs .go{all:unset;position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);cursor:pointer;font:13px var(--mono);letter-spacing:.2em;color:#9fdcae;border:1px solid #1f5230;padding:9px 16px;background:rgba(0,0,0,.6)}
+.txs .go:hover{color:#fff;border-color:#4fae6e}
+@media(prefers-reduced-motion:reduce){.txs.allume .tv,.txs.eteint .tv{animation-duration:.01s}.txs .nz,.txs .fl{display:none}}
+
+/* ---------- transmission secrète : confirmation (code) ---------- */
+.egg{position:fixed;inset:0;z-index:2500;display:grid;place-items:center;background:rgba(0,4,2,.62);animation:eggbg .5s ease;padding:18px}
+@keyframes eggbg{from{opacity:0}}
+.egg .bx{width:min(520px,94vw);text-align:center;background:linear-gradient(#04110a,#020805);border:1px solid #2f8a4f;box-shadow:0 0 0 1px #0b2414,0 0 40px rgba(80,220,120,.28),inset 0 0 30px rgba(63,180,100,.08);padding:28px 26px 22px;animation:eggin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes eggin{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.egg h3{margin:0 0 14px;font:400 clamp(26px,5vw,36px)/1 var(--cap);color:#8ff0b0;letter-spacing:.03em;text-shadow:0 0 18px rgba(80,220,120,.5)}
+.egg p{margin:0 0 12px;color:#bcd4c3;font:14px/1.65 var(--sans)}
+.egg .cd{display:block;margin:16px auto 18px;font:400 clamp(56px,13vw,86px)/1 var(--cap);letter-spacing:.12em;color:#d6ffe2;text-shadow:0 0 24px rgba(110,240,160,.7);user-select:text!important;-webkit-user-select:text!important;cursor:text}
+.egg .esig{display:block;font:400 22px var(--cap);color:#7fd99c;margin:6px 0 16px}
+.egg .bt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.egg button{all:unset;cursor:pointer;font:12px var(--mono);letter-spacing:.16em;color:#bfe8cb;border:1px solid #2f8a4f;padding:9px 14px;background:rgba(63,180,100,.08)}
+.egg button:hover,.egg button:focus-visible{background:rgba(63,180,100,.2);color:#fff}
+
+/* ---------- TRANSMISSION FINALE : décret royal ---------- */
+.dcr{position:fixed;inset:0;z-index:2400;overflow-y:auto;overscroll-behavior:contain;background:rgba(0,3,1,.72);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;transition:opacity .9s ease;padding:5vh 14px 7vh;--k:1}
+.dcr.on{opacity:1}.dcr.vite{--k:.12}
+.dcr .x{position:fixed;top:14px;right:16px;z-index:3;all:unset;position:fixed;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(214,180,110,.45);color:#d8be86;background:rgba(3,14,8,.7)}
+.dcr .x:hover{background:rgba(214,180,110,.15)}.dcr .x svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.6}
+.dec{position:relative;width:min(640px,100%);margin:0 auto;padding:62px clamp(22px,7vw,64px) 54px;text-align:center;color:#d4e4d8;isolation:isolate;
+ background:radial-gradient(120% 60% at 50% 0%,rgba(214,180,110,.10),transparent 60%),radial-gradient(90% 70% at 50% 100%,rgba(63,180,100,.10),transparent 70%),linear-gradient(#0a1f13,#06150c 55%,#051109);
+ box-shadow:0 30px 80px rgba(0,0,0,.75),0 0 0 1px #1a3a24,0 0 60px rgba(214,180,110,.10)}
+.dec::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .7 0 0 0 0 .55 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.dec .cad{position:absolute;inset:14px;border:1px solid rgba(214,180,110,.55);pointer-events:none}
+.dec .cad::after{content:"";position:absolute;inset:5px;border:1px solid rgba(214,180,110,.22)}
+.dec .co{position:absolute;width:74px;height:74px;pointer-events:none;color:#d6b46e}
+.dec .co.a{top:6px;left:6px}.dec .co.b{top:6px;right:6px;transform:scaleX(-1)}.dec .co.c{bottom:6px;left:6px;transform:scaleY(-1)}.dec .co.d{bottom:6px;right:6px;transform:scale(-1)}
+.dec .bl{width:132px;height:132px;margin:0 auto 22px;display:block;overflow:visible;filter:drop-shadow(0 0 14px rgba(214,180,110,.35))}
+.dec .bl g{fill:none;stroke:#d6b46e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.dec .bl text,.dec .bl .dt{fill:#d6b46e;stroke:none}
+.dec .dsur{font:400 clamp(17px,3.4vw,22px)/1 var(--cap);letter-spacing:.34em;color:#b9c9a6;margin:14px 0 6px;padding-left:.34em}
+.dec h2{margin:0;font:400 clamp(54px,13vw,96px)/.95 var(--cap);letter-spacing:.04em;color:#ecd394;text-shadow:0 0 22px rgba(236,211,148,.35),0 2px 0 #3d2e10;position:relative}
+.ac{position:relative;display:inline-block}.ac::before{content:"";position:absolute;left:44%;top:-.2em;width:.09em;height:.21em;background:currentColor;border-radius:1px}
+.ac-g::before{transform:rotate(-50deg)}.ac-a::before{left:50%;transform:rotate(50deg)}
+.ac-c::before,.ac-c::after{content:"";position:absolute;top:-.19em;width:.08em;height:.17em;background:currentColor;border-radius:1px}.ac-c::before{left:36%;transform:rotate(45deg)}.ac-c::after{left:56%;transform:rotate(-45deg)}
+.dec h2{animation:dcgl 6s ease-in-out infinite 4s}
+@keyframes dcgl{50%{text-shadow:0 0 34px rgba(236,211,148,.55),0 2px 0 #3d2e10}}
+.dec .sep{display:flex;align-items:center;gap:12px;margin:22px auto;width:min(360px,80%);color:#d6b46e}
+.dec .sep i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(214,180,110,.7),transparent)}
+.dec .sep b{width:9px;height:9px;transform:rotate(45deg);border:1px solid currentColor;box-shadow:0 0 8px rgba(214,180,110,.5)}
+.dec .adr{font:600 13px/1 var(--sans);letter-spacing:.32em;color:#d6b46e;margin:0 0 24px;padding-left:.32em}
+.dec p{font:400 clamp(15px,2.3vw,17px)/1.85 var(--sans);margin:0 auto 14px;max-width:46ch;color:#d4e4d8}
+.dec p.dfort{font:400 clamp(26px,5.6vw,36px)/1.15 var(--cap);letter-spacing:.04em;color:#ecd394;margin:26px auto 12px;text-shadow:0 0 16px rgba(236,211,148,.3)}
+.dec p.dfin{font-style:italic;color:#b9cdbf;margin-bottom:24px}
+.dec .sig2{display:flex;align-items:center;justify-content:center;gap:22px;margin:8px 0 34px}
+.dec .sig2 .nm{font:400 clamp(44px,9vw,62px)/1 var(--cap);color:#ecd394;letter-spacing:.04em;transform:rotate(-4deg);text-shadow:0 0 18px rgba(236,211,148,.35)}
+.dec .dseal{width:112px;height:112px;flex:0 0 auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(214,180,110,.25))}
+.dec .nx{position:relative;margin:6px auto 0;width:min(440px,100%);padding:20px 18px 18px;border:1px solid rgba(214,180,110,.6);background:linear-gradient(rgba(214,180,110,.07),rgba(214,180,110,.02));box-shadow:inset 0 0 0 4px rgba(6,21,12,1),inset 0 0 0 5px rgba(214,180,110,.25)}
+.dec .nx::before,.dec .nx::after{content:"";position:absolute;width:12px;height:12px;border:2px solid #d6b46e;top:-3px;left:-3px;border-right:0;border-bottom:0}.dec .nx::after{left:auto;right:-3px;transform:scaleX(-1)}
+.dec .nx small{display:block;font:600 11px/1 var(--sans);letter-spacing:.34em;color:#b9c9a6;padding-left:.34em}
+.dec .nx strong{display:block;font:400 clamp(40px,9vw,58px)/1.05 var(--cap);letter-spacing:.08em;color:#ecd394;margin:10px 0 8px;text-shadow:0 0 18px rgba(236,211,148,.4)}
+.dec .nx em{display:block;font:600 11.5px/1.4 var(--sans);font-style:normal;letter-spacing:.24em;color:#d6b46e;padding-left:.24em}
+.dec .pp{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.dec .pp i{position:absolute;bottom:-10px;width:2px;height:2px;border-radius:50%;background:#ecd394;box-shadow:0 0 6px #ecd394;opacity:0;animation:dcp linear infinite}
+@keyframes dcp{0%{opacity:0;transform:translateY(0)}15%{opacity:.55}85%{opacity:.25}100%{opacity:0;transform:translateY(-110vh)}}
+.dec>*:not(.pp):not(.cad):not(.co){position:relative;z-index:1}
+/* ouverture : fondus successifs (rapides aux ouvertures suivantes) */
+.dcr .dec{opacity:0;transform:translateY(16px) scale(.985);transition:opacity calc(1.4s * var(--k)) ease calc(.25s * var(--k)),transform calc(1.6s * var(--k)) cubic-bezier(.2,.8,.2,1) calc(.25s * var(--k))}
+.dcr.on .dec{opacity:1;transform:none}
+.dcr .rv{opacity:0;transform:translateY(7px);transition:opacity calc(1.1s * var(--k)) ease calc(var(--t) * var(--k)),transform calc(1.1s * var(--k)) ease calc(var(--t) * var(--k)),filter calc(1.3s * var(--k)) ease calc(var(--t) * var(--k))}
+.dcr .rv.bl,.dcr .rv.co,.dcr .rv.cad{filter:blur(5px)}
+.dcr.on .rv{opacity:1;transform:none;filter:none}
+.dcr.on .rv.co.b{transform:scaleX(-1)}.dcr.on .rv.co.c{transform:scaleY(-1)}.dcr.on .rv.co.d{transform:scale(-1)}
+.dcr .rv.dseal{transform:scale(1.5) rotate(-12deg)}.dcr.on .rv.dseal{transform:none;transition-timing-function:ease,cubic-bezier(.3,1.6,.5,1),ease}
+@media(prefers-reduced-motion:reduce){.dcr{--k:.05}.dec .pp{display:none}.dec h2{animation:none}}
+
 /* ---------- Override : reconstitution de l'ordre ---------- */
 .ovs{position:relative}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
@@ -1296,7 +1386,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const markSeen=id=>{SEEN.add(id);try{localStorage.setItem('d_seen',JSON.stringify([...SEEN]))}catch(e){}};
   // dossiers thématiques (identifiants stables) ; un fichier inconnu va dans FICHIERS SYSTÈME
   const DOSSIERS=[['tx','Transmissions'],['ad','Archives de D.'],['ci','Communications interceptées'],['sy','Fichiers système']];
-  const CLASSE={f1:'tx','a:phase3':'tx','a:trans04':'tx',f0:'ad',f2:'ad',f4:'ad','a:domination':'ad','a:comm03':'ci'};
+  const CLASSE={f1:'tx','a:phase3':'tx','a:trans04':'tx','a:tfinale':'tx',f0:'ad',f2:'ad',f4:'ad','a:domination':'ad','a:comm03':'ci'};
   const classe=f=>CLASSE[f.id]||(/^t:|^a:trans|^a:transmission/.test(f.id)||/^transmission/i.test(f.n)?'tx':/^a:comm/.test(f.id)||/communication|interception|rapport/i.test(f.n)?'ci':'sy');
   const CACHES=new Set(['a:tnass']);          // présentés comme objet indépendant (APPAREIL ABANDONNÉ)
   let OUVERTS=new Set();try{OUVERTS=new Set(JSON.parse(sessionStorage.getItem('d_dirs')||'[]'))}catch(e){}
@@ -1354,17 +1444,99 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     if(!sigDone||L.classList.contains('lock'))raf=requestAnimationFrame(sigLoop)};
   const kick=()=>{if(!raf)raf=requestAnimationFrame(sigLoop)};
   addEventListener('resize',kick);
-  const playD=VIDEO=>{replay(document.body,'striking');const o=document.createElement('div');o.className='dvid cine';o.setAttribute('role','dialog');
-    o.innerHTML=VIDEO?`<video src="${VIDEO}" autoplay playsinline controls></video><b>D. vous parle</b><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`
-      :`<div><svg class="sigfull" viewBox="0 0 220 220" width="220" height="220" style="overflow:visible;filter:drop-shadow(0 0 20px rgba(80,220,120,.8))"><g fill="none" stroke="#4fae6e" stroke-width="3" stroke-linecap="round">${PIECES.join('')}</g></svg><div class="dl"><svg class="dlk" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><path d="M12 16.4v2.2"/></svg>
+  let TXS=false;   // transmission secrète : une seule instance à la fois
+  const playD=VIDEO=>{if(TXS||document.querySelector('.dvid'))return;replay(document.body,'striking');const o=document.createElement('div');o.className='dvid cine';o.setAttribute('role','dialog');
+    o.innerHTML=`<div><svg class="sigfull" viewBox="0 0 220 220" width="220" height="220" style="overflow:visible;filter:drop-shadow(0 0 20px rgba(80,220,120,.8))"><g fill="none" stroke="#4fae6e" stroke-width="3" stroke-linecap="round">${PIECES.join('')}</g></svg><div class="dl"><svg class="dlk" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><path d="M12 16.4v2.2"/></svg>
 <b>Sceau authentifié</b><hr><p class="dls">Transmission classifiée détectée</p><div class="dlbar"><i></i></div><p class="dlp">Synchronisation : <span>0</span> %</p><p class="dld">La transmission sera disponible le 12/12.</p></div></div><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`;
-    document.body.appendChild(o);o.querySelector('button').onclick=()=>{o.remove();$('sig').classList.remove('lock');sigDone=false;kick()};
+    document.body.appendChild(o);
+    // la vidéo est préchargée pendant l'animation du pop-up (aucun écran de chargement ensuite)
+    let pre=null;if(VIDEO){pre=document.createElement('video');pre.preload='auto';pre.playsInline=true;['playsinline','webkit-playsinline','disablepictureinpicture','disableremoteplayback'].forEach(a=>pre.setAttribute(a,''));pre.setAttribute('controlslist','nodownload noplaybackrate noremoteplayback nofullscreen');pre.src=VIDEO;try{pre.load()}catch(_){}}
+    const rearmer=()=>{$('sig').classList.remove('lock');sigDone=false;kick()};
+    o.querySelector('button').onclick=()=>{clearTimeout(o._t);if(pre){try{pre.removeAttribute('src');pre.load()}catch(_){}pre=null}o.remove();rearmer()};
     const bar=o.querySelector('.dlbar i'),pc=o.querySelector('.dlp span');if(bar){const T=78,t0=performance.now(),D=reduce?1:4200;
-      const tick=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=Math.round(T*e);bar.style.width=v+'%';pc.textContent=v;if(k<1&&o.isConnected)requestAnimationFrame(tick);else o.querySelector('.dlbar').classList.add('stall')};requestAnimationFrame(tick)}};
+      const tick=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=Math.round(T*e);bar.style.width=v+'%';pc.textContent=v;if(k<1&&o.isConnected)requestAnimationFrame(tick);else{o.querySelector('.dlbar').classList.add('stall');
+        // animation du pop-up terminée : la transmission secrète prend le relais
+        if(pre&&o.isConnected)o._t=setTimeout(()=>{if(o.isConnected&&pre){const v=pre;pre=null;txSecrete(o,v,rearmer)}},1800)}};requestAnimationFrame(tick)}};
+  // développement local uniquement : déclenche la validation du sceau sans aligner les fenêtres
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.DEVEGG=()=>{sigDone=true;$('sig').classList.add('lock');api('sigil',{badge:BADGE,pts:[[0,0],[1,1],[2,2],[3,3]]}).then(r=>{if(r.ok)playD(r.video||'')})};
+  // séquence « téléviseur cathodique » : allumage → vidéo (fin réelle via « ended ») → extinction → retour au terminal
+  const txSecrete=async(o,v,apres)=>{
+    if(TXS)return;TXS=true;const A=window.DAUDIO;
+    const st=document.createElement('div');st.className='txs cine';st.setAttribute('role','dialog');st.setAttribute('aria-label','Transmission secrète');
+    st.innerHTML='<div class="tv"></div><div class="pt"></div><div class="fl"></div><div class="nz"></div>';
+    const tv=st.querySelector('.tv');v.controls=false;v.removeAttribute('controls');tv.appendChild(v);
+    const bloque=e=>{if(TXS){e.preventDefault();e.stopImmediatePropagation()}};
+    addEventListener('keydown',bloque,true);st.addEventListener('contextmenu',e=>e.preventDefault());
+    let inertes=[],complete=false;
+    try{
+      A&&A.suspendre(1,1400);                                            // la musique s'efface avant l'allumage
+      o.style.transition='opacity .7s ease';o.style.opacity='0';await wait(700);
+      document.body.appendChild(st);inertes=[...document.body.children].filter(x=>x!==st&&!x.inert);inertes.forEach(x=>{x.inert=true});o.remove();
+      await wait(30);st.classList.add('on');await wait(500);await wait(500);   // assombrissement puis ~0,5 s de noir
+      try{v.currentTime=0}catch(_){}v.volume=A?A.volumeVideo():.85;
+      const g1=A&&A.son('glitch',{vol:.7});st.classList.add('allume');await wait(960);if(g1)g1.stop(250);
+      tv.classList.add('stable');st.classList.remove('allume');A&&A.suspendre(2,250);   // seule la bande-son de la vidéo reste
+      const fin=new Promise(res=>{v.addEventListener('ended',res,{once:true});v.addEventListener('error',res,{once:true})});
+      try{await v.play()}catch(_){                                        // lecture automatique avec le son refusée : reprise discrète au clic
+        await new Promise(res=>{const b=document.createElement('button');b.className='go';b.type='button';b.textContent='▶ RECEVOIR LA TRANSMISSION';st.style.cursor='default';st.appendChild(b);b.focus({preventScroll:true});
+          b.onclick=()=>{b.remove();st.style.cursor='';v.play().then(res).catch(()=>{v.muted=true;v.play().then(res).catch(res)})}})}
+      await fin;complete=v.ended;
+      A&&A.suspendre(1,150);const g2=A&&A.son('glitch',{vol:.55});st.classList.add('eteint');await wait(800);if(g2)g2.stop(200);
+      tv.style.visibility='hidden';await wait(1000);                    // noir ~1 s
+      st.style.transition='opacity .9s ease';st.classList.remove('on');A&&A.suspendre(0,1600);await wait(900);
+    }finally{
+      removeEventListener('keydown',bloque,true);st.remove();try{v.pause();v.removeAttribute('src');v.load()}catch(_){}
+      inertes.forEach(x=>{x.inert=false});TXS=false;apres();
+    }
+    if(complete){await wait(1000);confirmerEgg()}
+  };
+  // confirmation de visionnage : le code n'est fourni par le serveur qu'après la lecture complète
+  const ACC={'É':['E','a'],'È':['E','g'],'Ê':['E','c'],'À':['A','g'],'Â':['A','c'],'Ô':['O','c'],'Î':['I','c'],'Û':['U','c'],'Ù':['U','g']};
+  const capAcc=t=>esc(t).replace(/[ÉÈÊÀÂÔÎÛÙ]/g,c=>`<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // la police American Captain n'a pas d'accents
+  const confirmerEgg=async()=>{let r;try{r=await api('sigil',{action:'vu',badge:BADGE})}catch(_){return}if(!r||!r.ok||!r.code||document.querySelector('.egg'))return;
+    const o=document.createElement('div');o.className='egg cine';o.setAttribute('role','dialog');o.setAttribute('aria-label','Transmission secrète interceptée');
+    o.innerHTML=`<div class="bx"><h3>${capAcc('TRANSMISSION SECRÈTE INTERCEPTÉE')}</h3><p>Vous avez découvert une transmission destinée aux plus perspicaces de mes fidèles.</p><p>Transmettez le code suivant à MHD en message privé afin de confirmer votre découverte.</p><b class="cd">${esc(r.code)}</b><p>Votre perspicacité vous rend éligible à une récompense supplémentaire.</p><span class="esig">— D.</span><div class="bt"><button type="button" data-a="c">COPIER LE CODE</button><button type="button" data-a="ok">ACCUSER RÉCEPTION</button></div></div>`;
+    document.body.appendChild(o);const A=window.DAUDIO;if(A)A.son('interface',{vol:.8});
+    o.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.a==='ok'){o.remove();return}
+      let ok=false;try{await navigator.clipboard.writeText(r.code);ok=true}catch(_){try{const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(o.querySelector('.cd'));sel.removeAllRanges();sel.addRange(rg);ok=document.execCommand('copy')}catch(__){}}
+      b.textContent=ok?'CODE COPIÉ':'SÉLECTIONNEZ LE CODE';setTimeout(()=>{b.textContent='COPIER LE CODE'},1800)};
+    o.querySelector('[data-a="ok"]').focus({preventScroll:true})};
+
+  /* ---------- TRANSMISSION FINALE : décret royal de D. ---------- */
+  const COIN='<svg viewBox="0 0 74 74" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5 70V20Q5 5 20 5H70"/><path d="M11 64V24Q11 11 24 11H64" opacity=".45"/><path d="M5 34q16 0 17-17q1 17 18 17" opacity=".8"/><path d="M34 5q0 16 17 17q-17 1-17 18" opacity=".8"/><circle cx="22" cy="22" r="3.2" fill="currentColor" stroke="none"/><circle cx="40" cy="40" r="1.6" fill="currentColor" stroke="none" opacity=".7"/></svg>';
+  const sceauRoyal=()=>{let d='';for(let k=0;k<=56;k++){const a=k/56*Math.PI*2,r=52+(k%2?3.2:0);d+=(k?'L':'M')+(60+r*Math.cos(a)).toFixed(2)+' '+(60+r*Math.sin(a)).toFixed(2)}
+    return `<svg class="dseal rv" style="--t:9.4s" viewBox="0 0 120 120" aria-label="Sceau du souverain"><defs><radialGradient id="dsg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#4f7d45"/><stop offset=".55" stop-color="#1f4326"/><stop offset="1" stop-color="#0c2213"/></radialGradient><path id="dst" d="M60 60m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0"/></defs>
+<path d="${d}Z" fill="url(#dsg)" stroke="#d6b46e" stroke-width="1.4"/><circle cx="60" cy="60" r="46" fill="none" stroke="#d6b46e" stroke-width=".9" stroke-dasharray="2 3"/>
+<text font-size="7.4" letter-spacing="1.6" fill="#ecd394" font-family="Inter D, system-ui, sans-serif" font-weight="600"><textPath href="#dst">✦ SOUVERAIN DU SHADDAPLAND ✦ PAR DÉCRET ROYAL ✦</textPath></text>
+<circle cx="60" cy="60" r="29" fill="#0b1e10" stroke="#d6b46e" stroke-width="1.6"/><image href="doom-head-vert.png" x="38" y="38" width="44" height="44" preserveAspectRatio="xMidYMid meet"/></svg>`};
+  const openDecret=f=>{if(document.querySelector('.dcr'))return;const D=f.decret;let vu=false;try{vu=localStorage.getItem('d_dec_fin')==='1'}catch(_){}
+    let t=2.6;const T=()=>{const x=t;t+=.42;return x.toFixed(2)+'s'};
+    const pp=Array.from({length:18},(_,i)=>`<i style="left:${(5+((i*53)%90))}%;animation-duration:${10+(i*7)%9}s;animation-delay:-${(i*13)%17}s"></i>`).join('');
+    const o=document.createElement('div');o.className='dcr cine'+(vu?' vite':'');o.setAttribute('role','dialog');o.setAttribute('aria-label',D.surtitre+' — '+D.titre);
+    o.innerHTML=`<button type="button" class="x" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+<article class="dec"><div class="pp" aria-hidden="true">${pp}</div><div class="cad rv" style="--t:1.7s"></div>${['a','b','c','d'].map(c=>`<span class="co ${c} rv" style="--t:1.9s" aria-hidden="true">${COIN}</span>`).join('')}
+<svg class="bl rv" style="--t:1s" viewBox="0 0 220 220" aria-label="Blason de D."><g>${PIECES.join('')}</g></svg>
+<div class="dsur rv" style="--t:2s">${capAcc(D.surtitre)}</div><h2 class="rv" style="--t:2.25s">${capAcc(D.titre)}</h2>
+<div class="sep rv" style="--t:2.5s" aria-hidden="true"><i></i><b></b><i></i></div>
+<div class="adr rv" style="--t:${T()}">${esc(D.adresse)}</div>
+${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join('')}
+<p class="dfort rv" style="--t:${T()}">${capAcc(D.fort)}</p><p class="dfin rv" style="--t:${T()}">${esc(D.fin)}</p>
+<div class="sep rv" style="--t:${T()}" aria-hidden="true"><i></i><b></b><i></i></div>
+<div class="sig2"><span class="nm rv" style="--t:9s">${esc(D.signature)}</span>${sceauRoyal()}</div>
+<div class="nx rv" style="--t:10.2s"><small>${esc(D.prochaine.titre)}</small><strong>${esc(D.prochaine.date)}</strong><em>${esc(D.prochaine.consigne)}</em></div></article>`;
+    document.body.appendChild(o);
+    const fermer=()=>{removeEventListener('keydown',ech,true);o.style.transition='opacity .5s';o.classList.remove('on');setTimeout(()=>o.remove(),500)};
+    const ech=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();fermer()}};addEventListener('keydown',ech,true);
+    o.querySelector('.x').onclick=fermer;o.addEventListener('click',e=>{if(e.target===o)fermer()});
+    requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')));
+    try{localStorage.setItem('d_dec_fin','1')}catch(_){}
+    o.querySelector('.x').focus({preventScroll:true})};
   const open={};let zTop=60,nOpen=0;
   const front=w=>{w.style.zIndex=++zTop;document.querySelectorAll('.win').forEach(x=>x.classList.toggle('on',x===w))};
   const openWin=i=>{if(open[i]){front(open[i]);return}
-    const f=DOC(i);if(!f)return;markSeen(i);renderList();const w=document.createElement('div');w.className='win';w.setAttribute('role','dialog');w.setAttribute('aria-label',f.n);
+    const f=DOC(i);if(!f)return;
+    if(f.decret&&!f.lock){markSeen(i);renderList();openDecret(f);return}   // décret royal : présentation dédiéemarkSeen(i);renderList();const w=document.createElement('div');w.className='win';w.setAttribute('role','dialog');w.setAttribute('aria-label',f.n);
     const k=nOpen++%5;w.style.setProperty('--ox',(k*28)+'px');w.style.setProperty('--oy',(k*26)+'px');
     w.innerHTML=`<div class="wbar"><span class="wt">${esc(f.n)} — terminal de D.</span><span class="wcap"><i aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></i><button type="button" class="d1" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></span></div><div class="wbody doc"></div>`;
     (f.lock?renderLock:renderBody)(f,w.querySelector('.wbody'));$('wins').appendChild(w);open[i]=w;front(w);kick();
