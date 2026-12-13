@@ -1243,32 +1243,40 @@ button{font-family:inherit}
     w.querySelector('.tb b').nextSibling.textContent = ' — ' + (opts.titre || 'LIAISON TACTIQUE');
     w.querySelector('.pg span').textContent = opts.barre || 'LIAISON';
     progres(0);
+    // rejeu : bouton de sortie disponible pendant toute l'initialisation
+    let quitte = false, reveilQ = null;
+    if (opts.quitter) { const q = el('button', 'bson', opts.quitter); q.type = 'button'; q.style.marginLeft = '8px'; w.querySelector('.tb').appendChild(q); q.onclick = () => { quitte = true; if (reveilQ) reveilQ(); }; }
     await Promise.race([charger('boot'), wait(1500)]);
+    if (quitte) { fermerCmd(); return false; }
     let boot = son('boot', { fondu: 0.15 });
     // les dernières lignes (opts.finale) s'affichent seules, sans ligne décorative après elles
     const corps = lignes.slice(0, lignes.length - (opts.finale || 0)), total = Math.max(corps.length + 40, 130); let k = 0, ui = 0;
     try {
-      for (let n = 0; n < total; n++) {
+      for (let n = 0; n < total && !quitte; n++) {
         const imp = ui < corps.length && n >= Math.floor(ui * (total - 2) / corps.length);
         if (imp) { const [t, c] = lignes[ui++]; ligne(t, c || ''); } else ligne(tacDeco(), Math.random() < .3 ? 'm' : '');
         progres(Math.min(100, (n + 1) / total * 100));
         if (++k % 4 === 0) await wait(reduce ? 30 : 230);
       }
+      if (quitte) return false;
       while (ui < corps.length) { const [t, c] = corps[ui++]; ligne(t, c || ''); }
-      for (const [t, c] of lignes.slice(corps.length)) { await wait(reduce ? 30 : 260); ligne(t, c || ''); }
+      for (const [t, c] of lignes.slice(corps.length)) { await wait(reduce ? 30 : 260); if (quitte) return false; ligne(t, c || ''); }
       progres(100);
       // bouton : apparition progressive, un seul déclenchement, attente sans limite
       await new Promise(r => {
+        reveilQ = r;
         const b = el('button', 'p3btn act', opts.bouton || 'CONTINUER'); b.type = 'button';
         b.style.cssText = 'opacity:0;transition:opacity .9s ease'; CMD.w.appendChild(b);
         requestAnimationFrame(() => requestAnimationFrame(() => { b.style.opacity = '1'; b.focus({ preventScroll: true }); }));
         b.onclick = () => { b.onclick = null; b.disabled = true; r(); };
       });
+      if (quitte) return false;
       if (boot) { boot.stop(1500); boot = null; }
       if (opts.avantFermeture) opts.avantFermeture();
       // extinction CRT très légère de la fenêtre CMD
       if (!reduce) { CMD.w.style.transition = 'transform .32s ease-in,filter .32s,opacity .32s .2s'; CMD.w.style.transform = 'translate(-50%,-50%) scaleY(.004)'; CMD.w.style.filter = 'brightness(3)'; CMD.w.style.opacity = '0'; CMD.dim.style.transition = 'opacity .45s'; CMD.dim.style.opacity = '0'; await wait(480); }
     } finally { if (boot) boot.stop(400); fermerCmd(); }
+    return true;
   };
   // gestionnaire audio central, partagé avec la Phase IV (une seule musique à la fois pour tout le site)
   window.DAUDIO = {

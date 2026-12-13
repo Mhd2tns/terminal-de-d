@@ -88,7 +88,7 @@
     return {
       e: st.e, step: st.step, total: sc.EVENEMENTS.length, score: score(st), neutres: nbRes(st, 'neutre'), replisMax: sc.REPLIS_MAX, min: sc.VICTOIRES_MIN,
       fronts: sc.SECTEURS.map(s => { const x = sc.EVENEMENTS.find(v => v.secteur === s.n); return st.res[x.id] || 'actif'; }),
-      dispo: enCours(st) ? dispo(sc, st, now) : [], recup, epuises: [...st.spent], ou: { ...st.ou },
+      dispo: enCours(st) ? dispo(sc, st, now) : [], recup, recupTotal: sc.RECUPERATION, liberes: liberes(sc, st), epuises: [...st.spent], ou: { ...st.ou },
       actif: ev ? { id: ev.id, secteur: ev.secteur, titre: sc.SECTEURS.find(s => s.n === ev.secteur).titre, contexte: ev.contexte, objectif: ev.objectif, dialogue: ev.dialogue, echecs: st.fails[ev.id] | 0, repli: repliPossible(sc, st, ev) } : null,
       attente: attente(sc, st, now),
       imprevus: imprevus(sc, st, now).map(i => ({ id: i.id, x: i.x, y: i.y, titre: i.titre, contexte: i.contexte, objectif: i.objectif })),

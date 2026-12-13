@@ -40,14 +40,26 @@ canvas{width:100%;height:100%;display:block}
 .scan{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}.scan:after{content:'';position:absolute;width:100%;height:7%;top:-10%;background:linear-gradient(transparent,#9ee6a10a,transparent);animation:scan 8s linear infinite}@keyframes scan{to{top:110%}}
 .hud{position:relative;z-index:6;border-top:1px solid #3c6345;background:linear-gradient(#0e2014,#08130c);padding:8px 14px;min-width:0;min-height:0}
 .hudhead{display:flex;justify-content:space-between;gap:10px;color:#91b59a;font-size:10px;letter-spacing:.1em;margin-bottom:6px;white-space:nowrap}.hudhead span:last-child{overflow:hidden;text-overflow:ellipsis}
-.cards{display:flex;justify-content:center;align-items:center;gap:6px;height:72px}
+.cards{display:flex;justify-content:center;align-items:center;gap:5px;height:72px;min-width:0}
 .empty{font-size:12px;color:#64866c;letter-spacing:.06em;text-align:center}
-.hero{position:relative;flex:0 1 98px;min-width:0;height:72px;padding:4px 2px;display:grid;justify-items:center;align-content:center;gap:3px;background:#10271a;border:1px solid #527c59;color:#bce7c4;animation:unlock .45s ease both}
+.hero{position:relative;flex:1 1 0;max-width:98px;min-width:0;height:72px;padding:4px 2px;display:grid;justify-items:center;align-content:center;gap:3px;background:#10271a;border:1px solid #527c59;color:#bce7c4;animation:unlock .45s ease both}
 .hero svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .hero span{font-size:clamp(8px,.8vw,11px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.hero small{font-size:8px;color:#83b58f}
 .hero.selected{border-color:#e3c88a;background:#34432b;box-shadow:0 0 13px #d8c07844}
 @keyframes unlock{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .tooltip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);width:230px;padding:10px;background:#0b1a10;border:1px solid #6b9772;color:#c5ddc8;font-size:11px;line-height:1.5;pointer-events:none;display:none;box-shadow:0 5px 20px #000;white-space:normal;text-align:left;z-index:9}
+.hero .ic{position:relative;display:grid;place-items:center;width:25px;height:25px}
+.hero .ic,.hero .rad,.hero .ok{overflow:visible;max-width:none;white-space:nowrap}
+.hero .rad{position:absolute;inset:-6px;border-radius:50%;display:none;place-items:center;background:conic-gradient(transparent calc((1 - var(--p,0)) * 1turn),rgba(2,9,5,.84) 0);font-size:10px;color:#e8d9a6;text-shadow:0 0 3px #000}
+.hero.recup .rad{display:grid}
+.hero.recup,.hero.epuise,.hero.transit{cursor:not-allowed}
+.hero.recup{border-color:#3b5241;background:#0c1a11;color:#a3b8a7}.hero.recup .ic svg,.hero.recup .nm{filter:grayscale(1);opacity:.6}.hero.recup small{color:#c9a46a}
+.hero.transit{border-color:#3b5241;background:#0c1a11;color:#a3b8a7;opacity:.7}
+.hero.epuise{filter:grayscale(1) brightness(.55);border-color:#2f4434;background:#0a140d}
+.hero.epuise .ic:after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:1.6px;background:#d4ddd6;transform:rotate(-35deg)}
+.hero .ok{position:absolute;top:3px;right:5px;font-size:10px;line-height:1;color:#a9dcb4;display:none}.hero.epuise .ok{display:block}
+.hero.retour{animation:retour 1.2s ease}@keyframes retour{0%{filter:grayscale(1);box-shadow:0 0 0 #8ff0b0}35%{box-shadow:0 0 18px #8ff0b0aa}100%{filter:none;box-shadow:none}}
+.cards.dense .hero .ic{width:20px;height:20px}.cards.dense .hero svg{width:20px;height:20px}.cards.dense .hero small{font-size:7px}
 .hero span.tooltip{white-space:normal;max-width:none;overflow:visible;font-size:11px}
 .hero:hover .tooltip,.hero:focus-visible .tooltip{display:block}
 .foot{z-index:9;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#08110b;border-top:1px solid #284231;padding:0 12px;white-space:nowrap;font-size:10px;letter-spacing:.1em;color:#5f8467}
@@ -95,15 +107,29 @@ canvas{width:100%;height:100%;display:block}
 .rgb #map{filter:drop-shadow(2px 0 0 #ff303055) drop-shadow(-2px 0 0 #30ffff44)}
 #black{position:absolute;inset:0;z-index:30;background:#000;pointer-events:all;transform-origin:center}
 #black.on{animation:off .16s ease-in both}@keyframes off{from{opacity:0;transform:scaleY(1)}to{opacity:1}}
+ #acq{position:absolute;inset:0;z-index:14;display:grid;place-items:center;background:radial-gradient(ellipse at center,#020804cc,#000d 70%)}
+#acq .box{text-align:center;display:grid;justify-items:center;gap:14px}
+#acq .obj{position:relative;width:110px;height:110px;display:grid;place-items:center}
+#acq .obj b{width:34px;height:34px;border:2px solid #f2f2ec;box-shadow:0 0 22px #ffffff88,inset 0 0 10px #ffffff55;background:#1b211d}
+#acq .obj i{position:absolute;inset:0;border:1px solid #d9e6dc;border-radius:50%;opacity:0}
+#acq .t1{font-size:clamp(20px,3vw,36px);letter-spacing:.14em;color:#e9f1e6;text-shadow:0 0 16px #a6edb766;opacity:0}
+#acq .t2{font-size:clamp(11px,1.2vw,14px);letter-spacing:.3em;color:#a6d8b0;opacity:0}
+#acq.on .obj b{animation:acqo 1.1s cubic-bezier(.2,.8,.2,1) both}
+#acq.on .obj i{animation:acqr 2.2s ease-out infinite}#acq.on .obj i:nth-child(2){animation-delay:.6s}#acq.on .obj i:nth-child(3){animation-delay:1.2s}
+#acq.on .t1{animation:acqt .7s .9s ease both}#acq.on .t2{animation:acqt .7s 1.5s ease both}
+@keyframes acqo{0%{transform:scale(.2) rotate(45deg);opacity:0;filter:brightness(3)}60%{transform:scale(1.15) rotate(0)}100%{transform:none;opacity:1}}
+@keyframes acqr{0%{transform:scale(.3);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+@keyframes acqt{from{opacity:0;transform:translateY(6px);letter-spacing:.4em}to{opacity:1;transform:none}}
+.rfx #acq .obj i{animation:none!important}
 #fin .big{font-size:clamp(16px,2.2vw,26px);letter-spacing:.1em;color:#d9e9db;margin:6px 0 10px}
 #dev{position:absolute;right:8px;bottom:34px;z-index:25;display:flex;gap:4px}#dev button{font-size:9px;padding:3px 6px;opacity:.75}
 @media(max-height:650px){#console{height:96dvh;grid-template-rows:30px minmax(0,1fr) 82px 24px}.hud{padding:4px 9px}.cards,.hero{height:53px}.hero svg{width:20px;height:20px}.hero small{display:none}.hudhead{margin-bottom:3px}.brief{padding:10px 14px}.brief h2{margin:4px 0}.brief p{margin:4px 0}.actions{margin-top:6px}.selectedinfo{margin-top:5px;min-height:58px;padding:4px 8px}.previewhero{height:50px}.previewhero svg{width:20px;height:20px}.previewdesc{font-size:10px}.top{font-size:10px}.comm{bottom:26px}}
 @media(max-width:850px){#console{width:98vw}.top{padding:0 8px;font-size:9px}.top strong{max-width:42%}.right{gap:6px}#score{display:none}.cards{gap:3px}.hero svg{width:20px;height:20px}.hero small{display:none}.hudhead{font-size:9px}.tooltip{width:160px}.hero{height:58px}.brief{font-size:11px}.brief p{line-height:1.3}.comm{width:calc(100% - 28px)}.foot{font-size:8px}}
-@media(prefers-reduced-motion:reduce){.scan:after,.marker b,.hero{animation:none}}
+@media(prefers-reduced-motion:reduce){.scan:after,.marker b,.hero,.hero.retour{animation:none}}
 .rfx .scan:after,.rfx .marker b{animation:none}`;
 
   const HTML = `<div id="shade" class="hidden cine"><main id="console" role="dialog" aria-label="Centre de surveillance tactique">
-<header class="top"><strong>OVERRIDE // CENTRE DE SURVEILLANCE</strong><div class="right"><span id="score"></span><span id="count">09 FRONTS ACTIFS</span><span class="live">SIGNAL ACTIF</span><button class="small" id="bj" title="Journal des communications">JOURNAL</button><button class="small" id="bo" title="Son et effets">RÉGLAGES</button><button class="small amber hidden" id="bq">QUITTER LA RELECTURE</button></div></header>
+<header class="top"><strong>OVERRIDE // CENTRE DE SURVEILLANCE</strong><div class="right"><span id="score"></span><span id="count">09 FRONTS ACTIFS</span><span class="live">SIGNAL ACTIF</span><button class="small" id="bn" title="Afficher les noms des signatures" aria-pressed="false">NOMS</button><button class="small" id="bj" title="Journal des communications">JOURNAL</button><button class="small" id="bo" title="Son et effets">RÉGLAGES</button><button class="small amber hidden" id="bq">QUITTER LA RELECTURE</button></div></header>
 <section class="mapbox" id="mapbox"><canvas id="map"></canvas><div class="scan"></div><div id="markers"></div><div class="toast hidden" id="toast"></div>
 <div class="modal hidden" id="modal"><div class="brief" id="brief"><div class="kicker" id="kicker"></div><h2 id="title"></h2><div class="bbody" id="bbody"><p id="desc"></p><p class="objective" id="objective"></p></div><div class="pager hidden" id="pager"><span id="pg"></span><button class="small" id="pnext">SUITE ▸</button></div><div id="selectedinfo" class="selectedinfo"></div><div class="actions" id="actions"></div></div></div>
 <div class="result hidden" id="result"><strong id="resultTitle"></strong><p id="resultText"></p></div>
@@ -115,7 +141,7 @@ canvas{width:100%;height:100%;display:block}
 <div class="panel hidden" id="jpanel"><h3>JOURNAL DES COMMUNICATIONS</h3><div class="jl" id="jl"></div><div class="prow"><button class="small" id="jprev">◂</button><span id="jpg"></span><button class="small" id="jnext">▸</button><button class="small" id="jclose">FERMER</button></div></div>
 <div class="panel hidden" id="opanel"><h3>RÉGLAGES</h3><div class="opt"><label for="vg">Volume général</label><input id="vg" type="range" min="0" max="1" step=".05"><label for="vm">Musique</label><input id="vm" type="range" min="0" max="1" step=".05"><label for="vs">Effets</label><input id="vs" type="range" min="0" max="1" step=".05"><label for="vmute">Couper le son</label><input id="vmute" type="checkbox"><label for="vfx">Effets réduits</label><input id="vfx" type="checkbox"></div><div class="prow"><span></span><button class="small" id="oclose">FERMER</button></div></div>
 <div class="panel hidden" id="fin"><h3 id="fintitle">SURVEILLANCE TERMINÉE // TERRE-001</h3><div class="big" id="finbig"></div><p id="fintxt" style="line-height:1.6;margin:0"></p><div class="prow"><span></span><button class="primary" id="finok">RETOUR AU TERMINAL</button></div></div>
-<div id="black" class="hidden"></div><div class="crt"></div></main></div>`;
+<div id="acq" class="hidden"><div class="box"><div class="obj"><i></i><i></i><i></i><b></b></div><div class="t1">OBJET RÉCUPÉRÉ</div><div class="t2">APPAREIL MYSTÉRIEUX DE NASS</div></div></div><div id="black" class="hidden"></div><div class="crt"></div></main></div>`;
 
   let host, root, $, cv, c;
   const monter = () => {
@@ -338,7 +364,11 @@ canvas{width:100%;height:100%;display:block}
     if (P) for (const i of P.imprevus || []) losange(i.x, i.y, '#f08a7c', .55 + .35 * sin(t * 4));
     for (const [id, a] of incAnims) { const age = t - a.t; if (age > 2.4) { incAnims.delete(id); continue; } losange(a.x, a.y, '#f08a7c', 1 - age / 1.2); }
     for (let k = effets.length - 1; k >= 0; k--) { const e = effets[k], q = (t - e.t) / e.dur; if (q > 1) { effets.splice(k, 1); continue; } dessinerEffet(e, q, t); }
-    if (FIN && FIN.signal) { const a = .6 + .4 * sin(t * 3); c.save(); c.globalAlpha = a; c.strokeStyle = '#f2f2ec'; c.lineWidth = 1.4; c.strokeRect(NASS_QG[0] - 5, NASS_QG[1] - 5, 10, 10); c.fillStyle = '#f2f2ec'; c.fillRect(NASS_QG[0] - 2, NASS_QG[1] - 2, 4, 4); c.restore(); circle(...NASS_QG, 14 + (t * 10) % 14, rgba('#f2f2ec', .4 - ((t * 10) % 14) / 40)); }
+    let objet = NASS_QG;
+    if (FIN && FIN.recup) { const a = t - FIN.recup, aller = ease(a / 2.3), retour = ease((a - 2.7) / 2.3);
+      const p = a < 2.5 ? [lerp(CMD[0], NASS_QG[0], aller), lerp(CMD[1], NASS_QG[1], aller)] : [lerp(NASS_QG[0], CMD[0], retour), lerp(NASS_QG[1], CMD[1], retour)];
+      if (a >= 2.5) objet = p; c.setLineDash([3, 5]); line(...CMD, ...NASS_QG, 'rgba(82,126,91,.6)'); c.setLineDash([]); dot(p[0], p[1] + (a >= 2.5 ? 7 : 0), G, 3.2); }
+    if (FIN && FIN.signal) { const a = .6 + .4 * sin(t * 3); c.save(); c.globalAlpha = a; c.strokeStyle = '#f2f2ec'; c.lineWidth = 1.4; c.strokeRect(objet[0] - 5, objet[1] - 5, 10, 10); c.fillStyle = '#f2f2ec'; c.fillRect(objet[0] - 2, objet[1] - 2, 4, 4); c.restore(); circle(...objet, 14 + (t * 10) % 14, rgba('#f2f2ec', .4 - ((t * 10) % 14) / 40)); }
     if (U) dessinerUk0(t);
     c.restore();
     c.font = '11px monospace'; c.textAlign = 'left'; c.fillStyle = U && U.d > 0 && U.d < 26 ? '#e3d7a2' : '#8ab792'; c.fillText(U && U.d > 0 && U.d < 26 ? 'LIAISON TACTIQUE : PERTURBÉE' : 'LIAISON TACTIQUE : STABLE', 16, 22);
@@ -346,7 +376,7 @@ canvas{width:100%;height:100%;display:block}
     // nom au survol
     if (survol) { let best = null, bd = 11; for (const p of pts) { const s = screen(p.x, p.y), d = Math.hypot(s[0] - survol[0], s[1] - survol[1]); if (d < bd) { bd = d; best = { p, s }; } } if (best) { c.font = '10px monospace'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = '#08140b'; c.strokeText(best.p.n, best.s[0], best.s[1] - 9); c.fillStyle = best.p.g ? '#a5e5b3' : '#f7a8a2'; c.fillText(best.p.n, best.s[0], best.s[1] - 9); } }
     if (DEVNOMS) { c.font = '9px monospace'; c.textAlign = 'center'; for (const p of pts) { const s = screen(p.x, p.y); c.fillStyle = p.g ? '#a5e5b3' : '#f7a8a2'; c.fillText(p.n, s[0], s[1] - 8); } }
-    placerMarqueurs();
+    placerMarqueurs(); if (P) cardRender();
   }
   function portail(x, y, a) { if (a <= 0) return; c.save(); c.translate(x, y); for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(0, 0, (6 + k * 4) * (.6 + .4 * a), (10 + k * 5) * a, 0, 0, TAU); c.strokeStyle = rgba('#7fe3ef', a * (.8 - k * .22)); c.lineWidth = 1.4; c.stroke(); } c.restore(); }
   function losange(x, y, col, a) { if (a <= 0) return; c.save(); c.globalAlpha = clamp(a); c.translate(x, y); c.rotate(Math.PI / 4); c.strokeStyle = col; c.lineWidth = 1.3; c.strokeRect(-4, -4, 8, 8); c.restore(); }
@@ -442,24 +472,52 @@ canvas{width:100%;height:100%;display:block}
   let toastTimer, resultTimer;
   const showToast = txt => { clearTimeout(toastTimer); $('toast').textContent = txt; $('toast').classList.remove('hidden'); toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3600); };
   const heroCard = (n, small, cls) => `<svg viewBox="0 0 24 24" aria-hidden="true">${iconPaths[info[n][0]]}</svg><span>${esc(n)}</span><small>${small}</small>${cls ? '' : `<span class="tooltip">${esc(info[n][1])}</span>`}`;
-  const visibles = () => !P ? [] : P.dispo.filter(n => !enAction.has(n) && !(cartesCachees.get(n) > clock));
+  // ATH : une vignette par unité débloquée, qui ne disparaît plus et ne change pas de place.
+  // États : disponible / en transit / récupération (disque radial synchronisé sur l'échéance serveur) / épuisé.
+  const recupRest = n => { const ms = P && P.recup ? P.recup[n] : undefined; return ms === undefined ? 0 : ms - (Date.now() - recuLe); };
+  const debloques = () => !P ? [] : (P.liberes || RESERVE0).filter(n => !(cartesCachees.get(n) > clock));
+  const etatCarte = n => P.epuises.includes(n) ? 'epuise' : enAction.has(n) ? 'transit' : (recupRest(n) > 0 || !P.dispo.includes(n)) ? 'recup' : 'dispo';
+  const visibles = () => debloques().filter(n => etatCarte(n) === 'dispo');
   const majCompteurs = () => {
     if (!P) return;
     const v = visibles(), restants = P.fronts.filter(x => x === 'actif').length;
     $('availableCount').textContent = String(v.length).padStart(2, '0') + ' DISPONIBLE' + (v.length !== 1 ? 'S' : '');
     $('count').textContent = String(restants).padStart(2, '0') + ' FRONT' + (restants > 1 ? 'S' : '') + ' ACTIF' + (restants > 1 ? 'S' : '');
     $('score').textContent = 'INTERVENTIONS RÉUSSIES : ' + P.score + '/' + P.total;
-    const ecoule = Date.now() - recuLe, parts = Object.entries(P.recup || {}).map(([n, ms]) => [n, Math.ceil((ms - ecoule) / 1000)]).filter(x => x[1] > 0).map(([n, s]) => n + ' ' + s + ' s');
-    $('cdtxt').textContent = parts.length ? 'RÉCUPÉRATION // ' + parts.join(' · ') : '';
+    $('cdtxt').textContent = '';
   };
+  const CARTES = new Map(), ETATS_C = new Map();
   let dernieres = '';
+  const LIB = { dispo: 'DISPONIBLE', transit: 'EN TRANSIT', recup: 'RÉCUPÉRATION', epuise: 'ÉPUISÉ' };
   const cardRender = () => {
-    if (!P) return;
-    const v = visibles(), cle = v.join() + '|' + selected; majCompteurs(); if (cle === dernieres) return; dernieres = cle;
-    const old = new Set([...$('cards').children].map(el => el.dataset.name)); $('cards').replaceChildren();
-    if (!v.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'AUCUN RENFORT DISPONIBLE — les unités rejoignent la réserve après leur affrontement.'; $('cards').append(e); return; }
-    for (const n of v) { const b = document.createElement('button'); b.className = 'hero' + (selected === n ? ' selected' : ''); b.dataset.name = n; b.setAttribute('aria-label', n + ' — ' + info[n][1]); b.innerHTML = heroCard(n, 'DISPONIBLE'); if (old.has(n)) b.style.animation = 'none'; b.onclick = () => { if (!briefCible) { showToast('Ouvrez une alerte sur le radar pour affecter un renfort.'); return; } selected = n; dernieres = ''; cardRender(); updateChoice(); }; $('cards').append(b); }
+    if (!P || !$) return;
+    const box = $('cards'), liste = debloques();
+    if (box.dataset.k !== liste.join()) {                       // nouvelles unités : ajoutées à la fin, les autres ne bougent pas
+      box.dataset.k = liste.join(); box.querySelector('.empty') && box.replaceChildren();
+      for (const n of [...CARTES.keys()]) if (!liste.includes(n)) { CARTES.get(n).remove(); CARTES.delete(n); ETATS_C.delete(n); }
+      for (const n of liste) if (!CARTES.has(n)) {
+        const b = document.createElement('button'); b.className = 'hero'; b.dataset.name = n;
+        b.innerHTML = `<span class="ok" aria-hidden="true">✓</span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${iconPaths[info[n][0]]}</svg><span class="rad"></span></span><span class="nm">${esc(n)}</span><small></small><span class="tooltip">${esc(info[n][1])}</span>`;
+        if (CARTES.size && !cartesCachees.has(n) && !REVELER) b.style.animation = 'none';
+        b.onclick = () => { if (etatCarte(n) !== 'dispo') return; if (!briefCible) { showToast('Ouvrez une alerte sur le radar pour affecter un renfort.'); return; } selected = n; cardRender(); updateChoice(); };
+        CARTES.set(n, b); box.append(b);
+      }
+      box.classList.toggle('dense', liste.length > 9);
+    }
+    for (const [n, b] of CARTES) {
+      const e = etatCarte(n), avant = ETATS_C.get(n);
+      if (avant !== e) {
+        b.classList.remove('dispo', 'transit', 'recup', 'epuise'); b.classList.add(e); b.querySelector('small').textContent = LIB[e];
+        b.setAttribute('aria-disabled', e === 'dispo' ? 'false' : 'true'); b.setAttribute('aria-label', n + ' — ' + LIB[e] + ' — ' + info[n][1]);
+        if (avant === 'recup' && e === 'dispo' && !reduit()) { b.classList.remove('retour'); void b.offsetWidth; b.classList.add('retour'); }
+        ETATS_C.set(n, e);
+      }
+      if (e === 'recup') { const ms = Math.max(0, recupRest(n)), tot = (P.recupTotal || 25) * 1000; b.style.setProperty('--p', Math.min(1, ms / tot).toFixed(4)); b.querySelector('.rad').textContent = Math.ceil(ms / 1000); }
+      b.classList.toggle('selected', selected === n && e === 'dispo');
+    }
+    majCompteurs();
   };
+  let REVELER = true;
   const updateChoice = () => {
     const box = $('selectedinfo'); box.replaceChildren();
     if (selected && visibles().includes(selected)) { const card = document.createElement('div'); card.className = 'hero selected previewhero'; card.innerHTML = heroCard(selected, 'PRÊT AU DÉPLOIEMENT', 1); const desc = document.createElement('div'); desc.className = 'previewdesc'; desc.textContent = info[selected][1]; box.append(card, desc); }
@@ -533,7 +591,7 @@ canvas{width:100%;height:100%;display:block}
   const recevoir = r => { if (r && r.p4) { P = r.p4; recuLe = Date.now(); dernieres = ''; cardRender(); } return r; };
   // reconstruit la carte à partir de l'état serveur (reprise après rechargement)
   const reconstruire = () => {
-    resolvedVis.clear(); loc.clear(); transits.length = 0; effets.length = 0; enAction.clear(); cartesCachees.clear();
+    resolvedVis.clear(); loc.clear(); incAnims.clear(); selected = null; surveiller.att = 0; CARTES.forEach(b => b.remove()); CARTES.clear(); ETATS_C.clear(); if ($) $('cards').dataset.k = ''; transits.length = 0; effets.length = 0; enAction.clear(); cartesCachees.clear();
     P.fronts.forEach((x, i) => { if (x !== 'actif') resolvedVis.set(i, { t: clock - 100, p: pos(i, clock - 100), kind: x }); });
     for (const [n, o] of Object.entries(P.ou || {})) { if (o[0] === 's') { const f = F[+o.slice(1) - 1]; loc.set(n, { x: f.x + 13, y: f.y + 15 }); } else { const inc = INC_POS[o]; if (inc) loc.set(n, { x: inc[0] + 8, y: inc[1] + 6 }); } }
     for (const n of Object.keys(P.recup || {})) loc.set(n, { x: cmdPos(n)[0], y: cmdPos(n)[1], faible: true });
@@ -565,8 +623,8 @@ canvas{width:100%;height:100%;display:block}
 
   const deployer = async () => {
     const id = briefCible, who = selected, b = cibleBrief(id); if (!b || !who || busy) return;
-    busy = true; updateChoice();
-    const r = await appelSur('deployer', { id, who });
+    busy = true; updateChoice(); const flow = FLOW;
+    const r = await appelSur('deployer', { id, who }); if (flow !== FLOW) return;
     if (!r.ok || !r.resultat) { busy = false; recevoir(r); showToast(r.st === 409 ? 'Affectation refusée par le commandement — état actualisé.' : 'Liaison perdue. Réessayez.'); fermerBrief(); return; }
     fermerBrief(); const res = r.resultat;
     if (res.ok && b.principal) { const i = b.secteur - 1; F[i].n.forEach((n, j) => { if (F[i].g[j]) cartesCachees.set(n, Infinity); }); }
@@ -577,47 +635,47 @@ canvas{width:100%;height:100%;display:block}
     const portail = who === 'Lacro', dur = portail ? 1.6 : Math.min(3, Math.max(1.5, Math.hypot(cible[0] - from[0], cible[1] - from[1]) / 220));
     transits.push({ who, from, to: cible, t: clock, dur, portail });
     if (b.principal) camCible = { x: dest.x, y: dest.y, z: 1.6 };
-    await wait(dur * 1000 + 80);
+    await wait(dur * 1000 + 80); if (flow !== FLOW) return;
     loc.set(who, { x: cible[0], y: cible[1] });
     const kind = res.effet, col = '#ffffff';
     effets.push({ kind, x: b.principal ? (kind === 'bouclier' ? herosPos('Fujiwara', clock)[0] : dest.x) : b.x, y: b.principal ? (kind === 'bouclier' ? herosPos('Fujiwara', clock)[1] : dest.y) : b.y, t: clock, dur: kind === 'echec' ? 1.2 : 1.9, col, h: cible });
     son(res.ok ? 'impactLourd' : 'impactLeger');
-    await wait(res.ok ? 1700 : 1000);
+    await wait(res.ok ? 1700 : 1000); if (flow !== FLOW) return;
     if (res.ok) {
       son('reussite');
       if (b.principal) {
         const i = b.secteur - 1; resolvedVis.set(i, { t: clock, p: pos(i, clock), kind: 'ok' });
         F[i].n.forEach((n, j) => { if (F[i].g[j]) cartesCachees.set(n, clock + 3.4); });
-        setTimeout(() => { const libres = F[i].n.filter((n, j) => F[i].g[j] && P.dispo.includes(n)); dernieres = ''; cardRender(); if (libres.length) showToast('RENFORTS DISPONIBLES // ' + libres.join(' · ')); }, 3500);
+        setTimeout(() => { if (flow !== FLOW) return; const libres = F[i].n.filter((n, j) => F[i].g[j] && P.dispo.includes(n)); dernieres = ''; cardRender(); if (libres.length) showToast('RENFORTS DISPONIBLES // ' + libres.join(' · ')); }, 3500);
       } else incAnims.set(id, { x: b.x, y: b.y, t: clock });
       enAction.delete(who);
       camCible = null;
-      await result('ok', 'INTERVENTION RÉUSSIE', res.texte);
+      await result('ok', 'INTERVENTION RÉUSSIE', res.texte); if (flow !== FLOW) return;
       showToast(who + ' // ÉPUISÉ — hors rotation.');
     } else {
       son('echec');
       camCible = null;
       const back = cmdPos(who);
       transits.push({ who, from: cible, to: back, t: clock + .2, dur: 2, portail: false });
-      setTimeout(() => { loc.set(who, { x: back[0], y: back[1], faible: true }); enAction.delete(who); }, 2300);
-      await result('bad', 'INTERVENTION ÉCHOUÉE', res.texte + ' Le front reste actif. Aucun décès.');
+      setTimeout(() => { if (flow !== FLOW) return; loc.set(who, { x: back[0], y: back[1], faible: true }); enAction.delete(who); }, 2300);
+      await result('bad', 'INTERVENTION ÉCHOUÉE', res.texte + ' Le front reste actif. Aucun décès.'); if (flow !== FLOW) return;
       showToast(who + ' // RÉCUPÉRATION — ' + res.recup + ' s');
     }
     busy = false; dernieres = ''; cardRender();
   };
   const replier = async id => {
-    if (busy) return; busy = true; updateChoice();
-    const r = await appelSur('replier', { id });
+    if (busy) return; busy = true; updateChoice(); const flow = FLOW;
+    const r = await appelSur('replier', { id }); if (flow !== FLOW) return;
     fermerBrief();
     if (!r.ok || !r.resultat) { busy = false; recevoir(r); showToast('Repli refusé — état actualisé.'); return; }
     const i = r.resultat.secteur - 1;
     F[i].n.forEach((n, j) => { if (F[i].g[j]) cartesCachees.set(n, clock + 3.4); });
     recevoir(r); resolvedVis.set(i, { t: clock, p: pos(i, clock), kind: 'neutre' });
     effets.push({ kind: 'repli', x: F[i].x, y: F[i].y, t: clock, dur: 1.6 });
-    await result('neutral', 'REPLI TACTIQUE', r.resultat.texte);
+    await result('neutral', 'REPLI TACTIQUE', r.resultat.texte); if (flow !== FLOW) return;
     busy = false; dernieres = ''; cardRender();
   };
-  const ignorer = async id => { fermerBrief(); recevoir(await appelSur('ignorer', { id })); showToast('Imprévu ignoré. Aucune conséquence sur les fronts.'); };
+  const ignorer = async id => { fermerBrief(); const flow = FLOW, r = await appelSur('ignorer', { id }); if (flow !== FLOW) return; recevoir(r); showToast('Imprévu ignoré. Aucune conséquence sur les fronts.'); };
 
   /* ---------- incident UK0 ---------- */
   const noir = async ms => { if (reduit()) { $('black').style.opacity = '.55'; } else $('black').style.opacity = ''; $('black').classList.remove('hidden'); $('black').classList.add('on'); son('signalPerdu'); couper(ms / 1000); await wait(ms); $('black').classList.add('hidden'); $('black').classList.remove('on'); };
@@ -685,12 +743,23 @@ canvas{width:100%;height:100%;display:block}
     musique('', 3500); await wait(4000); if (flow !== FLOW) return;     // court silence avant la détection
     FIN.signal = true; son('ping'); camCible = { x: NASS_QG[0], y: NASS_QG[1], z: 1.5 }; showToast('SIGNATURE ÉLECTRONIQUE NON BIOLOGIQUE DÉTECTÉE');
     await wait(1600); await dire(P.textes.terminal || []); if (flow !== FLOW) return;
+    // récupération : une unité part du commandement, rejoint l'appareil et le ramène
+    FIN.recup = clock; showToast('RÉCUPÉRATION DE L’APPAREIL EN COURS'); camCible = { x: (CMD[0] + NASS_QG[0]) / 2, y: (CMD[1] + NASS_QG[1]) / 2, z: 1.05 };
+    await wait(5200); if (flow !== FLOW) return;
+    camCible = null; await acquisition(flow); if (flow !== FLOW) return;
     const r = await appelSur('terminer'); if (flow !== FLOW) return;
-    FIN.r = r; camCible = null;
+    FIN.r = r;
     $('finbig').textContent = REPLAY ? 'FIN DE LA RELECTURE' : 'RÉSISTANCE REPLIÉE';
-    $('fintxt').textContent = REPLAY ? 'L’état officiel de votre guerre n’a pas été modifié.' : 'Nouvelle entrée détectée sur le terminal : terminal_abandonne_N.sys';
-    $('finok').textContent = REPLAY ? 'QUITTER LA RELECTURE' : 'RETOUR AU TERMINAL';
+    $('fintxt').textContent = REPLAY ? 'L’état officiel de votre progression n’a pas été modifié.' : 'Nouvelle entrée détectée sur le terminal : terminal_abandonne_N.sys';
+    $('finok').textContent = 'RETOURNER AU TERMINAL';
     $('fin').classList.remove('hidden'); $('finok').focus({ preventScroll: true });
+  };
+
+  // animation centrale : OBJET RÉCUPÉRÉ — APPAREIL MYSTÉRIEUX DE NASS
+  const acquisition = async flow => {
+    const a = $('acq'); a.classList.remove('hidden', 'on'); void a.offsetWidth; a.classList.add('on'); son('acquisition');
+    await wait(reduit() ? 2600 : 4600); if (flow !== FLOW) return;
+    a.classList.add('hidden'); a.classList.remove('on');
   };
 
   /* ======================= OUVERTURE / FERMETURE ======================= */
@@ -710,6 +779,7 @@ canvas{width:100%;height:100%;display:block}
     $('shade').classList.add('hidden'); ouvert = false; cancelAnimationFrame(raf);
     inertes.forEach(e => { e.inert = false; }); inertes = [];
     U = null; FIN = null; busy = false; REPLAY = null; camCible = null; camera = { x: 500, y: 350, z: 1 };
+    clearTimeout(resultTimer); clearTimeout(toastTimer); $('toast').classList.add('hidden'); $('acq').classList.add('hidden');
     $('fin').classList.add('hidden'); $('result').classList.add('hidden'); $('markers').replaceChildren(); $('markers').dataset.k = ''; fermerBrief(); fermerPanneaux(); $('comm').classList.add('hidden'); $('uk0box').classList.add('hidden'); $('black').classList.add('hidden');
   };
   const demarrer = async (r, intro) => {
@@ -732,9 +802,9 @@ canvas{width:100%;height:100%;display:block}
     ['INITIALIZATION COMPLETE.', 'dd'], [''], ['TACTICAL COMMAND ACCESS GRANTED.', 'g'], ['AWAITING OPERATOR CONFIRMATION...', 'g'],
   ];
   let lancement = false;
-  const initialiser = async () => {
-    if (window.P3 && window.P3.programmeTactique) await window.P3.programmeTactique(LIGNES_CMD, { titre: 'TACTICAL_COMMAND.EXE', barre: 'LIAISON', bouton: 'ACCÉDER AU COMMANDEMENT TACTIQUE', finale: 5, avantFermeture: () => musique('ambiance') });
-    else musique('ambiance');
+  const initialiser = async rejeu => {
+    if (window.P3 && window.P3.programmeTactique) return window.P3.programmeTactique(LIGNES_CMD, { titre: 'TACTICAL_COMMAND.EXE', barre: 'LIAISON', bouton: 'ACCÉDER AU COMMANDEMENT TACTIQUE', finale: 5, quitter: rejeu ? 'QUITTER LA RELECTURE' : '', avantFermeture: () => musique('ambiance') });
+    musique('ambiance'); return true;
   };
   // bouton INITIALISER LA LIAISON TACTIQUE (transmission_04.txt) ; une guerre déjà commencée reprend directement
   const ouvrir = async () => {
@@ -756,8 +826,9 @@ canvas{width:100%;height:100%;display:block}
     try {
       audioInit(); monter();
       const r = await appelSur('scenario'); if (!r.ok || !r.scenario || !window.P4R) { T().toast('Relecture indisponible', '> réessaie dans un instant.'); return; }
-      await initialiser();
-      REPLAY = rejeuLocal(r.scenario); autoVus = new Set(); const vus = dlgVus; dlgVus = new Set();
+      if (!(await initialiser(true))) return;                       // sortie pendant l'initialisation
+      // nouvelle partie locale : 0/9, réserve initiale, aucun épuisé, aucun cooldown, aucun dialogue vu, UK0 non déclenché
+      REPLAY = rejeuLocal(r.scenario); autoVus = new Set(); const vus = dlgVus; dlgVus = new Set(); COM.journal = []; U = null; FIN = null;
       await demarrer(await REPLAY.appel('etat'), true); REPLAY.vus = vus;
     } finally { lancement = false; }
   };
@@ -776,6 +847,7 @@ canvas{width:100%;height:100%;display:block}
     $('oclose').onclick = () => $('opanel').classList.add('hidden');
     $('opanel').oninput = e => { const k = { vg: 'g', vm: 'm', vs: 's', vmute: 'mute' }[e.target.id]; if (k && AU()) { AU().v[k] = k === 'mute' ? e.target.checked : +e.target.value; AU().majVol(); } if (e.target.id === 'vfx') { FX = e.target.checked ? 'reduit' : 'normal'; ls.set('d_p3_fx', FX); $('console').classList.toggle('rfx', reduit()); } };
     $('bq').onclick = quitterRejeu;
+    $('bn').onclick = () => { DEVNOMS = !DEVNOMS; $('bn').setAttribute('aria-pressed', DEVNOMS); $('bn').classList.toggle('amber', DEVNOMS); };
     $('finok').onclick = async () => { const r = FIN && FIN.r; if (REPLAY) return quitterRejeu(); await fermer(); if (r && r.ok) T().apply({ ...r, ouvrir: 'a:tnass' }); };
     $('mapbox').addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); survol = [(e.clientX - b.left) * sw / (b.width || 1), (e.clientY - b.top) * sh / (b.height || 1)]; });
     $('mapbox').addEventListener('pointerleave', () => { survol = null; });

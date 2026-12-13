@@ -32,6 +32,7 @@ window.P4MIX = {
     milhouse:   { fichier: '', type: 'effet', volume: 0.55, max: 4, intervalle: 60 }, // uk0_milhouse_bart.mp3
     uk0Glitch:  { fichier: '', type: 'effet', volume: 0.4, max: 1 },             // uk0_glitch.mp3
     uk0Duel:    { fichier: '', type: 'musique', boucle: false, volume: 0.65 },   // uk0_duel.mp3
+    acquisition:{ fichier: '', type: 'effet', volume: 0.7, ducking: 0.4 },      // object_acquired.mp3 (OBJET RÉCUPÉRÉ)
     decryptage: { fichier: '', type: 'musique', boucle: true, volume: 0.35 },    // decryption_ambience.mp3 (étape suivante, à venir)
   },
 };

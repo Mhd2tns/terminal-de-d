@@ -1294,7 +1294,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   // fin de transmission_04.txt : surveillance tactique (Phase IV), puis relecture après la fin officielle
   const p4zone=()=>{const z=document.createElement('div');z.className='p3zone';
     const ic='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l6-4"/><circle cx="12" cy="12" r="4"/></svg>';
-    if(VW.p4.e==='HACK_PENDING')z.innerHTML=`<p class="p3ok">✔ Guerre des souverains — résistance repliée</p><button type="button" class="p3go" data-m="rejouer">${ic}REJOUER LA GUERRE</button>`;
+    if(VW.p4.e==='HACK_PENDING')z.innerHTML=`<p class="p3ok">✔ Guerre des souverains — résistance repliée</p><button type="button" class="p3go" data-m="rejouer">${ic}REJOUER LA GUERRE DES SOUVERAINS</button>`;
     else z.innerHTML=`<button type="button" class="p3go" data-m="ouvrir">${ic}${VW.p4.e==='WAR'?'REPRENDRE LA SURVEILLANCE TACTIQUE':'INITIALISER LA LIAISON TACTIQUE'}</button>`;
     z.onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!window.P4)return;if(b.dataset.m==='rejouer')window.P4.rejouer();else window.P4.ouvrir()};
     return z};
