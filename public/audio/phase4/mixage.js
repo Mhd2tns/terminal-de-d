@@ -37,7 +37,8 @@ window.P4MIX = {
     allumage:   { fichier: '', type: 'effet', volume: 0.5 },     // device_power_on.mp3
     codeOk:     { fichier: '', type: 'effet', volume: 0.5 },     // link_code_ok.mp3
     codeKo:     { fichier: '', type: 'effet', volume: 0.5 },     // link_code_error.mp3
-    synchro:    { fichier: '', type: 'effet', volume: 0.5 },     // link_sync.mp3
+    synchro:    { fichier: 'radio_static_codec.mp3', type: 'effet', volume: 0.5, correction: +12.0, lufs: -32.6, max: 1 },   // 4,6 s : grésillement radio pendant la synchronisation des signatures
+    appelCodec: { fichier: 'bip_bip.mp3', type: 'effet', volume: 0.45, correction: +12.0, lufs: -33.5, max: 1 },     // 20 s : bips d'appel Codec pendant l'attente de confirmation du partenaire (coupés dès que la liaison aboutit, expire ou est annulée)
     liaison:    { fichier: '', type: 'effet', volume: 0.6 },     // link_established.mp3
     moduleOk:   { fichier: '', type: 'effet', volume: 0.6 },     // module_success.mp3
     erreur:     { fichier: '', type: 'effet', volume: 0.5 },     // device_error.mp3

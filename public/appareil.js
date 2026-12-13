@@ -11,8 +11,10 @@
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
   const CSS = `
-:host{all:initial}
-*{box-sizing:border-box}
+:host{all:initial;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+*{box-sizing:border-box;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none;cursor:default}
+img,svg,image,canvas,a{-webkit-user-drag:none;user-drag:none}
+button:not([disabled]),[role=button]{cursor:pointer}
 #ov{position:fixed;inset:0;z-index:2147482990;display:grid;place-items:center;background:radial-gradient(ellipse at center,#020805e6,#000f 75%);font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark;opacity:0;transition:opacity .35s}
 #ov.on{opacity:1}
 /* ---------- coque ---------- */
@@ -98,8 +100,9 @@ canvas.nz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .codec{display:flex;align-items:center;gap:7px;letter-spacing:.1em}.codec b#cdx{font-size:1.75em;letter-spacing:.04em;font-weight:700;text-shadow:0 0 10px #8ff0a8;font-variant-numeric:tabular-nums}
 .codec .cb{display:flex;align-items:flex-end;gap:2px;height:14px}.codec .cb b{width:3px;background:rgba(143,240,168,.25)}.codec .cb b:nth-child(1){height:4px}.codec .cb b:nth-child(2){height:6px}.codec .cb b:nth-child(3){height:8px}.codec .cb b:nth-child(4){height:11px}.codec .cb b:nth-child(5){height:14px}.codec .cb b.on{background:#8ff0a8;box-shadow:0 0 4px #8ff0a8}
 .main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
-.cine,.cine *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}
-.sel,.sel *,input{user-select:text!important;-webkit-user-select:text!important}
+.code.sel,.code.sel *,input.f{user-select:text!important;-webkit-user-select:text!important;-webkit-touch-callout:default!important}
+.code.sel{cursor:text}input.f{cursor:text!important}input[type=range]{cursor:pointer}
+button *,.dlg *,.oct *{cursor:inherit!important}
 .stat{display:flex;gap:12px;align-items:center;font-size:.72em;letter-spacing:.16em;flex-wrap:wrap;min-height:18px}.stat .r{padding:0 6px;border:1px solid currentColor}.stat .ko{color:#e3c47e}.stat .mods{display:flex;gap:4px;margin-left:auto}.stat .mods i{font-style:normal;padding:0 5px;border:1px solid rgba(143,240,168,.35);opacity:.55}.stat .mods i.on{opacity:1;background:rgba(143,240,168,.12)}.stat .mods i.ok{opacity:1;color:#06140a;background:#8ff0a8}
 .zone{position:relative;min-height:0;overflow:auto;scrollbar-width:thin}
 .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 14px;border:1px solid #8ff0a8;color:#c9f7d6;font-size:.8em;letter-spacing:.16em;background:rgba(143,240,168,.08);text-shadow:0 0 6px rgba(110,240,150,.5)}
@@ -187,6 +190,9 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
     if (host) return;
     host = document.createElement('div'); host.id = 'appareil-host';
     root = host.attachShadow({ mode: 'open' }); root.innerHTML = `<style>${CSS}</style>${HTML}`;
+    const libre = e => { let t = e.composedPath()[0]; if (t && t.nodeType === 3) t = t.parentElement; return t && t.closest && t.closest('input.f, .code.sel'); };
+    root.addEventListener('dragstart', e => { if (!libre(e)) e.preventDefault(); });
+    root.addEventListener('selectstart', e => { if (!libre(e)) e.preventDefault(); });
     document.body.appendChild(host); $ = id => root.getElementById(id);
     $('bars').innerHTML = '<i></i>'.repeat(9);
     $('sl').innerHTML = [...Array(9)].map(() => `<span>${RUNES[Math.floor(Math.random() * RUNES.length)]}</span>`).join('');
@@ -274,8 +280,10 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
 
   /* ======================= LIAISON : codes temporaires ======================= */
   const ERR = { soi: 'CODE LOCAL — SAISISSEZ LA SIGNATURE DE VOTRE PARTENAIRE', inconnu: 'SIGNATURE INCONNUE OU EXPIRÉE', format: 'FORMAT ATTENDU : XXX-XXX', mien_expire: 'VOTRE SIGNATURE A EXPIRÉ — NOUVEAU CODE GÉNÉRÉ', partenaire_inéligible: 'APPAREIL DISTANT NON RECONNU', partenaire_occupé: 'SIGNATURE DISTANTE DÉJÀ ENGAGÉE DANS UNE LIAISON', session: 'LIAISON DÉJÀ ÉTABLIE', trop: 'TROP DE TENTATIVES — PATIENTEZ UNE MINUTE', en_cours: 'SYNCHRONISATION EN COURS…' };
+  let SONNERIE = null;
+  const sonnerie = on => { if (on) { if (!SONNERIE) SONNERIE = son('appelCodec'); } else if (SONNERIE) { try { SONNERIE.stop(250); } catch (_) {} SONNERIE = null; } };
   const liaison = async flow => {
-    vider(); statut('LIAISON : EN ATTENTE'); CODEC.niveau = 2;
+    sonnerie(false); vider(); statut('LIAISON : EN ATTENTE'); CODEC.niveau = 2;
     main().append(el('div', 'stat cine', '<span>LIAISON COOPÉRATIVE // DOUBLE AUTHENTIFICATION REQUISE</span>'), el('div', 'zone', `<div class="duo">
 <div class="pan"><h4 class="cine">SIGNATURE LOCALE <small>VOTRE CODE</small></h4><div class="code sel" id="lcode">··· ···</div><div class="vbar"><i id="lbar"></i></div><div class="cine" style="font-size:.78em;letter-spacing:.14em">EXPIRATION : <b id="lexp">00:30</b></div><button class="btn" id="lcopy" type="button">COPIER LE CODE</button><div class="cine" style="font-size:.7em;opacity:.7;line-height:1.5">Transmettez ce code à votre partenaire. Il est renouvelé automatiquement toutes les 30 secondes.</div></div>
 <div class="pan"><h4 class="cine">SIGNATURE DISTANTE <small>CODE DU PARTENAIRE</small></h4><input class="f" id="lin" maxlength="7" placeholder="XXX-XXX" autocomplete="off" spellcheck="false" aria-label="Code du partenaire"><button class="btn pl" id="lok" type="button">VALIDER LA LIAISON</button><div class="msg" id="lmsg" aria-live="polite"></div><button class="btn pt" id="lann" type="button" hidden>ANNULER LA DEMANDE</button></div></div>`), el('div'));
@@ -289,20 +297,20 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
       if (r.ok) {
         if (r.code !== code) { code = r.code; const c = $('lcode'); c.textContent = code; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
         exp = Date.now() + r.reste;
-        if (r.expire) { attente = false; msg('SIGNATURE EXPIRÉE — ÉCHANGEZ VOS NOUVEAUX CODES', 'err'); son('codeKo'); }
-        else if (r.attente) { attente = true; msg('SIGNATURE DISTANTE RECONNUE\nEN ATTENTE DE CONFIRMATION DU PARTENAIRE...', 'w'); }
+        if (r.expire) { attente = false; sonnerie(false); msg('SIGNATURE EXPIRÉE — ÉCHANGEZ VOS NOUVEAUX CODES', 'err'); son('codeKo'); }
+        else if (r.attente) { attente = true; sonnerie(true); msg('SIGNATURE DISTANTE RECONNUE\nEN ATTENTE DE CONFIRMATION DU PARTENAIRE...', 'w'); }
         $('lann').hidden = !attente;
       }
       POLL = setTimeout(tour, attente ? 900 : Math.min(1500, Math.max(300, exp - Date.now() + 120)));
     };
     const tic = setInterval(() => { if (flow !== FLOW || !$('lexp')) return clearInterval(tic); majTemps(); }, 250);
     $('lcopy').onclick = () => { try { navigator.clipboard.writeText(code); msg('CODE COPIÉ', 'ok'); } catch (_) {} };
-    $('lann').onclick = async () => { await appel('annuler'); attente = false; $('lann').hidden = true; msg(''); };
+    $('lann').onclick = async () => { sonnerie(false); await appel('annuler'); attente = false; $('lann').hidden = true; msg(''); };
     const valider = async () => {
       const v = $('lin').value; $('lok').disabled = true;
       const r = await appel('lier', { code: v }); $('lok').disabled = false; if (flow !== FLOW) return;
       if (r.session) { son('codeOk'); return entrerSession(r.session, flow, true); }
-      if (r.ok && r.attente) { attente = true; $('lann').hidden = false; son('codeOk'); msg('SIGNATURE DISTANTE RECONNUE\nEN ATTENTE DE CONFIRMATION DU PARTENAIRE...', 'w'); clearTimeout(POLL); POLL = setTimeout(tour, 900); return; }
+      if (r.ok && r.attente) { attente = true; $('lann').hidden = false; son('codeOk'); sonnerie(true); msg('SIGNATURE DISTANTE RECONNUE\nEN ATTENTE DE CONFIRMATION DU PARTENAIRE...', 'w'); clearTimeout(POLL); POLL = setTimeout(tour, 900); return; }
       son('codeKo'); msg(ERR[r.raison] || 'LIAISON REFUSÉE', 'err');
       if (r.raison === 'mien_expire') { clearTimeout(POLL); tour(); }
     };
@@ -346,13 +354,13 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
   const COORDS = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4', 'D1', 'D2', 'D3', 'D4'];
   let VU = { ev: 0, mod: -1, valid: '' }, rendu = '', partiDepuis = 0, envoiM1 = 0, m1Local = null;
   const entrerSession = async (s, flow, nouvelle) => {
-    clearTimeout(POLL);
+    clearTimeout(POLL); sonnerie(false);
     const cle = 'd_sync_' + s.id;
     if (nouvelle || !(() => { try { return localStorage.getItem(cle); } catch (_) { return null; } })()) { try { localStorage.setItem(cle, '1'); } catch (_) {} await poignee(flow); if (flow !== FLOW) return; }
     vider(); rendu = ''; VU = { ev: (s.ev || []).length ? s.ev[s.ev.length - 1].t : 0, mod: s.mod, valid: JSON.stringify(s.valid) }; m1Local = null;
     const top = el('div', 'stat'), zone = el('div', 'zone'), chat = el('div', 'chat');
     zone.id = 'zone'; top.id = 'sstat';
-    chat.innerHTML = `<div class="log sel" id="clog" aria-live="polite"></div><input class="f" id="cin" maxlength="160" placeholder="Message au partenaire…" autocomplete="off"><button class="btn pt" id="cok" type="button">ENVOYER</button>`;
+    chat.innerHTML = `<div class="log" id="clog" aria-live="polite"></div><input class="f" id="cin" maxlength="160" placeholder="Message au partenaire…" autocomplete="off"><button class="btn pt" id="cok" type="button">ENVOYER</button>`;
     main().append(top, zone, chat);
     const envoyer = async () => { const v = $('cin').value.trim(); if (!v) return; $('cin').value = ''; const r = await appel('act', { type: 'msg', txt: v }); if (r.session) appliquer(r.session, flow); };
     $('cok').onclick = envoyer; $('cin').onkeydown = e => { if (e.key === 'Enter') envoyer(); };
@@ -443,13 +451,13 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
       }
     } else if (s.mod === 3) {
       if (op) {
-        z.append(el('div', '', `<div class="cine stat"><span>TERMINAL INTERNE // BLOC CHIFFRÉ INTERCEPTÉ</span><span id="kst" style="margin-left:auto"></span></div><div class="cipher sel" style="margin:8px 0">${esc(s.m3.chiffre)}</div>
+        z.append(el('div', '', `<div class="cine stat"><span>TERMINAL INTERNE // BLOC CHIFFRÉ INTERCEPTÉ</span><span id="kst" style="margin-left:auto"></span></div><div class="cipher" style="margin:8px 0">${esc(s.m3.chiffre)}</div>
 <div class="duo" style="height:auto"><label class="cine" style="font-size:.74em;letter-spacing:.14em">IDENTIFIANT DE DESTINATION<input class="f" id="i1" autocomplete="off" spellcheck="false"></label><label class="cine" style="font-size:.74em;letter-spacing:.14em">IDENTIFIANT DU RELAIS<input class="f" id="i2" autocomplete="off" spellcheck="false"></label></div>
 <div style="margin-top:10px;display:flex;gap:10px;align-items:center"><button class="btn pl" id="bm3" type="button">SOUMETTRE AU NOYAU</button><span class="cine" style="font-size:.72em;opacity:.75">Le décodeur est entre les mains de l’analyste.</span></div>`));
         const go = () => act('m3', { dest: $('i1').value, relais: $('i2').value }); $('bm3').onclick = go; $('i2').onkeydown = e => { if (e.key === 'Enter') go(); };
       } else {
-        z.append(el('div', '', `<div class="cine stat"><span>DÉCODEUR // DÉCALAGE CÉSAR</span><span id="kst" style="margin-left:auto"></span></div><div class="cipher sel" style="margin:6px 0">${esc(s.m3.chiffre)}</div>
-<div class="sl3 cine"><label>DÉCALAGE<input type="range" id="kc" min="0" max="25" value="0"><b id="kv">0</b></label></div><div class="cipher sel" id="kp" style="margin:6px 0;min-height:2.6em"></div>
+        z.append(el('div', '', `<div class="cine stat"><span>DÉCODEUR // DÉCALAGE CÉSAR</span><span id="kst" style="margin-left:auto"></span></div><div class="cipher" style="margin:6px 0">${esc(s.m3.chiffre)}</div>
+<div class="sl3 cine"><label>DÉCALAGE<input type="range" id="kc" min="0" max="25" value="0"><b id="kv">0</b></label></div><div class="cipher" id="kp" style="margin:6px 0;min-height:2.6em"></div>
 <div class="cine" style="font-size:.74em;opacity:.85;line-height:1.5;margin-bottom:6px">NOTE CRYPTOGRAPHIQUE — Le décalage appliqué par l’appareil correspond à l’indice de phase extrait lors de la stabilisation du noyau.</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pl" id="bk" type="button">CONFIRMER LA CLÉ</button><button class="btn pt" id="bkp" type="button">ENVOYER L’APERÇU AU PARTENAIRE</button></div>`));
         const dec = d => s.m3.chiffre.replace(/[A-Z]/g, ch => String.fromCharCode((ch.charCodeAt(0) - 65 - d + 26) % 26 + 65));
@@ -592,7 +600,7 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
   };
   let CHR = 0;
   const fermer = async () => {
-    if (!ouvert) return; FLOW++; clearTimeout(POLL); clearInterval(CHR);
+    if (!ouvert) return; FLOW++; clearTimeout(POLL); clearInterval(CHR); sonnerie(false);
     const scr = $('scr'); if (!reduit()) { scr.classList.remove('on-anim'); scr.classList.add('off-anim'); await wait(420); }
     $('ov').classList.remove('on'); musique(''); etouffer(false); await wait(350);
     cancelAnimationFrame(raf); document.removeEventListener('keydown', touche, true);
