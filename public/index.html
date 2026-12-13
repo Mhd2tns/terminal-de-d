@@ -285,7 +285,19 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 .cln .cin b.cur{position:absolute;top:2px;margin:0}
 @media(max-width:700px){.cbody{font-size:13px}}
 .files li.lk span::before{content:"🔒 ";filter:grayscale(1) brightness(.8)}
-.files li em.nw{color:#c9f5d6;text-shadow:0 0 8px rgba(120,240,150,.6);animation:blink 1.2s steps(2) infinite}
+.files li em.nw{color:#c9f5d6;text-shadow:0 0 8px rgba(120,240,150,.6);font-size:11px;letter-spacing:.12em}
+.files li em.nw::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#8ff0b0;box-shadow:0 0 8px #8ff0b0;margin-right:7px;vertical-align:1px}
+/* explorateur : dossiers thématiques et fichiers non consultés */
+#granted .files li.dir{flex-wrap:nowrap;align-items:center;user-select:none}
+#granted .files li.dir span::before{content:"▸ ";color:#4fae6e;display:inline-block;width:1.4em;transition:transform .2s}
+#granted .files li.dir.op span::before{content:"▾ "}
+#granted .files li.dir span{font-weight:600;letter-spacing:.08em;color:#bfe8cc}
+#granted .files li.dir em{color:#7f9d89;font-size:12px}
+#granted .files li.sub{padding-left:22px;border-bottom-style:dashed;border-bottom-color:rgba(47,138,79,.25)}
+#granted .files li.neuf{box-shadow:inset 2px 0 0 #6fe39a,0 0 0 transparent;background:linear-gradient(90deg,rgba(80,220,120,.09),transparent 70%);animation:nfg 4.5s ease-in-out infinite}
+#granted .files li.dir.neuf em{color:#c9f5d6;text-shadow:0 0 8px rgba(120,240,150,.5)}
+@keyframes nfg{50%{background:linear-gradient(90deg,rgba(80,220,120,.16),transparent 75%);box-shadow:inset 2px 0 0 #9ff5bd,0 0 10px rgba(80,220,120,.12)}}
+@media(prefers-reduced-motion:reduce){#granted .files li.neuf{animation:none}}
 .files li.lk em{color:var(--red)}
 @keyframes blink{50%{opacity:.35}}
 .lkf{display:flex;gap:8px;align-items:center;margin-top:12px}
@@ -1134,6 +1146,7 @@ body.tx-on{overflow:hidden}
         <p class="ok-big">Accès autorisé</p>
         <p class="wel">Bienvenue, D.</p>
         <button type="button" class="dcbtn" id="dcbtn" hidden></button>
+        <button type="button" class="dcbtn appbtn" id="appbtn" hidden></button>
         <ul class="files" id="gfiles"></ul>
         <p class="pcnote">&gt; certains fragments ne s'affichent que sur ordinateur.</p>
         <div class="cmdw" id="cmdw" role="region" aria-label="invite de commandes">
@@ -1279,11 +1292,21 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   replay(screen,'glitch');await wait(500);replay(document.body,'striking');
   $('vault').hidden=true;$('granted').hidden=false;
   let SEEN=null;try{SEEN=JSON.parse(localStorage.getItem('d_seen')||'null')}catch(e){}
-  let first=!SEEN;SEEN=new Set(SEEN||[]);
+  SEEN=new Set(SEEN||[]);   // historique existant conservé ; sans historique, rien n'est marqué comme lu
   const markSeen=id=>{SEEN.add(id);try{localStorage.setItem('d_seen',JSON.stringify([...SEEN]))}catch(e){}};
-  const renderList=()=>{const all=[...VW.files,...(VW.archives||[])];if(first){all.forEach(d=>SEEN.add(d.id));first=false}
-    $('gfiles').innerHTML=all.map(f=>`<li data-f="${esc(f.id)}"${f.lock?' class="lk"':''}><span>${esc(f.n)}</span>${f.lock?'<em>verrouillé</em>':SEEN.has(f.id)?'<em>ouvrir</em>':'<em class="nw">nouveau</em>'}</li>`).join('');
-    try{localStorage.setItem('d_seen',JSON.stringify([...SEEN]))}catch(e){}};
+  // dossiers thématiques (identifiants stables) ; un fichier inconnu va dans FICHIERS SYSTÈME
+  const DOSSIERS=[['tx','Transmissions'],['ad','Archives de D.'],['ci','Communications interceptées'],['sy','Fichiers système']];
+  const CLASSE={f1:'tx','a:phase3':'tx','a:trans04':'tx',f0:'ad',f2:'ad',f4:'ad','a:domination':'ad','a:comm03':'ci'};
+  const classe=f=>CLASSE[f.id]||(/^t:|^a:trans|^a:transmission/.test(f.id)||/^transmission/i.test(f.n)?'tx':/^a:comm/.test(f.id)||/communication|interception|rapport/i.test(f.n)?'ci':'sy');
+  const CACHES=new Set(['a:tnass']);          // présentés comme objet indépendant (APPAREIL ABANDONNÉ)
+  let OUVERTS=new Set();try{OUVERTS=new Set(JSON.parse(sessionStorage.getItem('d_dirs')||'[]'))}catch(e){}
+  const neuf=f=>!f.lock&&!SEEN.has(f.id);
+  const renderList=()=>{const all=[...VW.files,...(VW.archives||[])].filter(f=>!CACHES.has(f.id));
+    const li=f=>`<li data-f="${esc(f.id)}" class="sub${f.lock?' lk':''}${neuf(f)?' neuf':''}"><span>${esc(f.n)}</span>${f.lock?'<em>verrouillé</em>':SEEN.has(f.id)?'<em>ouvrir</em>':'<em class="nw">nouveau</em>'}</li>`;
+    $('gfiles').innerHTML=DOSSIERS.map(([k,nom])=>{const l=all.filter(f=>classe(f)===k);if(!l.length)return'';   // un dossier vide n'est jamais affiché
+      const n=l.filter(neuf).length,op=OUVERTS.has(k);
+      return `<li class="dir${op?' op':''}${n?' neuf':''}" data-d="${k}" role="button" aria-expanded="${op}"><span>${esc(nom.toUpperCase())}</span><em>${n?n+' NOUVEAU'+(n>1?'X':''):l.length+' fichier'+(l.length>1?'s':'')}</em></li>`+(op?l.map(li).join(''):'')}).join('');
+    appsync()};
   renderList();
   const renderBody=(f,d)=>{
     if(f.list){d.innerHTML=`<div class="fhd">&gt; ${esc(f.n)}<br>&gt; ${f.list.length} sujets répertoriés. sélectionne un dossier.</div>`+f.list.map((x,i)=>`<div class="fid${x.f?' fid-f':/nécessaire/i.test(x.s)?'':' hot'}${x.r?' red':''}"><button type="button" data-x="${i}"><span>${esc(x.n)}</span><small>${esc(x.e)}</small></button><div class="fd" hidden><em>${esc(x.s)}</em><q>${esc(x.h)}</q><p>${esc(x.t)}</p></div></div>`).join('');
@@ -1355,7 +1378,10 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
       bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up)});
   };
   addEventListener('keydown',e=>{if(e.key==='Escape'){const ws=[...document.querySelectorAll('.win')];const t=ws.find(x=>x.classList.contains('on'))||ws.pop();if(t)t.querySelector('.d1').click()}});
-  $('gfiles').onclick=ev=>{const li=ev.target.closest('li');if(!li)return;openWin(li.dataset.f)};
+  $('gfiles').onclick=ev=>{const li=ev.target.closest('li');if(!li)return;
+    if(li.dataset.d){const k=li.dataset.d;OUVERTS.has(k)?OUVERTS.delete(k):OUVERTS.add(k);try{sessionStorage.setItem('d_dirs',JSON.stringify([...OUVERTS]))}catch(e){}renderList();return}
+    openWin(li.dataset.f)};
+  $('gfiles').onkeydown=ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.closest('li.dir')){ev.preventDefault();ev.target.closest('li.dir').click()}};
   /* ---------- archives verrouillées ---------- */
   const renderLock=(f,d)=>{d.innerHTML=`<div>&gt; ${esc(f.n)}\n&gt; archive confidentielle verrouillée.</div>`+(f.code?`<form class="lkf" autocomplete="off"><span>&gt; code :</span><input maxlength="80" spellcheck="false" autocapitalize="off" aria-label="code"><button>ouvrir</button></form><div class="lkout"></div>`:`<div style="color:var(--dim);margin-top:8px">&gt; accès réservé.</div>`);
     const fm=d.querySelector('.lkf');if(!fm)return;const inp=fm.querySelector('input');
@@ -1591,9 +1617,15 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     document.body.appendChild(o);o.querySelector('.go').onclick=()=>{o.remove();openApp()};o.querySelector('.ret').onclick=()=>o.remove();o.querySelector('.go').focus()};
   const icoDossier='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6l2 2h10v11H3z" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="12.5" width="5" height="4" rx=".6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 12.5v-1.2a1.5 1.5 0 0 1 3 0v1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   /* ---------- bouton permanent ---------- */
+  function appsync(){const b=$('appbtn');const ok=!!(VW.p4&&VW.p4.e&&VW.p4.e!=='NOT_STARTED'&&VW.p4.e!=='WAR');b.hidden=!ok;if(!ok)return;
+    const vu=SEEN.has('x:appareil');b.classList.toggle('neuf',!vu);const em=b.querySelector('em');if(em)em.hidden=vu}
   const p2sync=()=>{const b=$('dcbtn');const dc=!!(VW.p2&&VW.p2.dc);b.hidden=!dc;if(!dc)return;
     let vu=false;try{vu=localStorage.getItem('d_dcvu')==='1'}catch(e){}b.classList.toggle('neuf',!vu);b.querySelector('em').hidden=vu};
   $('dcbtn').innerHTML=icoDossier+'<span>Dossiers confidentiels</span><em>nouveau</em>';
+  // APPAREIL ABANDONNÉ : objet indépendant, après la récupération officielle de l'appareil (fin de la Phase IV)
+  $('appbtn').innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="7.5" width="11" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 21h10M9 18.5v2.5M15 18.5v2.5" stroke="currentColor" stroke-width="1.4"/></svg><span>Appareil abandonné</span><em>nouveau</em>';
+  appsync();
+  $('appbtn').onclick=()=>{markSeen('x:appareil');appsync();if(window.APPAREIL)window.APPAREIL.ouvrir(VW.p4||{})};
   $('dcbtn').onclick=()=>openApp();
   /* ---------- application ---------- */
   const openApp=async()=>{try{localStorage.setItem('d_dcvu','1')}catch(e){}p2sync();
@@ -1822,5 +1854,6 @@ form.addEventListener('submit',async e=>{
 <script src="/api/p4e" defer></script>
 <script src="audio/phase4/mixage.js" defer></script>
 <script src="p4.js" defer></script>
+<script src="appareil.js" defer></script>
 </body>
 </html>

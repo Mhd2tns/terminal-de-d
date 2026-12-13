@@ -750,7 +750,7 @@ canvas{width:100%;height:100%;display:block}
     const r = await appelSur('terminer'); if (flow !== FLOW) return;
     FIN.r = r;
     $('finbig').textContent = REPLAY ? 'FIN DE LA RELECTURE' : 'RÉSISTANCE REPLIÉE';
-    $('fintxt').textContent = REPLAY ? 'L’état officiel de votre progression n’a pas été modifié.' : 'Nouvelle entrée détectée sur le terminal : terminal_abandonne_N.sys';
+    $('fintxt').textContent = REPLAY ? 'L’état officiel de votre progression n’a pas été modifié.' : 'L’appareil abandonné de Nass est désormais accessible depuis le terminal.';
     $('finok').textContent = 'RETOURNER AU TERMINAL';
     $('fin').classList.remove('hidden'); $('finok').focus({ preventScroll: true });
   };
@@ -848,7 +848,7 @@ canvas{width:100%;height:100%;display:block}
     $('opanel').oninput = e => { const k = { vg: 'g', vm: 'm', vs: 's', vmute: 'mute' }[e.target.id]; if (k && AU()) { AU().v[k] = k === 'mute' ? e.target.checked : +e.target.value; AU().majVol(); } if (e.target.id === 'vfx') { FX = e.target.checked ? 'reduit' : 'normal'; ls.set('d_p3_fx', FX); $('console').classList.toggle('rfx', reduit()); } };
     $('bq').onclick = quitterRejeu;
     $('bn').onclick = () => { DEVNOMS = !DEVNOMS; $('bn').setAttribute('aria-pressed', DEVNOMS); $('bn').classList.toggle('amber', DEVNOMS); };
-    $('finok').onclick = async () => { const r = FIN && FIN.r; if (REPLAY) return quitterRejeu(); await fermer(); if (r && r.ok) T().apply({ ...r, ouvrir: 'a:tnass' }); };
+    $('finok').onclick = async () => { const r = FIN && FIN.r; if (REPLAY) return quitterRejeu(); await fermer(); if (r && r.ok) { T().apply(r); setTimeout(() => { if (window.APPAREIL) window.APPAREIL.ouvrir(r.p4 || {}); }, 600); } };
     $('mapbox').addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); survol = [(e.clientX - b.left) * sw / (b.width || 1), (e.clientY - b.top) * sh / (b.height || 1)]; });
     $('mapbox').addEventListener('pointerleave', () => { survol = null; });
     root.addEventListener('pointerdown', () => audioInit(), true);
