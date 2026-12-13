@@ -89,7 +89,16 @@ module.exports = {
       nom: 'transmission_04.txt',
       cache: true,                   // ouvert avec le fragment III
       // ⟪…⟫ : statut affiché avec une lueur pulsante
-      contenu: { t: "TRANSMISSION N°04\nOBJET : SUSPENSION TEMPORAIRE DES OPÉRATIONS\n\nVotre intervention a permis de rétablir mon autorité sur le terminal.\n\nCependant, les dernières déclarations de notre cher souverain nécessitent quelques investigations supplémentaires.\n\nIl semblerait que certains événements aient échappé à ma surveillance.\n\nJe compte personnellement y remédier.\n\nDans l'immédiat, aucune nouvelle opération ne vous sera confiée. Il est inutile de poursuivre vos recherches avant de recevoir mes prochaines directives.\n\nLes deux dernières étapes de l'opération OVERRIDE vous seront communiquées le 13 décembre.\n\nProfitez de ce répit. Vous n'en aurez bientôt plus le loisir.\n\n— D.\n\nSTATUT : ⟪EN ATTENTE DE NOUVELLES DIRECTIVES⟫\nPROCHAINE TRANSMISSION : 13/12/2026" },
+      // Phase IV : le texte d'attente est remplacé par la transmission active à l'ouverture officielle
+      // (date et texte : api/_lib/phase4/scenario.js). Le bouton de la surveillance tactique s'affiche alors.
+      get contenu() { const P4 = require('./phase4/etat'); return P4.ouverte() ? { t: P4.SC.TRANSMISSION } : this.attente; },
+      attente: { t: "TRANSMISSION N°04\nOBJET : SUSPENSION TEMPORAIRE DES OPÉRATIONS\n\nVotre intervention a permis de rétablir mon autorité sur le terminal.\n\nCependant, les dernières déclarations de notre cher souverain nécessitent quelques investigations supplémentaires.\n\nIl semblerait que certains événements aient échappé à ma surveillance.\n\nJe compte personnellement y remédier.\n\nDans l'immédiat, aucune nouvelle opération ne vous sera confiée. Il est inutile de poursuivre vos recherches avant de recevoir mes prochaines directives.\n\nLes deux dernières étapes de l'opération OVERRIDE vous seront communiquées le 13 décembre.\n\nProfitez de ce répit. Vous n'en aurez bientôt plus le loisir.\n\n— D.\n\nSTATUT : ⟪EN ATTENTE DE NOUVELLES DIRECTIVES⟫\nPROCHAINE TRANSMISSION : 13/12/2026" },
+    },
+    {
+      id: 'tnass',
+      nom: 'terminal_abandonne_N.sys',
+      cache: true,                   // détecté à la fin de la guerre (Phase IV) — piratage à venir, aucun fragment ici
+      contenu: { t: "SIGNATURE ÉLECTRONIQUE NON BIOLOGIQUE\nORIGINE : TERRE-001 — POSITION DE COMMANDEMENT ABANDONNÉE\nPROPRIÉTAIRE PRÉSUMÉ : NASS\n\nLIAISON : ÉTABLIE\nACCÈS : ⟪VERROUILLÉ⟫\n\nPROTOCOLE D'INTRUSION : EN ATTENTE DE DIRECTIVES" },
     },
   ],
 

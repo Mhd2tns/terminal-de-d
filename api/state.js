@@ -4,6 +4,7 @@ const S = require('./_lib/secret');
 const B = require('./_lib/badge');
 const E = require('./_lib/engine');
 const P3S = require('./_lib/phase3/etat');
+const P4S = require('./_lib/phase4/etat');
 const { limited, body, send } = require('./_lib/guard');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false });
@@ -13,5 +14,6 @@ module.exports = async (req, res) => {
   await E.finish(b);
   const st = await P3S.charger(b);
   P3S.finaliser(b, st);
+  if (b.fr.includes('III')) await P4S.charger(b);
   send(res, 200, { ok: true, parts: S.parts, decoys: S.decoys, ...E.view(b), badge: B.seal(b) });
 };

@@ -1285,7 +1285,15 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     if(f.list){d.innerHTML=`<div class="fhd">&gt; ${esc(f.n)}<br>&gt; ${f.list.length} sujets répertoriés. sélectionne un dossier.</div>`+f.list.map((x,i)=>`<div class="fid${x.f?' fid-f':/nécessaire/i.test(x.s)?'':' hot'}${x.r?' red':''}"><button type="button" data-x="${i}"><span>${esc(x.n)}</span><small>${esc(x.e)}</small></button><div class="fd" hidden><em>${esc(x.s)}</em><q>${esc(x.h)}</q><p>${esc(x.t)}</p></div></div>`).join('');
       d.onclick=e2=>{const bt=e2.target.closest('button[data-x]');if(!bt)return;const fd=bt.nextElementSibling;fd.hidden=!fd.hidden;bt.classList.toggle('op',!fd.hidden)}}
     else{d.innerHTML=esc('> '+f.n+'\n\n'+f.t).replace(/⟦([^⟧]{1,80})⟧/g,'<span class="hl">$1</span>').replace(/⟪([^⟫]{1,80})⟫/g,'<span class="pulse">$1</span>');
-      if(f.id==='a:phase3'&&VW.p3){if(!VW.p3.lu&&window.P3)window.P3.lu();d.appendChild(p3zone())}}};
+      if(f.id==='a:phase3'&&VW.p3){if(!VW.p3.lu&&window.P3)window.P3.lu();d.appendChild(p3zone())}
+      if(f.id==='a:trans04'&&VW.p4&&VW.p4.ouverte)d.appendChild(p4zone())}};
+  // fin de transmission_04.txt : surveillance tactique (Phase IV), puis relecture après la fin officielle
+  const p4zone=()=>{const z=document.createElement('div');z.className='p3zone';
+    const ic='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l6-4"/><circle cx="12" cy="12" r="4"/></svg>';
+    if(VW.p4.e==='HACK_PENDING')z.innerHTML=`<p class="p3ok">✔ Guerre des souverains — résistance repliée</p><button type="button" class="p3go" data-m="rejouer">${ic}REJOUER LA GUERRE</button>`;
+    else z.innerHTML=`<button type="button" class="p3go" data-m="ouvrir">${ic}${VW.p4.e==='WAR'?'REPRENDRE LA SURVEILLANCE TACTIQUE':'OUVRIR LA SURVEILLANCE TACTIQUE'}</button>`;
+    z.onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!window.P4)return;if(b.dataset.m==='rejouer')window.P4.rejouer();else window.P4.ouvrir()};
+    return z};
   // fin de transmission_03.txt : lancement du protocole ANCRAGE, puis relecture après la réussite
   const p3zone=()=>{const z=document.createElement('div');z.className='p3zone';
     const ic='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.5 6.5a8 8 0 1 0 11 0"/></svg>';
@@ -1798,6 +1806,7 @@ form.addEventListener('submit',async e=>{
   const H=document.documentElement;
   if(r.ok&&r.p3&&r.p3.verrou){H.classList.add('p3-lock','p3-boot');try{localStorage.setItem('d_p3_lock','1')}catch(e){}if(window.P3)window.P3.reprendre(r);else window.P3_ATTENTE=r}
   else{H.classList.remove('p3-lock','p3-boot');try{localStorage.removeItem('d_p3_lock')}catch(e){}}
+  if(r.ok&&r.p4&&r.p4.e==='WAR'&&!(r.p3&&r.p3.verrou)){if(window.P4)window.P4.reprendre();else window.P4_ATTENTE=1}
   if(r.ok){log.hidden=true;form.hidden=true;fill([...r.parts,...r.decoys]);SEL=[...r.parts];document.querySelectorAll('.orb').forEach(o=>{if(r.parts.includes(o.querySelector('b').dataset.t))o.classList.add('got')});step=NP;dots();openGranted(r);return}
   if(r.st===401){try{localStorage.removeItem('d_badge')}catch(e){}BADGE=''}}
  for(const [t,c] of boot){await typeLine(t,c);await wait(260)}form.hidden=false;if(matchMedia('(pointer:fine)').matches)pw.focus({preventScroll:true})})();
@@ -1806,5 +1815,8 @@ form.addEventListener('submit',async e=>{
 <script src="/api/p3e" defer></script>
 <script src="audio/phase3/mixage.js" defer></script>
 <script src="p3.js" defer></script>
+<script src="/api/p4e" defer></script>
+<script src="audio/phase4/mixage.js" defer></script>
+<script src="p4.js" defer></script>
 </body>
 </html>
