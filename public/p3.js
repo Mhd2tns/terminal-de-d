@@ -239,11 +239,24 @@ button{font-family:inherit}
     r(AUD.general, AUD.v.mute ? 0 : AUD.v.g); r(AUD.busM, AUD.v.m); r(AUD.busS, AUD.v.s);
   };
   const majVol = () => { ls.set('d_p3_vol', JSON.stringify(AUD.v)); appliquerVol(false); };
+  const url = S => S.fichier.includes('/') ? S.fichier : 'audio/phase3/' + S.fichier;
+  // flux : pistes longues (OST de 30 min…) lues par un élément audio branché sur le même mixage,
+  // sans être décodées entièrement en mémoire
+  const FLUX = { buf: 'flux' };
+  const lecteur = (n, S, boucle) => {
+    const c = ctx(); if (!c) return null;
+    const el = new Audio(); el.src = url(S); el.preload = 'auto'; el.loop = !!boucle; el.crossOrigin = 'anonymous';
+    let src; try { src = c.createMediaElementSource(el); } catch (_) { return null; }
+    const g = c.createGain(); g.gain.value = 0; src.connect(g).connect(S.type === 'musique' ? AUD.busM : AUD.busS);
+    const p = el.play(); if (p && p.catch) p.catch(() => {});
+    return { el, g, arreter: d => { setTimeout(() => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (_) {} }, d); } };
+  };
   const charger = n => {
     const S = reglage(n); if (!S || !S.fichier) return Promise.resolve(null);
+    if (S.flux) return Promise.resolve(FLUX);
     if (AUD.buf[n] !== undefined) return AUD.buf[n];
     const c = ctx(); if (!c) return Promise.resolve(null);
-    return (AUD.buf[n] = fetch(S.fichier.includes('/') ? S.fichier : 'audio/phase3/' + S.fichier).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw 0; return r.arrayBuffer(); })
+    return (AUD.buf[n] = fetch(url(S)).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw 0; return r.arrayBuffer(); })
       .then(a => new Promise((ok, ko) => c.decodeAudioData(a, ok, ko))).then(buf => { if (S.correction === 'auto') AUD.corr[n] = estimer(buf); return (AUD.pret[n] = buf); }).catch(() => null));
   };
   // correction automatique (fichiers ajoutés plus tard) : sonie estimée sur l'énergie moyenne du fichier,
@@ -274,6 +287,18 @@ button{font-family:inherit}
     const c = ctx(); if (!c) return null;
     const now = performance.now();
     if ((AUD.last[n] !== undefined && now - AUD.last[n] < (S.intervalle || 0)) || (AUD.actifs[n] || 0) >= (S.max || 1)) return null;
+    if (S.flux) {                                                         // effet long lu en flux
+      const L = lecteur(n, S, o.boucle); if (!L) return null;
+      AUD.last[n] = now; AUD.actifs[n] = (AUD.actifs[n] || 0) + 1; let fini = false;
+      const cible = (S.volume ?? 1) * dB(correction(n)) * (o.vol ?? 1);
+      L.g.gain.setTargetAtTime(cible, c.currentTime, o.fondu || 0.02);
+      const h = { stop: (ms = 120) => { if (fini) return; fini = true; AUD.actifs[n]--; AUD.inst[n].delete(h); BOUCLES.delete(h); L.g.gain.setTargetAtTime(0, c.currentTime, ms / 3000); L.arreter(ms + 60); } };
+      L.el.onended = () => h.stop(10);
+      (AUD.inst[n] = AUD.inst[n] || new Set()).add(h); if (o.boucle) BOUCLES.add(h);
+      const coupe = o.duree || S.coupure; if (coupe) setTimeout(() => h.stop(900), coupe * 1000);
+      if (S.ducking) ducker(S.ducking, Math.min(coupe || 3, 3));
+      return h;
+    }
     const buf = AUD.pret[n];
     if (!buf) { charger(n); return null; }                                // pas encore décodé : ignoré plutôt que joué en retard
     // canal exclusif (dégâts / soins) : le son précédent du groupe est coupé net, jamais de superposition
@@ -333,8 +358,16 @@ button{font-family:inherit}
     const c = AUD.ctx, t = c.currentTime, d = ms / 1000;
     const old = AUD.music; AUD.music = null; AUD.musicNom = n;
     const jeton = (AUD.jetonMusique = (AUD.jetonMusique || 0) + 1);
-    if (old) { const g = old.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + d); try { old.src.stop(t + d + 0.05); } catch (_) {} }
+    if (old) { const g = old.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + d); if (old.L) old.L.arreter(d * 1000 + 80); else try { old.src.stop(t + d + 0.05); } catch (_) {} }
     const S = reglage(n); if (!n || !S || !S.fichier) return;
+    if (S.flux) {                                                          // OST longue : lue en flux
+      const L = lecteur(n, S, S.boucle !== false); if (!L) return;
+      const cible = (S.volume ?? 1) * dB(correction(n));
+      const m = AUD.music = { L, g: L.g, cible, niv: niveau, src: { stop: w => L.arreter(Math.max(0, ((w || 0) - AUD.ctx.currentTime) * 1000)) } };
+      L.el.onended = () => { if (AUD.music === m) AUD.music = null; };
+      L.g.gain.setValueAtTime(0, t); L.g.gain.linearRampToValueAtTime(cible * niveau, t + d);
+      return;
+    }
     Promise.resolve(charger(n)).then(buf => {
       if (!buf || AUD.musicNom !== n || AUD.music || jeton !== AUD.jetonMusique) return;
       const t2 = c.currentTime, reste = old ? Math.max(0.3, d - (t2 - t)) : d;   // la montée finit avec la descente de l'ancienne

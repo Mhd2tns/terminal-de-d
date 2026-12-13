@@ -116,7 +116,7 @@ canvas{width:100%;height:100%;display:block}
 #acq .t2{font-size:clamp(11px,1.2vw,14px);letter-spacing:.3em;color:#a6d8b0;opacity:0}
 #acq.on .obj b{animation:acqo 1.1s cubic-bezier(.2,.8,.2,1) both}
 #acq.on .obj i{animation:acqr 2.2s ease-out infinite}#acq.on .obj i:nth-child(2){animation-delay:.6s}#acq.on .obj i:nth-child(3){animation-delay:1.2s}
-#acq.on .t1{animation:acqt .7s .9s ease both}#acq.on .t2{animation:acqt .7s 1.5s ease both}
+#acq .t3{font-size:11px;letter-spacing:.25em;line-height:1.9;color:#8fb898;opacity:0}#acq.on .t1{animation:acqt .7s .9s ease both}#acq.on .t2{animation:acqt .7s 1.5s ease both}#acq.on .t3{animation:acqt .7s 2.2s ease both}
 @keyframes acqo{0%{transform:scale(.2) rotate(45deg);opacity:0;filter:brightness(3)}60%{transform:scale(1.15) rotate(0)}100%{transform:none;opacity:1}}
 @keyframes acqr{0%{transform:scale(.3);opacity:.8}100%{transform:scale(1.6);opacity:0}}
 @keyframes acqt{from{opacity:0;transform:translateY(6px);letter-spacing:.4em}to{opacity:1;transform:none}}
@@ -141,7 +141,7 @@ canvas{width:100%;height:100%;display:block}
 <div class="panel hidden" id="jpanel"><h3>JOURNAL DES COMMUNICATIONS</h3><div class="jl" id="jl"></div><div class="prow"><button class="small" id="jprev">◂</button><span id="jpg"></span><button class="small" id="jnext">▸</button><button class="small" id="jclose">FERMER</button></div></div>
 <div class="panel hidden" id="opanel"><h3>RÉGLAGES</h3><div class="opt"><label for="vg">Volume général</label><input id="vg" type="range" min="0" max="1" step=".05"><label for="vm">Musique</label><input id="vm" type="range" min="0" max="1" step=".05"><label for="vs">Effets</label><input id="vs" type="range" min="0" max="1" step=".05"><label for="vmute">Couper le son</label><input id="vmute" type="checkbox"><label for="vfx">Effets réduits</label><input id="vfx" type="checkbox"></div><div class="prow"><span></span><button class="small" id="oclose">FERMER</button></div></div>
 <div class="panel hidden" id="fin"><h3 id="fintitle">SURVEILLANCE TERMINÉE // TERRE-001</h3><div class="big" id="finbig"></div><p id="fintxt" style="line-height:1.6;margin:0"></p><div class="prow"><span></span><button class="primary" id="finok">RETOUR AU TERMINAL</button></div></div>
-<div id="acq" class="hidden"><div class="box"><div class="obj"><i></i><i></i><i></i><b></b></div><div class="t1">OBJET RÉCUPÉRÉ</div><div class="t2">APPAREIL MYSTÉRIEUX DE NASS</div></div></div><div id="black" class="hidden"></div><div class="crt"></div></main></div>`;
+<div id="acq" class="hidden"><div class="box"><div class="obj"><i></i><i></i><i></i><b></b></div><div class="t1">OBJET RÉCUPÉRÉ</div><div class="t2">APPAREIL MYSTÉRIEUX DE NASS</div><div class="t3">ORIGINE : TERRE-001<br>STATUT : VERROUILLÉ</div></div></div><div id="black" class="hidden"></div><div class="crt"></div></main></div>`;
 
   let host, root, $, cv, c;
   const monter = () => {
@@ -706,15 +706,15 @@ canvas{width:100%;height:100%;display:block}
   const lancerUk0 = async () => {
     if (U && !U.fini) return; const flow = FLOW; fermerBrief(); fermerPanneaux();
     U = { d: -99, t0: clock, nass: false, tremble: true, pause: true, secousse: 0 };
-    etouffer(true); son('inconnu'); son('glitch');
+    etouffer(true); const signal = son('inconnu'); son('glitch');
     camCible = { x: UK.x, y: UK.y, z: 1.8 }; showToast('! ANOMALIE MULTIVERSELLE DÉTECTÉE');
     await wait(1800); camCible = null; if (flow !== FLOW) return;
     U.nass = true;                                            // Nass apparaît à sa position et y reste pendant la transmission
-    await transmission(flow); etouffer(false); if (flow !== FLOW) return;
+    await transmission(flow); etouffer(false); if (signal) signal.stop(1800); if (flow !== FLOW) return;
     await dire((P.textes && P.textes.uk0) || []); if (flow !== FLOW) return;
     // évacuation du périmètre puis déplacement de Nass (3,6 s), duel, brouillage
     etouffer(false); U.tremble = false; U.d = -3.6; U.pause = false; camCible = { x: UK.x, y: UK.y, z: 1.45 };
-    musique('uk0Duel');            // OST du duel si fournie (fondu enchaîné), sinon l'OST de guerre continue
+    son('uk0Duel');                // uk0_duel.mp3 (6,6 s) : effet de lancement du duel ; l'OST de guerre continue
     while (U.d < 25 && flow === FLOW) { U.secousse = U.d > 10 && U.d < 23 ? 1 : U.d > 21 ? 1.5 : 0; await wait(100); }
     U.secousse = 0; camCible = null; if (flow !== FLOW) return;
     await noir(600);
@@ -735,7 +735,7 @@ canvas{width:100%;height:100%;display:block}
   /* ---------- fin de la guerre ---------- */
   const lancerFin = async () => {
     if (FIN) return; const flow = FLOW; fermerBrief(); fermerPanneaux(); FIN = {};
-    if (existe('retraite')) musique('retraite'); else musique('', 6000);    // l'OST décroît jusqu'à l'arrêt
+    son('retraite'); musique('', 6000);    // effet de retraite ; l'OST décroît jusqu'à l'arrêt
     await dire(P.textes.retraite || []); if (flow !== FLOW) return;
     FIN.retraite = clock; await wait(3400); if (flow !== FLOW) return;
     $('count').textContent = '00 FRONT ACTIF';
@@ -749,6 +749,8 @@ canvas{width:100%;height:100%;display:block}
     camCible = null; await acquisition(flow); if (flow !== FLOW) return;
     const r = await appelSur('terminer'); if (flow !== FLOW) return;
     FIN.r = r;
+    // partie officielle : à la fin de l'animation, l'appareil s'ouvre directement (dialogue de D., liaison coopérative)
+    if (!REPLAY) { await fermer(); if (r && r.ok) { T().apply(r); setTimeout(() => { if (window.APPAREIL) window.APPAREIL.ouvrir(); }, 500); } return; }
     $('finbig').textContent = REPLAY ? 'FIN DE LA RELECTURE' : 'RÉSISTANCE REPLIÉE';
     $('fintxt').textContent = REPLAY ? 'L’état officiel de votre progression n’a pas été modifié.' : 'L’appareil abandonné de Nass est désormais accessible depuis le terminal.';
     $('finok').textContent = 'RETOURNER AU TERMINAL';
@@ -758,7 +760,7 @@ canvas{width:100%;height:100%;display:block}
   // animation centrale : OBJET RÉCUPÉRÉ — APPAREIL MYSTÉRIEUX DE NASS
   const acquisition = async flow => {
     const a = $('acq'); a.classList.remove('hidden', 'on'); void a.offsetWidth; a.classList.add('on'); son('acquisition');
-    await wait(reduit() ? 2600 : 4600); if (flow !== FLOW) return;
+    await wait(reduit() ? 3000 : 5400); if (flow !== FLOW) return;
     a.classList.add('hidden'); a.classList.remove('on');
   };
 

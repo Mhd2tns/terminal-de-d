@@ -95,6 +95,65 @@ canvas.nz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .mod.wait .st{color:#e3c47e;animation:ld 2.4s steps(2) infinite}
 .mod.full{grid-column:1/-1}
 .cur{display:inline-block;width:.6em;height:1em;background:#8ff0a8;vertical-align:-2px;animation:ld 1s steps(2) infinite}
+.codec{display:flex;align-items:center;gap:7px;letter-spacing:.1em}.codec b#cdx{font-size:1.75em;letter-spacing:.04em;font-weight:700;text-shadow:0 0 10px #8ff0a8;font-variant-numeric:tabular-nums}
+.codec .cb{display:flex;align-items:flex-end;gap:2px;height:14px}.codec .cb b{width:3px;background:rgba(143,240,168,.25)}.codec .cb b:nth-child(1){height:4px}.codec .cb b:nth-child(2){height:6px}.codec .cb b:nth-child(3){height:8px}.codec .cb b:nth-child(4){height:11px}.codec .cb b:nth-child(5){height:14px}.codec .cb b.on{background:#8ff0a8;box-shadow:0 0 4px #8ff0a8}
+.main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+.cine,.cine *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}
+.sel,.sel *,input{user-select:text!important;-webkit-user-select:text!important}
+.stat{display:flex;gap:12px;align-items:center;font-size:.72em;letter-spacing:.16em;flex-wrap:wrap;min-height:18px}.stat .r{padding:0 6px;border:1px solid currentColor}.stat .ko{color:#e3c47e}.stat .mods{display:flex;gap:4px;margin-left:auto}.stat .mods i{font-style:normal;padding:0 5px;border:1px solid rgba(143,240,168,.35);opacity:.55}.stat .mods i.on{opacity:1;background:rgba(143,240,168,.12)}.stat .mods i.ok{opacity:1;color:#06140a;background:#8ff0a8}
+.zone{position:relative;min-height:0;overflow:auto;scrollbar-width:thin}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 14px;border:1px solid #8ff0a8;color:#c9f7d6;font-size:.8em;letter-spacing:.16em;background:rgba(143,240,168,.08);text-shadow:0 0 6px rgba(110,240,150,.5)}
+.btn:hover,.btn:focus-visible{background:rgba(143,240,168,.2)}.btn[disabled]{opacity:.35;cursor:not-allowed}.btn.pl{background:rgba(143,240,168,.22)}.btn.pt{padding:3px 8px;font-size:.68em}
+input.f{all:unset;box-sizing:border-box;border:1px solid rgba(143,240,168,.55);background:rgba(0,20,8,.6);padding:7px 10px;font:inherit;color:#d6ffe0;letter-spacing:.2em;text-transform:uppercase;caret-color:#8ff0a8;width:100%}
+input.f:focus{border-color:#c9f7d6;box-shadow:0 0 8px rgba(143,240,168,.4)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.pan{position:relative;border:1px solid rgba(143,240,168,.45);padding:12px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(rgba(143,240,168,.05),transparent);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);min-height:0}
+.pan h4{margin:0;font-size:.74em;letter-spacing:.24em;color:#c9f7d6;display:flex;justify-content:space-between}
+.code{font-size:clamp(26px,3.4vw,40px);letter-spacing:.18em;font-weight:700;text-align:center;text-shadow:0 0 14px #8ff0a8;padding:4px 0}
+.code.flash{animation:cfl .6s steps(4)}@keyframes cfl{0%{opacity:0;filter:blur(2px)}50%{opacity:1;letter-spacing:.4em}100%{letter-spacing:.18em}}
+.vbar{height:6px;border:1px solid rgba(143,240,168,.5)}.vbar i{display:block;height:100%;background:#8ff0a8;box-shadow:0 0 6px #8ff0a8}
+.msg{font-size:.8em;letter-spacing:.1em;min-height:2.6em;white-space:pre-line}.msg.ok{color:#c9f7d6}.msg.err{color:#ff8f86;text-shadow:0 0 6px rgba(255,100,90,.5)}.msg.w{color:#e3c47e}
+.centre{display:grid;place-items:center;text-align:center;gap:10px;height:100%;align-content:center}
+.big{font-size:1.35em;letter-spacing:.2em;color:#d6ffe0;text-shadow:0 0 14px #8ff0a8}
+.ok3 p{margin:2px 0;letter-spacing:.18em}
+canvas.hs{width:min(420px,90%);image-rendering:pixelated}
+.pbar{width:min(360px,80%);height:8px;border:1px solid #8ff0a8}.pbar i{display:block;height:100%;width:0;background:#8ff0a8;transition:width .4s}
+.dlg{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px;cursor:pointer}
+.dlg .l{border-left:3px solid var(--c,#8ff0a8);padding:2px 10px}.dlg .l b{display:block;font-size:.7em;letter-spacing:.2em;color:var(--c,#8ff0a8)}.dlg .l.old{opacity:.45}
+.dlg .hint{font-size:.66em;opacity:.6;text-align:right;letter-spacing:.12em}
+.m1{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:100%}
+.m1 canvas{width:100%;height:auto;max-height:170px;border:1px solid rgba(143,240,168,.35);background:rgba(0,12,4,.6);image-rendering:pixelated}
+.m1 canvas.oct{cursor:grab;touch-action:none}
+.sl3 label{display:grid;grid-template-columns:4.5em 1fr 3.8em;gap:8px;align-items:center;font-size:.76em;letter-spacing:.1em}
+input[type=range]{accent-color:#8ff0a8;width:100%}
+.cib{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.cib div{border:1px solid rgba(143,240,168,.45);padding:6px;text-align:center}.cib span{display:block;font-size:.62em;letter-spacing:.14em;opacity:.7}.cib b{font-size:1.3em}.cib div.ok{background:rgba(143,240,168,.18)}
+.tele{font-size:.78em;letter-spacing:.08em;border:1px dashed rgba(143,240,168,.4);padding:6px 8px}
+.field{position:relative;min-height:200px;border:1px solid rgba(143,240,168,.45);overflow:hidden;touch-action:none;background:rgba(0,10,4,.5)}
+.field .junk{position:absolute;inset:0;padding:10px;font-size:.7em;line-height:1.9;opacity:.18;white-space:pre-wrap;word-break:break-all;pointer-events:none}
+.field svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rn{all:unset;position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;align-content:center;border:1px solid #8ff0a8;background:rgba(2,16,7,.92);cursor:pointer;font-size:1.4em;line-height:1;transition:box-shadow .2s,background .2s}
+.rn small{font-size:.45em;letter-spacing:.1em}.rn.on{background:#8ff0a8;color:#04120a;box-shadow:0 0 16px #8ff0a8;text-shadow:none}.rn:hover{box-shadow:0 0 10px #8ff0a8}
+.field.an .rn{cursor:help}.field.an .veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 80px at var(--lx,50%) var(--ly,50%),transparent 0,transparent 55%,rgba(1,8,3,.97) 80%)}
+.field.an .lens{position:absolute;width:160px;height:160px;border-radius:50%;border:1px dashed rgba(201,247,214,.6);transform:translate(-50%,-50%);left:var(--lx,50%);top:var(--ly,50%);pointer-events:none;box-shadow:0 0 20px rgba(143,240,168,.25) inset}
+.err-fx{animation:efx .5s steps(3)}@keyframes efx{20%{transform:translateX(-5px);filter:hue-rotate(-110deg) saturate(3)}50%{transform:translateX(5px)}80%{transform:translateX(-2px);filter:hue-rotate(-110deg)}}
+.cipher{border:1px dashed rgba(143,240,168,.5);padding:8px 10px;font-size:.86em;letter-spacing:.08em;word-break:break-word;background:rgba(143,240,168,.05)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cell{all:unset;cursor:pointer;border:1px solid rgba(143,240,168,.4);padding:9px 2px;text-align:center;font-size:.72em;letter-spacing:.08em;display:grid;gap:2px;background:rgba(0,14,6,.6);transition:background .15s}
+.cell small{opacity:.6;font-size:.85em}.cell.data{border-color:#8ff0a8;background:rgba(143,240,168,.18)}.cell.virus{border-color:#ff7b70;color:#ff9a90;background:rgba(255,90,80,.12)}.cell.vide{opacity:.5}
+.cell.auth{box-shadow:inset 0 0 0 2px #c9f7d6}.cell.ping{box-shadow:0 0 0 2px #e3c47e,0 0 14px #e3c47e;animation:pg .6s ease 2}@keyframes pg{50%{transform:scale(1.05)}}
+.cell.pris{opacity:.35;cursor:default}
+.alerte{color:#ff8f86;text-shadow:0 0 8px rgba(255,90,80,.5);font-size:.8em;letter-spacing:.12em;white-space:pre-line}
+.jauge{height:10px;border:1px solid #8ff0a8;position:relative}.jauge i{position:absolute;inset:0 auto 0 0;background:#8ff0a8;box-shadow:0 0 8px #8ff0a8;transition:width .3s}
+.chrono{font-size:1.6em;font-variant-numeric:tabular-nums;letter-spacing:.08em}.chrono.r{color:#ff8f86}
+.chat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border-top:1px solid rgba(143,240,168,.3);padding-top:6px}
+.chat .log{grid-column:1/-1;height:52px;overflow:auto;font-size:.74em;line-height:1.35;scrollbar-width:thin}
+.chat .log div b{font-weight:400;opacity:.65;margin-right:6px}.chat .log .an b{color:#e3c47e}.chat .log .sys{opacity:.6;font-style:italic}
+.chat input.f{padding:4px 8px;font-size:.78em;letter-spacing:.06em;text-transform:none}
+.ovl{position:absolute;inset:0;z-index:6;display:grid;place-items:center;text-align:center;background:rgba(1,10,4,.9);gap:8px;align-content:center}
+.latv{display:grid;place-items:center;height:100%;min-height:0}.latv svg{height:100%;max-height:330px;width:auto;max-width:90%;filter:drop-shadow(0 0 12px rgba(143,240,168,.6));animation:lv 6s ease-in-out infinite}@keyframes lv{50%{filter:drop-shadow(0 0 22px rgba(143,240,168,.9))}}
+.latv .ring{animation:rot 90s linear infinite;transform-origin:110px 110px}
+@media(max-width:760px){.duo,.m1{grid-template-columns:1fr}.cib{grid-template-columns:repeat(3,1fr)}}
+
 @media(max-width:760px){.dev{grid-template-columns:18px minmax(0,1fr) 18px;padding:0 6px}.rail>*{display:none}.scr{grid-template-columns:0 minmax(0,1fr) 0;gap:0 6px}.sl,.sr,.seal{display:none}.fk i:nth-child(n+3){display:none}.handle{width:60%}}
 @media(max-height:560px){.dev{grid-template-rows:18px minmax(0,1fr) 44px}.handle{display:none}.scr{grid-template-rows:30px minmax(0,1fr) 30px}}
 @media(prefers-reduced-motion:reduce){.fx.roll,.seal,.led.blink,.mod.wait .st,.cur{animation:none}}
@@ -114,7 +173,7 @@ canvas.nz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <div class="sl" id="sl" aria-hidden="true"></div>
   <div class="main" id="main" aria-live="polite"></div>
   <div class="sr" aria-hidden="true"><span id="r1">NOYAU</span><span id="r2">97%</span><div class="gauge"><i id="gg"></i></div><span id="r3">SCEAU</span><span id="r4">ACTIF</span></div>
-  <div class="hb" aria-hidden="true"><canvas id="cg" width="120" height="13"></canvas><span id="hbl">TRAME 0x0000</span><span>◇ LIAISON : EN ATTENTE</span><span id="hbm" style="margin-left:auto">⌖ 48.8566 / 2.3522</span></div>
+  <div class="hb" aria-hidden="true"><canvas id="cg" width="120" height="13"></canvas><span id="hbl">TRAME 0x0000</span><span id="hbs">◇ LIAISON : EN ATTENTE</span><span class="codec" style="margin-left:auto"><i class="cb"><b></b><b></b><b></b><b></b><b></b></i><span>FREQ</span><b id="cdx">140.85</b></span></div>
   <div class="seal a" aria-hidden="true">${SEAL}</div><div class="seal b" aria-hidden="true">${SEAL}</div>
   <canvas class="nz" id="nz" width="160" height="100" aria-hidden="true"></canvas>
   <div class="fx scan"></div><div class="fx pix"></div><div class="fx roll"></div><div class="fx vig"></div><div class="fx glare"></div>
@@ -141,7 +200,7 @@ canvas.nz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     if (ms - last < 60) return; last = ms;                         // ~16 images/s suffisent à un petit écran embarqué
     const t = (ms - t0) / 1000, calme = reduit();
     const f = $('cf').getContext('2d'); f.clearRect(0, 0, 90, 13); f.fillStyle = '#8ff0a8';
-    for (let x = 0; x < 90; x++) { const y = 6.5 + Math.sin(x * .32 + t * 4) * 3.4 * Math.sin(t * .7 + x * .05) + (calme ? 0 : (Math.random() - .5) * .9); f.fillRect(x, Math.round(y), 1, 1); }
+    for (let x = 0; x < 90; x++) { const y = 6.5 + Math.sin(x * .28 - t * 5) * 4.6; f.fillRect(x, Math.round(y), 1, 1); }   // onde sinusoïdale régulière
     const g = $('cg').getContext('2d'); g.clearRect(0, 0, 120, 13); g.fillStyle = '#8ff0a8';
     for (let x = 0; x < 120; x += 3) { const h = Math.max(1, Math.round((Math.sin(x * .11 + t * 2.2) * .5 + .5) * 11 * (.6 + .4 * Math.sin(t * .9 + x * .3)))); g.fillRect(x, 13 - h, 2, h); }
     [...$('bars').children].forEach((b, i) => { b.style.height = Math.max(2, Math.round(18 * (.35 + .65 * Math.abs(Math.sin(t * 1.7 + i * .8))))) + 'px'; });
@@ -149,6 +208,8 @@ canvas.nz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
       $('v1').textContent = 'φ ' + (118.2 + Math.sin(t * .8) * .9).toFixed(2) + ' Hz';
       $('v2').textContent = 'SNR ' + (.73 + Math.sin(t * 1.3) * .04).toFixed(2);
       const s = Math.floor(t); $('v3').textContent = 'T+' + [s / 3600, s / 60 % 60, s % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
+      $('cdx').textContent = (140.85 + (CODEC.actif ? Math.sin(t * 9) * .02 : 0)).toFixed(2);
+      [...root.querySelectorAll('.cb b')].forEach((e, i) => e.classList.toggle('on', i < (CODEC.niveau || 3) - (CODEC.actif ? Math.round(Math.random()) : 0)));
       $('hbl').textContent = 'TRAME 0x' + (Math.floor(t * 37) & 0xffff).toString(16).toUpperCase().padStart(4, '0');
       $('gg').style.height = (88 + Math.sin(t * .5) * 9).toFixed(0) + '%'; $('r2').textContent = (95 + Math.round(Math.sin(t * .5) * 3)) + '%';
     }
@@ -158,56 +219,382 @@ canvas.nz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     n.putImageData(img, 0, 0);
   };
 
-  /* ---------- contenu de l'écran ---------- */
-  const ecrire = async (el, lignes, flow) => {
-    for (const l of lignes) {
-      if (flow !== FLOW) return;
-      const d = document.createElement('div'); el.append(d);
-      for (let i = 1; i <= l.length; i++) { if (flow !== FLOW) return; d.textContent = l.slice(0, i); if (!reduit()) await wait(9); }
-      await wait(reduit() ? 30 : 110);
-    }
+  /* ======================= ÉCRAN : COMMUNS ======================= */
+  const T = () => window.DTERM;
+  const CODEC = { actif: false, niveau: 3 };
+  const AU = () => window.DAUDIO || null;
+  let sonsOk = false;
+  const sonsInit = () => { const A = AU(); if (!A || sonsOk || !window.P4MIX) return; sonsOk = true; A.enregistrer('p4_', 'audio/phase4/', window.P4MIX.sons); };
+  const son = (n, o) => { const A = AU(); if (!A) return null; sonsInit(); return A.son(n === 'voix' || n === 'interface' || n === 'glitch' ? n : 'p4_' + n, o || {}); };
+  const musique = n => { const A = AU(); if (!A) return; sonsInit(); if (n && !A.existe('p4_' + n)) return; A.musique(n ? 'p4_' + n : '', 2500, 1, true); };
+  const etouffer = on => { const A = AU(); if (A) A.etouffer(on); };
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  let FLOW = 0, POLL = 0, ECRAN = '', S = null, SAUVE = {};
+  const appel = async (action, extra) => {
+    let r; try { r = await T().api('coop', { action, badge: T().badge(), ...(extra || {}) }); } catch (_) { r = { st: 0 }; }
+    if (r && r.badge) T().saveBadge(r.badge);
+    return r || { st: 0 };
   };
-  // modules affichés tant que le décryptage n'est pas défini (aucune mécanique inventée)
-  const modules = () => `<div class="mods">
-<div class="mod"><h4>ÉTAT DE L'APPAREIL <small>N/TERM-07</small></h4><p>Alimentation : <b>STABLE</b></p><p>Intégrité du noyau : <b>97 %</b></p><p>Dernier opérateur : <b>N.</b></p></div>
-<div class="mod"><h4>PROTECTION <small>⟁</small></h4><p>Sceau de protection : <b>ACTIF</b></p><p>Couche cryptographique : <b>INTACTE</b></p><p>Lecture directe : <b>REFUSÉE</b></p></div>
-<div class="mod full wait"><h4>DÉCRYPTAGE <small>MODULE COOPÉRATIF</small></h4><p><span class="st">EN ATTENTE DE DIRECTIVES</span></p><p>Le contenu de l'appareil est protégé. Aucune procédure d'accès n'est encore disponible.</p></div></div>`;
-  let FLOW = 0;
-  const allumer = async etat => {
-    const flow = ++FLOW, scr = $('scr'), main = $('main'); main.replaceChildren();
-    scr.classList.remove('off', 'off-anim'); void scr.offsetWidth; if (!reduit()) scr.classList.add('on-anim');
-    await wait(reduit() ? 50 : 650); if (flow !== FLOW) return;
-    const boot = document.createElement('div'); boot.className = 'boot'; main.append(boot);
-    await ecrire(boot, ['N/TERM-07 // AUTOTEST', 'MÉMOIRE ...................... OK', 'CAPTEURS DE SIGNAL ............ OK', 'SCEAU DE PROTECTION ........... ACTIF', 'MODULE DE DÉCRYPTAGE .......... VERROUILLÉ'], flow);
-    if (flow !== FLOW) return;
-    await wait(reduit() ? 50 : 400);
-    const m = document.createElement('div'); m.innerHTML = modules(); main.append(m.firstElementChild);
-    const c = document.createElement('div'); c.innerHTML = '&gt; <span class="cur"></span>'; main.append(c);
+  const main = () => $('main');
+  const statut = txt => { $('hbs').textContent = '◇ ' + txt; };
+  const vider = () => { clearTimeout(POLL); POLL = 0; main().replaceChildren(); };
+
+  /* ======================= DIALOGUE D'INTRODUCTION (cinématique) ======================= */
+  const INTRO = [
+    ['D.', 'Voyons donc ce que notre cher souverain a laissé derrière lui.'],
+    ['SYSTÈME', '[SYSTÈME] Analyse de l’appareil en cours...'],
+    ['SYSTÈME', '[SYSTÈME] Double structure de chiffrement détectée.'],
+    ['SYSTÈME', '[SYSTÈME] Accès refusé.'],
+    ['D.', 'Intéressant. Un verrou technologique doublé d’une protection arcanique.'],
+    ['D.', 'Je reconnais cette méthode de conception...'],
+    ['D.', 'Les deux systèmes se surveillent mutuellement. Toute tentative d’intrusion provenant d’une source unique entraînerait le verrouillage des données.'],
+    ['D.', 'Il nous faudra donc contourner les deux protections simultanément, à partir de deux connexions indépendantes.'],
+    ['D.', 'Trouvez un autre individu digne de ma confiance et établissez une liaison avec lui.'],
+    ['D.', 'L’un d’entre vous manipulera l’appareil. L’autre sera chargé d’interpréter les informations que ses protections nous dissimulent.'],
+    ['D.', 'Vous avez jusqu’ici démontré votre valeur individuelle. Voyons désormais ce que vaut votre capacité à coopérer.'],
+    ['D.', 'Tâchez de ne pas me décevoir.'],
+  ];
+  const dialogue = async (lignes, flow) => {
+    vider(); const z = el('div', 'dlg cine'); main().append(el('div', 'stat cine', '<span>CANAL // TRANSMISSION ENTRANTE</span>'), z, el('div', 'cine', '<div class="dlg"><div class="hint">CLIQUEZ POUR ACCÉLÉRER · <button class="btn pt" id="dpass" type="button">PASSER ▸▸</button></div></div>'));
+    let clic = false, passer = false; z.onclick = () => { clic = true; }; $('dpass').onclick = () => { passer = true; };
+    etouffer(true);
+    try {
+      for (const [who, txt] of lignes) {
+        if (flow !== FLOW || passer) break;
+        [...z.children].forEach(c => c.classList.add('old')); while (z.children.length > 3) z.firstChild.remove();
+        const l = el('div', 'l'), c = who === 'D.' ? '#e3c47e' : '#9fb3a3'; l.style.setProperty('--c', c); l.innerHTML = `<b>${esc(who)}</b><span></span>`; z.append(l);
+        const sp = l.querySelector('span'); clic = false;
+        const v = reduit() ? null : son('voix', { boucle: true, fondu: 0.02 });
+        for (let i = 1; i <= txt.length && !clic && !passer && flow === FLOW; i++) { sp.textContent = txt.slice(0, i); await wait(24); }
+        if (v) v.stop(120); sp.textContent = txt; clic = false;
+        const fin = performance.now() + 1500 + txt.length * 30; while (performance.now() < fin && !clic && !passer && flow === FLOW) await wait(50);
+      }
+    } finally { etouffer(false); }
   };
 
-  /* ---------- ouverture / fermeture ---------- */
-  let inertes = [], musiquePrec = '';
-  const audio = on => {
-    const A = window.DAUDIO; if (!A) return;
-    if (window.P4MIX) A.enregistrer('p4_', 'audio/phase4/', window.P4MIX.sons);
-    if (on && A.existe('p4_decryptage')) A.musique('p4_decryptage', 2500, 1, true);       // ambiance du décryptage, si fournie
-    if (!on && A.existe('p4_decryptage')) A.musique('', 2500, 1, true);
+  /* ======================= LIAISON : codes temporaires ======================= */
+  const ERR = { soi: 'CODE LOCAL — SAISISSEZ LA SIGNATURE DE VOTRE PARTENAIRE', inconnu: 'SIGNATURE INCONNUE OU EXPIRÉE', format: 'FORMAT ATTENDU : XXX-XXX', mien_expire: 'VOTRE SIGNATURE A EXPIRÉ — NOUVEAU CODE GÉNÉRÉ', partenaire_inéligible: 'APPAREIL DISTANT NON RECONNU', partenaire_occupé: 'SIGNATURE DISTANTE DÉJÀ ENGAGÉE DANS UNE LIAISON', session: 'LIAISON DÉJÀ ÉTABLIE', trop: 'TROP DE TENTATIVES — PATIENTEZ UNE MINUTE', en_cours: 'SYNCHRONISATION EN COURS…' };
+  const liaison = async flow => {
+    vider(); statut('LIAISON : EN ATTENTE'); CODEC.niveau = 2;
+    main().append(el('div', 'stat cine', '<span>LIAISON COOPÉRATIVE // DOUBLE AUTHENTIFICATION REQUISE</span>'), el('div', 'zone', `<div class="duo">
+<div class="pan"><h4 class="cine">SIGNATURE LOCALE <small>VOTRE CODE</small></h4><div class="code sel" id="lcode">··· ···</div><div class="vbar"><i id="lbar"></i></div><div class="cine" style="font-size:.78em;letter-spacing:.14em">EXPIRATION : <b id="lexp">00:30</b></div><button class="btn" id="lcopy" type="button">COPIER LE CODE</button><div class="cine" style="font-size:.7em;opacity:.7;line-height:1.5">Transmettez ce code à votre partenaire. Il est renouvelé automatiquement toutes les 30 secondes.</div></div>
+<div class="pan"><h4 class="cine">SIGNATURE DISTANTE <small>CODE DU PARTENAIRE</small></h4><input class="f" id="lin" maxlength="7" placeholder="XXX-XXX" autocomplete="off" spellcheck="false" aria-label="Code du partenaire"><button class="btn pl" id="lok" type="button">VALIDER LA LIAISON</button><div class="msg" id="lmsg" aria-live="polite"></div><button class="btn pt" id="lann" type="button" hidden>ANNULER LA DEMANDE</button></div></div>`), el('div'));
+    let exp = 0, code = '', attente = false;
+    const majTemps = () => { const r = Math.max(0, exp - Date.now()); $('lexp').textContent = '00:' + String(Math.ceil(r / 1000)).padStart(2, '0'); $('lbar').style.width = (r / 300) + '%'; };
+    const msg = (t, k) => { const m = $('lmsg'); m.textContent = t; m.className = 'msg ' + (k || ''); };
+    const tour = async () => {
+      if (flow !== FLOW) return;
+      const r = await appel('code'); if (flow !== FLOW) return;
+      if (r.session) return entrerSession(r.session, flow, true);
+      if (r.ok) {
+        if (r.code !== code) { code = r.code; const c = $('lcode'); c.textContent = code; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+        exp = Date.now() + r.reste;
+        if (r.expire) { attente = false; msg('SIGNATURE EXPIRÉE — ÉCHANGEZ VOS NOUVEAUX CODES', 'err'); son('codeKo'); }
+        else if (r.attente) { attente = true; msg('SIGNATURE DISTANTE RECONNUE\nEN ATTENTE DE CONFIRMATION DU PARTENAIRE...', 'w'); }
+        $('lann').hidden = !attente;
+      }
+      POLL = setTimeout(tour, attente ? 900 : Math.min(1500, Math.max(300, exp - Date.now() + 120)));
+    };
+    const tic = setInterval(() => { if (flow !== FLOW || !$('lexp')) return clearInterval(tic); majTemps(); }, 250);
+    $('lcopy').onclick = () => { try { navigator.clipboard.writeText(code); msg('CODE COPIÉ', 'ok'); } catch (_) {} };
+    $('lann').onclick = async () => { await appel('annuler'); attente = false; $('lann').hidden = true; msg(''); };
+    const valider = async () => {
+      const v = $('lin').value; $('lok').disabled = true;
+      const r = await appel('lier', { code: v }); $('lok').disabled = false; if (flow !== FLOW) return;
+      if (r.session) { son('codeOk'); return entrerSession(r.session, flow, true); }
+      if (r.ok && r.attente) { attente = true; $('lann').hidden = false; son('codeOk'); msg('SIGNATURE DISTANTE RECONNUE\nEN ATTENTE DE CONFIRMATION DU PARTENAIRE...', 'w'); clearTimeout(POLL); POLL = setTimeout(tour, 900); return; }
+      son('codeKo'); msg(ERR[r.raison] || 'LIAISON REFUSÉE', 'err');
+      if (r.raison === 'mien_expire') { clearTimeout(POLL); tour(); }
+    };
+    $('lok').onclick = valider; $('lin').onkeydown = e => { if (e.key === 'Enter') valider(); };
+    $('lin').oninput = e => { let v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (v.length > 3) v = v.slice(0, 3) + '-' + v.slice(3); e.target.value = v; };
+    tour();
   };
+
+  /* ======================= SYNCHRONISATION : poignée de main 8 bits ======================= */
+  const MAIN_D = ['.........##.....', '######..####....', '######.#######..', '######.########.', '######.#######..', '######.######...', '######..####....', '.........##.....'];
+  const poignee = async flow => {
+    vider(); statut('SYNCHRONISATION'); son('synchro'); CODEC.actif = true;
+    const z = el('div', 'centre cine', `<div class="big">SYNCHRONISATION DES SIGNATURES...</div><canvas class="hs" id="hs" width="96" height="30"></canvas><div class="pbar"><i id="hp"></i></div><div id="hl" class="ok3"></div>`);
+    main().append(el('div'), z, el('div')); const cv = $('hs'), c = cv.getContext('2d');
+    const sprite = (ox, oy, miroir) => { c.fillStyle = '#8ff0a8'; MAIN_D.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') c.fillRect(miroir ? ox - x : ox + x, oy + y, 1, 1); })); };
+    const t0 = performance.now(), D = reduit() ? 1500 : 5000;
+    const etapes = ['VÉRIFICATION DES SIGNATURES', 'AUTHENTIFICATION MUTUELLE', 'SYNCHRONISATION DU CANAL', 'LIAISON ÉTABLIE'];
+    let k = 0;
+    await new Promise(fin => {
+      const pas = () => {
+        if (flow !== FLOW) return fin();
+        const t = (performance.now() - t0) / D; c.clearRect(0, 0, 96, 30);
+        const arrive = Math.min(1, t / .35), secousse = t > .4 && t < .8 ? Math.round(Math.sin((t - .4) * 40) * 2) : 0;
+        const gx = Math.round(-20 + arrive * 52), dx = Math.round(116 - arrive * 52);
+        sprite(gx - 8, 11 + secousse, false); sprite(dx + 8, 11 - secousse, true);
+        c.fillStyle = 'rgba(143,240,168,.25)'; for (let x = 0; x < 96; x += 4) c.fillRect(x, 28, 2, 1);
+        $('hp').style.width = Math.min(100, t * 100) + '%';
+        while (k < etapes.length && t >= (k + 1) / (etapes.length + 1)) { $('hl').append(el('p', '', '[OK] ' + etapes[k])); k++; }
+        if (t >= 1) return fin(); requestAnimationFrame(pas);
+      };
+      requestAnimationFrame(pas);
+    });
+    if (flow !== FLOW) return;
+    son('liaison'); CODEC.actif = false; CODEC.niveau = 5;
+    $('hl').append(el('p', 'big', '02/02 SIGNATURES AUTHENTIFIÉES'));
+    await wait(reduit() ? 400 : 1400);
+  };
+
+  /* ======================= SESSION COOPÉRATIVE ======================= */
+  const NOMS = { OP: 'OPÉRATEUR — JOUEUR 1', AN: 'ANALYSTE — JOUEUR 2' };
+  const COORDS = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4', 'D1', 'D2', 'D3', 'D4'];
+  let VU = { ev: 0, mod: -1, valid: '' }, rendu = '', partiDepuis = 0, envoiM1 = 0, m1Local = null;
+  const entrerSession = async (s, flow, nouvelle) => {
+    clearTimeout(POLL);
+    const cle = 'd_sync_' + s.id;
+    if (nouvelle || !(() => { try { return localStorage.getItem(cle); } catch (_) { return null; } })()) { try { localStorage.setItem(cle, '1'); } catch (_) {} await poignee(flow); if (flow !== FLOW) return; }
+    vider(); rendu = ''; VU = { ev: (s.ev || []).length ? s.ev[s.ev.length - 1].t : 0, mod: s.mod, valid: JSON.stringify(s.valid) }; m1Local = null;
+    const top = el('div', 'stat'), zone = el('div', 'zone'), chat = el('div', 'chat');
+    zone.id = 'zone'; top.id = 'sstat';
+    chat.innerHTML = `<div class="log sel" id="clog" aria-live="polite"></div><input class="f" id="cin" maxlength="160" placeholder="Message au partenaire…" autocomplete="off"><button class="btn pt" id="cok" type="button">ENVOYER</button>`;
+    main().append(top, zone, chat);
+    const envoyer = async () => { const v = $('cin').value.trim(); if (!v) return; $('cin').value = ''; const r = await appel('act', { type: 'msg', txt: v }); if (r.session) appliquer(r.session, flow); };
+    $('cok').onclick = envoyer; $('cin').onkeydown = e => { if (e.key === 'Enter') envoyer(); };
+    appliquer(s, flow); boucle(flow);
+  };
+  const boucle = async flow => {
+    if (flow !== FLOW) return;
+    const r = await appel('sync'); if (flow !== FLOW) return;
+    if (r.session) appliquer(r.session, flow);
+    const rapide = S && S.mod === 4 && S.m4 && S.m4.etat === 'cours';
+    if (S && S.fini) return;
+    POLL = setTimeout(() => boucle(flow), rapide ? 350 : 700);
+  };
+  const act = async (type, extra) => {
+    const flow = FLOW, r = await appel('act', { type, ...(extra || {}) }); if (flow !== FLOW) return r;
+    if (r.session) appliquer(r.session, flow); return r;
+  };
+
+  // application de l'état serveur à l'écran (sans tout reconstruire à chaque synchronisation)
+  const appliquer = (s, flow) => {
+    S = s; const op = s.role === 'OP';
+    statut(s.partenaire ? 'LIAISON : ÉTABLIE' : 'LIAISON : PARTENAIRE INJOIGNABLE'); CODEC.niveau = s.partenaire ? 5 : 1;
+    if (s.abandon) { return finLiaison('LE PARTENAIRE A QUITTÉ LA LIAISON', flow); }
+    // barre d'état permanente : rôle, partenaire, modules
+    const mods = [1, 2, 3, 4].map(n => `<i class="${s.valid[n - 1] ? 'ok' : s.mod === n ? 'on' : ''}">0${n}</i>`).join('');
+    if (!s.partenaire) { if (!partiDepuis) partiDepuis = Date.now(); } else partiDepuis = 0;
+    $('sstat').innerHTML = `<span class="r cine">RÔLE : ${op ? 'OPÉRATEUR' : 'ANALYSTE'}</span><span class="cine ${s.partenaire ? '' : 'ko'}">${s.partenaire ? '● PARTENAIRE EN LIGNE' : '○ PARTENAIRE DÉCONNECTÉ — PROGRESSION SUSPENDUE'}</span>${partiDepuis && Date.now() - partiDepuis > 20000 ? '<button class="btn pt" id="qlien" type="button">QUITTER LA LIAISON</button>' : ''}${s.indice != null ? `<span class="cine">INDICE DE PHASE : ${s.indice}</span>` : ''}<span class="mods cine">${mods}</span>`;
+    const q = $('qlien'); if (q) q.onclick = async () => { await appel('quitter'); FLOW++; liaison(FLOW); };
+    // messages
+    const log = $('clog'), html = (s.msgs || []).map(m => `<div class="${m.de === 'SYS' ? 'sys' : m.de === 'AN' ? 'an' : 'op'}"><b>[${m.de === 'SYS' ? 'SYSTÈME' : m.de === s.role ? 'VOUS' : m.de === 'OP' ? 'OPÉRATEUR' : 'ANALYSTE'}]</b><span></span></div>`).join('');
+    if (log.dataset.n !== String((s.msgs || []).length)) { log.innerHTML = html; [...log.querySelectorAll('span')].forEach((sp, i) => { sp.textContent = s.msgs[i].txt; }); log.scrollTop = log.scrollHeight; if (log.dataset.n) { CODEC.actif = true; setTimeout(() => { CODEC.actif = false; }, 800); } log.dataset.n = String(s.msgs.length); }
+    // événements (erreurs, validations) : effets uniques
+    for (const e of s.ev || []) if (e.t > VU.ev) {
+      VU.ev = e.t;
+      if (e.k === 'erreur') { son('erreur'); son('glitch', { vol: .6 }); const z = $('zone'); z.classList.remove('err-fx'); void z.offsetWidth; z.classList.add('err-fx'); flash(e.txt, true); }
+      else if (e.k === 'info') flash(e.txt, false);
+      else if (e.k === 'module') { son('moduleOk'); succes(e.m); }
+      else if (e.k === 'echec') { son('erreur'); musique('decryptage'); }
+    }
+    // contenu du module courant
+    const cle = s.mod + '|' + s.phase + '|' + s.role + '|' + (s.m4 ? s.m4.etat : '');
+    if (cle !== rendu) { rendu = cle; construire(s, flow); }
+    maj(s);
+    if (s.fini && !SAUVE.fin) { SAUVE.fin = 1; finale(flow); }
+  };
+  const flash = (txt, rouge) => { const z = $('zone'); if (!z || !txt) return; const o = el('div', 'msg ' + (rouge ? 'err' : 'w') + ' cine'); o.style.cssText = 'position:absolute;left:8px;right:8px;bottom:6px;z-index:7;background:rgba(2,10,4,.92);padding:4px 8px;border:1px solid currentColor'; o.textContent = txt; z.append(o); setTimeout(() => o.remove(), 2600); };
+  const TXT_OK = { 1: ['NOYAU STABILISÉ', 'FLUX DE DONNÉES RESTAURÉ', 'MODULE 01 — VALIDÉ'], 2: ['SCEAU ARCANIQUE ROMPU', 'PROTECTION MYSTIQUE NEUTRALISÉE', 'MODULE 02 — VALIDÉ'], 3: ['CHIFFREMENT NEUTRALISÉ', 'ACCÈS AU NOYAU DE DONNÉES AUTORISÉ', 'MODULE 03 — VALIDÉ'], 4: ['EXTRACTION TERMINÉE', 'DONNÉES RÉCUPÉRÉES', 'MODULE 04 — VALIDÉ'] };
+  const succes = m => { if (m !== 1) return; const z = $('zone'); const o = el('div', 'ovl cine ok3', TXT_OK[1].map((t, i) => `<p class="${i === 2 ? 'big' : ''}">${t}</p>`).join('') + (S && S.indice != null ? `<p>DONNÉE EXTRAITE — INDICE DE PHASE : <b>${S.indice}</b></p>` : '')); z.append(o); setTimeout(() => o.remove(), 3200); };
+
+  // construction de l'écran du module (une fois par changement d'étape)
+  const construire = (s, flow) => {
+    const z = $('zone'); z.replaceChildren(); const op = s.role === 'OP';
+    if (s.mod === 0) {
+      z.append(el('div', 'centre cine', `<div class="big">RÔLE ATTRIBUÉ : ${NOMS[s.role]}</div>
+<p style="max-width:560px;line-height:1.6;font-size:.9em">${op ? 'Vous possédez les <b>commandes physiques</b> de l’appareil : rotations, réglages, activations, extraction. Votre partenaire voit les <b>valeurs cibles, l’ordre des runes, la clé et le contenu des données</b> — vous ne les voyez pas. Écoutez-le.' : 'Vous possédez les <b>informations</b> : valeurs cibles, ordre des runes, décodeur, contenu des données. Votre partenaire possède les <b>commandes</b> — il ne voit pas ce que vous voyez. Guidez-le.'}</p>
+<button class="btn pl" id="bpret" type="button">PRÊT</button><div class="msg" id="pmsg"></div>`));
+      $('bpret').onclick = () => act('pret');
+    } else if (s.mod === 1) {
+      if (op) {
+        z.append(el('div', 'm1', `<div><canvas class="oct" id="oct" width="200" height="150"></canvas><div class="sl3 cine"><label>AXE X<input type="range" id="sx" min="0" max="359"><b id="vx"></b></label><label>AXE Y<input type="range" id="sy" min="0" max="359"><b id="vy"></b></label><label>AXE Z<input type="range" id="sz" min="0" max="359"><b id="vz"></b></label></div></div>
+<div><canvas id="osc" width="220" height="110"></canvas><div class="sl3 cine"><label>FRÉQ.<input type="range" id="sf" min="10" max="80"><b id="vf"></b></label><label>AMPL.<input type="range" id="sa" min="15" max="90"><b id="va"></b></label></div><div class="cine" style="font-size:.72em;opacity:.75;margin:6px 0">Valeurs cibles : inconnues. Réglez selon les indications de l’analyste.</div><button class="btn pl" id="bm1" type="button">CONFIRMER LA STABILISATION</button><div class="msg" id="m1msg"></div></div>`));
+        m1Local = { ...s.m1.vals };
+        const brancher = (id, k) => { const i = $(id); i.value = m1Local[k]; i.oninput = () => { m1Local[k] = +i.value; envoyerM1(); }; };
+        brancher('sx', 'x'); brancher('sy', 'y'); brancher('sz', 'z'); brancher('sf', 'f'); brancher('sa', 'a');
+        let drag = null; const oc = $('oct');
+        oc.onpointerdown = e => { drag = [e.clientX, e.clientY]; oc.setPointerCapture(e.pointerId); };
+        oc.onpointermove = e => { if (!drag) return; m1Local.y = (m1Local.y + Math.round((e.clientX - drag[0]) * .85) + 360) % 360; m1Local.x = (m1Local.x + Math.round((e.clientY - drag[1]) * .85) + 360) % 360; drag = [e.clientX, e.clientY]; $('sx').value = m1Local.x; $('sy').value = m1Local.y; envoyerM1(); };
+        oc.onpointerup = () => { drag = null; };
+        anim1(flow);
+      } else {
+        z.append(el('div', 'cine', `<div class="cib" id="cib"></div><div class="tele" id="tele" style="margin:10px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pt" id="benv" type="button">ENVOYER LES VALEURS AU PARTENAIRE</button><button class="btn pl" id="bm1" type="button">CONFIRMER LA STABILISATION</button><span class="msg" id="m1msg"></span></div><canvas id="osc" width="220" height="80" style="width:100%;max-height:90px;margin-top:8px;border:1px solid rgba(143,240,168,.35)"></canvas>`));
+        const c = s.m1.cibles; $('cib').innerHTML = [['AXE X', c.x + '°', 'x'], ['AXE Y', c.y + '°', 'y'], ['AXE Z', c.z + '°', 'z'], ['FRÉQUENCE', (c.f / 10).toFixed(1) + ' Hz', 'f'], ['AMPLITUDE', c.a + ' %', 'a']].map(([l, v, k]) => `<div data-k="${k}"><span>${l}</span><b>${v}</b></div>`).join('');
+        $('benv').onclick = () => act('msg', { txt: `CIBLES — X ${c.x}° · Y ${c.y}° · Z ${c.z}° · FRÉQ ${(c.f / 10).toFixed(1)} Hz · AMPL ${c.a} %` });
+        anim1(flow);
+      }
+      $('bm1').onclick = () => act('m1ok');
+    } else if (s.mod === 2) {
+      const f = el('div', 'field' + (op ? '' : ' an'));
+      f.innerHTML = `<div class="junk" aria-hidden="true">${'0x4A9F :: SCEAU ACTIF :: LECTURE REFUSÉE\n0x4AA0 :: 7F 9C E2 10 04 8B [DISSONANCE]\n0x4AA1 :: NOEUD RUNIQUE // ACCÈS REFUSÉ\n0x4AA2 :: 00 FF 3A 91 C4 [VOILE ACTIF] 88 2D\n0x4AA3 :: SIGNATURES MASQUÉES\n0x4AA4 :: A9 11 4E 7C [SOMME RUNIQUE REQUISE]\n'.repeat(3)}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="rl"></svg>` +
+        s.m2.runes.map((r, i) => `<button class="rn" type="button" data-i="${i}" style="left:${r.x}%;top:${r.y}%" aria-label="Rune ${r.g}">${r.g}${op ? '' : `<small>${r.o}</small>`}</button>`).join('') + (op ? '' : '<div class="veil"></div><div class="lens"></div>');
+      z.append(el('div', 'cine', `<div class="stat" style="margin-bottom:6px"><span>${op ? 'ACTIVEZ LES RUNES DANS L’ORDRE DICTÉ PAR L’ANALYSTE' : 'LENTILLE D’ANALYSE ARCANIQUE — DÉPLACEZ-LA POUR RÉVÉLER L’ORDRE (I → V). CLIQUEZ UNE RUNE POUR LA TRANSMETTRE.'}</span><span id="rp" style="margin-left:auto"></span></div>`), f);
+      f.style.height = 'calc(100% - 30px)';
+      if (op) f.onclick = e => { const b = e.target.closest('.rn'); if (b) act('rune', { i: +b.dataset.i }); };
+      else {
+        const lentille = e => { const r = f.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; f.style.setProperty('--lx', x + 'px'); f.style.setProperty('--ly', y + 'px'); };
+        f.onpointermove = lentille; f.onpointerdown = lentille;
+        f.onclick = e => { const b = e.target.closest('.rn'); if (b) { const r = s.m2.runes[+b.dataset.i]; act('msg', { txt: `RUNE ${r.g}` }); } };
+      }
+    } else if (s.mod === 3) {
+      if (op) {
+        z.append(el('div', '', `<div class="cine stat"><span>TERMINAL INTERNE // BLOC CHIFFRÉ INTERCEPTÉ</span><span id="kst" style="margin-left:auto"></span></div><div class="cipher sel" style="margin:8px 0">${esc(s.m3.chiffre)}</div>
+<div class="duo" style="height:auto"><label class="cine" style="font-size:.74em;letter-spacing:.14em">IDENTIFIANT DE DESTINATION<input class="f" id="i1" autocomplete="off" spellcheck="false"></label><label class="cine" style="font-size:.74em;letter-spacing:.14em">IDENTIFIANT DU RELAIS<input class="f" id="i2" autocomplete="off" spellcheck="false"></label></div>
+<div style="margin-top:10px;display:flex;gap:10px;align-items:center"><button class="btn pl" id="bm3" type="button">SOUMETTRE AU NOYAU</button><span class="cine" style="font-size:.72em;opacity:.75">Le décodeur est entre les mains de l’analyste.</span></div>`));
+        const go = () => act('m3', { dest: $('i1').value, relais: $('i2').value }); $('bm3').onclick = go; $('i2').onkeydown = e => { if (e.key === 'Enter') go(); };
+      } else {
+        z.append(el('div', '', `<div class="cine stat"><span>DÉCODEUR // DÉCALAGE CÉSAR</span><span id="kst" style="margin-left:auto"></span></div><div class="cipher sel" style="margin:6px 0">${esc(s.m3.chiffre)}</div>
+<div class="sl3 cine"><label>DÉCALAGE<input type="range" id="kc" min="0" max="25" value="0"><b id="kv">0</b></label></div><div class="cipher sel" id="kp" style="margin:6px 0;min-height:2.6em"></div>
+<div class="cine" style="font-size:.74em;opacity:.85;line-height:1.5;margin-bottom:6px">NOTE CRYPTOGRAPHIQUE — Le décalage appliqué par l’appareil correspond à l’indice de phase extrait lors de la stabilisation du noyau.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pl" id="bk" type="button">CONFIRMER LA CLÉ</button><button class="btn pt" id="bkp" type="button">ENVOYER L’APERÇU AU PARTENAIRE</button></div>`));
+        const dec = d => s.m3.chiffre.replace(/[A-Z]/g, ch => String.fromCharCode((ch.charCodeAt(0) - 65 - d + 26) % 26 + 65));
+        const majK = () => { const d = +$('kc').value; $('kv').textContent = d; $('kp').textContent = dec(d); }; $('kc').oninput = majK; majK();
+        $('bk').onclick = () => act('cle', { k: +$('kc').value }); $('bkp').onclick = () => act('msg', { txt: 'DÉCODAGE : ' + $('kp').textContent });
+      }
+    } else if (s.mod === 4) {
+      const m = s.m4;
+      if (m.etat === 'attente' || m.etat === 'echec') {
+        musique('decryptage');
+        z.append(el('div', 'centre cine', `<div class="alerte">${m.etat === 'echec' ? 'EXTRACTION INTERROMPUE\nVERROUILLAGE TEMPORAIRE DU NOYAU' : '[WARNING] UNAUTHORIZED ACCESS DETECTED\n[SECURITY] COUNTERMEASURE INITIALIZED\n[DATA] EXTRACTION WINDOW LIMITED'}</div>
+<p style="max-width:540px;font-size:.84em;line-height:1.6">${m.etat === 'echec' ? 'Les trois premiers modules restent validés. Une nouvelle disposition des données sera générée.' : `Objectif : ${m.objectif} paquets sains en ${m.duree} secondes. ${op ? 'Vous seul pouvez extraire, mais la grille vous est masquée.' : 'Vous voyez la grille : signalez et authentifiez les paquets sains (clic).'}`}</p>
+<button class="btn pl" id="b4" type="button">${m.etat === 'echec' ? 'RELANCER L’EXTRACTION' : 'PRÊT POUR L’EXTRACTION'}</button><div class="msg w" id="m4msg"></div>`));
+        $('b4').onclick = () => act('m4pret');
+      } else {
+        if (m.etat === 'cours') musique('extraction');
+        z.append(el('div', '', `<div class="cine" style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:8px"><span class="chrono" id="ch">60.0</span><div><div class="jauge"><i id="jg"></i></div><div style="font-size:.7em;letter-spacing:.14em;margin-top:3px" id="jt"></div></div><span id="wv" style="font-size:.74em;letter-spacing:.14em"></span></div>
+<div class="grid4" id="g4"></div><div class="cine" style="font-size:.72em;opacity:.75;margin-top:6px">${op ? 'Cases masquées. Extrayez les paquets signalés par l’analyste (repère doré). Un paquet non authentifié est refusé.' : 'Cliquez une case pour la signaler à l’opérateur. Un paquet sain signalé est authentifié pour cette vague.'}</div>
+<div id="fin4" style="margin-top:8px"></div>`));
+        $('g4').innerHTML = COORDS.map((c, i) => `<button class="cell" type="button" data-i="${i}"><small>${c}</small><span>${op ? '[ ? ]' : ''}</span></button>`).join('');
+        $('g4').onclick = e => { const b = e.target.closest('.cell'); if (!b || !S.m4 || S.m4.etat !== 'cours') return; act(op ? 'm4clic' : 'm4ping', { i: +b.dataset.i, w: S.m4.vague }); };
+      }
+    } else if (s.mod === 5) {
+      z.append(el('div', 'centre cine ok3', '<p class="big">DÉCRYPTAGE TERMINÉ</p>'));
+    }
+    // validation d'un module : confirmation des deux participants
+    if (s.phase === 'valide' && [2, 3, 4].includes(s.mod)) {
+      const o = el('div', 'ovl cine ok3', TXT_OK[s.mod].map((t, i) => `<p class="${i === 2 ? 'big' : ''}">${t}</p>`).join('') + `<button class="btn pl" id="bsuite" type="button">${s.mod === 4 ? 'CONFIRMER L’EXTRACTION' : 'CONFIRMER ET POURSUIVRE'}</button><div class="msg" id="smsg"></div>`);
+      z.append(o); $('bsuite').onclick = () => act(s.mod === 4 ? 'fin' : 'suite');
+      if (s.mod === 2) son('moduleOk');
+    }
+  };
+
+  // mise à jour légère (chaque synchronisation)
+  const maj = s => {
+    const op = s.role === 'OP', lui = s.conf.lui, moi = s.conf.moi;
+    const att = (id, a, b) => { const e = $(id); if (e) e.textContent = a ? (b ? '' : 'EN ATTENTE DE CONFIRMATION DU PARTENAIRE...') : (b ? 'LE PARTENAIRE A CONFIRMÉ' : ''); };
+    if (s.mod === 0) { const e = $('pmsg'); if (e) e.textContent = s.pret.moi ? (s.pret.lui ? '' : 'EN ATTENTE DU PARTENAIRE...') : (s.pret.lui ? 'LE PARTENAIRE EST PRÊT' : ''); }
+    if (s.mod === 1) {
+      att('m1msg', moi, lui);
+      if (!op && s.m1.cibles) {
+        const v = s.m1.vals; $('tele').innerHTML = `TÉLÉMÉTRIE OPÉRATEUR — X ${v.x}° · Y ${v.y}° · Z ${v.z}° · ${(v.f / 10).toFixed(1)} Hz · ${v.a} % · SYNC ${s.m1.sync} % ${s.m1.stable ? ' — <b>RÉGLAGES STABLES</b>' : ''}`;
+        [...$('cib').children].forEach(d => { const k = d.dataset.k; d.classList.toggle('ok', k === 'f' || k === 'a' ? s.m1.sync >= 90 : !!s.m1.ok[k]); });
+        m1Local = s.m1.vals;
+      }
+    }
+    if (s.mod === 2 && s.m2) {
+      const lies = s.m2.lies, rs = s.m2.runes; root.querySelectorAll('.rn').forEach(b => b.classList.toggle('on', lies.includes(+b.dataset.i)));
+      const svg = $('rl'); if (svg) svg.innerHTML = lies.slice(1).map((i, k) => { const a = rs[lies[k]], b = rs[i]; return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#8ff0a8" stroke-width=".7" stroke-linecap="round"/>`; }).join('');
+      const p = $('rp'); if (p) p.textContent = lies.length + ' / 5 RUNES LIÉES';
+    }
+    if (s.mod === 3 && s.m3) { const k = $('kst'); if (k) k.textContent = s.m3.cleOk ? 'CLÉ : CONFIRMÉE' : 'CLÉ : EN ATTENTE DE L’ANALYSTE'; }
+    if (s.phase === 'valide') att('smsg', moi, lui);
+    if (s.mod === 4 && s.m4) {
+      const m = s.m4;
+      if (m.etat === 'attente' || m.etat === 'echec') { const e = $('m4msg'); if (e) e.textContent = s.pret.moi ? (s.pret.lui ? '' : 'EN ATTENTE DU PARTENAIRE...') : (s.pret.lui ? 'LE PARTENAIRE EST PRÊT' : ''); }
+      else {
+        const ch = $('ch'); if (!ch) return;
+        RECU4 = { t: performance.now(), reste: m.reste, pause: m.pause, cours: m.etat === 'cours' };
+        $('jg').style.width = Math.min(100, m.collecte / m.objectif * 100) + '%'; $('jt').textContent = `DONNÉES RÉCUPÉRÉES : ${m.collecte} / ${m.objectif}`;
+        $('wv').textContent = m.pause ? 'PAUSE — PARTENAIRE DÉCONNECTÉ' : `VAGUE ${m.vague + 1}`;
+        const g = $('g4'); if (g.dataset.w !== String(m.vague)) { g.dataset.w = m.vague; [...g.children].forEach(c => { c.className = 'cell'; c.querySelector('span').textContent = op ? '[ ? ]' : ''; }); }
+        [...g.children].forEach((c, i) => {
+          const p = m.pris.find(x => x.i === i), t = op ? (p && p.t) : (m.grille ? m.grille[i] : null);
+          c.classList.toggle('pris', !!p); c.classList.toggle('ping', m.pings.includes(i));
+          c.classList.toggle('data', t === 'data'); c.classList.toggle('virus', t === 'virus'); c.classList.toggle('vide', t === 'vide');
+          if (!op) c.classList.toggle('auth', (m.auth || []).includes(i));
+          c.querySelector('span').textContent = p ? (p.t === 'data' ? 'EXTRAIT' : p.t === 'virus' ? 'PIÈGE !' : 'VIDE') : op ? '[ ? ]' : t === 'data' ? 'PAQUET' : t === 'virus' ? 'PIÈGE' : '—';
+        });
+      }
+    }
+  };
+  let RECU4 = null;
+  // chronomètre affiché entre deux synchronisations (la référence reste le serveur)
+  const chrono = () => { const ch = $('ch'); if (!ch || !RECU4) return; const r = RECU4.cours && !RECU4.pause ? Math.max(0, RECU4.reste - (performance.now() - RECU4.t)) : RECU4.reste; ch.textContent = (r / 1000).toFixed(1); ch.classList.toggle('r', r < 15000); };
+
+  // module 01 : télémétrie (limitée) et dessins
+  const envoyerM1 = () => { ['x', 'y', 'z', 'f', 'a'].forEach(k => { const v = $('v' + k); if (v) v.textContent = k === 'f' ? (m1Local.f / 10).toFixed(1) + ' Hz' : k === 'a' ? m1Local.a + ' %' : m1Local[k] + '°'; }); const now = performance.now(); if (now - envoiM1 < 300) { clearTimeout(envoyerM1.t); envoyerM1.t = setTimeout(envoyerM1, 320); return; } envoiM1 = now; appel('act', { type: 'm1', ...m1Local }); };
+  const OCT_V = [[0, 1.35, 0], [0, -1.35, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]], OCT_F = [[0, 2, 3, 1], [0, 3, 4, 1], [1, 2, 3, 1], [0, 4, 5, 0], [0, 5, 2, 0], [1, 3, 4, 0], [1, 4, 5, 0], [1, 5, 2, 0]];
+  const rot = (v, X, Y, Z) => { const [rx, ry, rz] = [X, Y, Z].map(d => d * Math.PI / 180); const y1 = v[1] * Math.cos(rx) - v[2] * Math.sin(rx), z1 = v[1] * Math.sin(rx) + v[2] * Math.cos(rx); const x2 = v[0] * Math.cos(ry) + z1 * Math.sin(ry), z2 = -v[0] * Math.sin(ry) + z1 * Math.cos(ry); return [x2 * Math.cos(rz) - y1 * Math.sin(rz), x2 * Math.sin(rz) + y1 * Math.cos(rz), z2]; };
+  let phase1 = 0;
+  const anim1 = flow => {
+    const pas = () => {
+      if (flow !== FLOW || !S || S.mod !== 1) return; requestAnimationFrame(pas); phase1 += .06; const v = m1Local || (S.m1 && S.m1.vals); if (!v) return;
+      const oc = $('oct'); if (oc) { const c = oc.getContext('2d'), w = oc.width, h = oc.height; c.clearRect(0, 0, w, h); const P = OCT_V.map(p => { const r = rot(p, v.x, v.y, v.z), k = 120 / (4.1 - r[2]); return [w / 2 + r[0] * k, h / 2 - r[1] * k, r[2]]; }); OCT_F.map(f => ({ f, z: (P[f[0]][2] + P[f[1]][2] + P[f[2]][2]) / 3 })).sort((a, b) => a.z - b.z).forEach(({ f }) => { c.beginPath(); c.moveTo(P[f[0]][0], P[f[0]][1]); c.lineTo(P[f[1]][0], P[f[1]][1]); c.lineTo(P[f[2]][0], P[f[2]][1]); c.closePath(); c.fillStyle = f[3] ? 'rgba(143,240,168,.28)' : 'rgba(4,24,10,.75)'; c.strokeStyle = f[3] ? '#8ff0a8' : 'rgba(143,240,168,.4)'; c.lineWidth = f[3] ? 1.6 : 1; c.fill(); c.stroke(); }); c.strokeStyle = 'rgba(143,240,168,.25)'; c.beginPath(); c.arc(w / 2, h / 2, 62, 0, Math.PI * 2); c.stroke(); }
+      const os = $('osc'); if (os) { const c = os.getContext('2d'), w = os.width, h = os.height; c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(143,240,168,.15)'; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); c.strokeStyle = '#8ff0a8'; c.lineWidth = 1.6; c.beginPath(); for (let x = 0; x <= w; x += 2) { const y = h / 2 + Math.sin(x / w * Math.PI * 2 * v.f / 10 + phase1) * v.a / 100 * h * .42; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+    };
+    requestAnimationFrame(pas);
+  };
+
+  /* ======================= FIN DU DÉCRYPTAGE ======================= */
+  const finale = async flow => {
+    clearTimeout(POLL); musique(''); son('deverrouillage');
+    const z = $('zone'); z.replaceChildren(el('div', 'centre cine ok3', '<p class="big">DÉCRYPTAGE TERMINÉ</p><p id="f2"></p><p id="f3"></p>'));
+    await wait(1300); if (flow !== FLOW) return; $('f2').textContent = 'DOUBLE AUTHENTIFICATION VALIDÉE';
+    await wait(1100); if (flow !== FLOW) return; $('f3').textContent = 'PROTECTIONS NEUTRALISÉES';
+    root.querySelector('.seal.a').style.animation = 'none'; root.querySelector('.seal.b').style.animation = 'none';
+    await wait(1600); if (flow !== FLOW) return;
+    let r = { st: 0 }; for (let k = 0; k < 5 && !r.ok; k++) { r = await appel('recuperer'); if (!r.ok && r.st === 409) break; if (!r.ok) await wait(1200); }
+    await fermer();
+    if (r.ok) T().apply(r);                                      // animation habituelle du fragment (IV — TRÔNE)
+  };
+  const finLiaison = async (txt, flow) => {
+    clearTimeout(POLL); const z = $('zone'); if (!z) return;
+    z.replaceChildren(el('div', 'centre cine', `<div class="big">${txt}</div><p style="font-size:.84em">Les validations de cette liaison ne seront pas transférées.</p><button class="btn pl" id="bnl" type="button">ÉTABLIR UNE NOUVELLE LIAISON</button>`));
+    $('bnl').onclick = async () => { await appel('quitter'); FLOW++; liaison(FLOW); };
+  };
+
+  /* ======================= APRÈS LE DÉCRYPTAGE : symbole de Latvéria ======================= */
+  const LATV = () => { const ru = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ'.repeat(2).slice(0, 30); const dots = Array.from({ length: 18 }, (_, j) => { const a = j * 20 * Math.PI / 180, rr = 104 + (j * 7) % 6; return `<circle cx="${(110 + rr * Math.sin(a)).toFixed(1)}" cy="${(110 - rr * Math.cos(a)).toFixed(1)}" r="${1.2 + (j % 3) * .9}" fill="#8ff0a8"/>`; }).join('');
+    const pt = ([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#020a05"/><path d="M${x} ${y - 6}L${x + 1.6} ${y - 1.6}L${x + 6} ${y}L${x + 1.6} ${y + 1.6}L${x} ${y + 6}L${x - 1.6} ${y + 1.6}L${x - 6} ${y}L${x - 1.6} ${y - 1.6}Z" fill="#8ff0a8"/>`;
+    return `<svg viewBox="-6 -6 232 232" aria-label="Symbole de Latvéria"><g fill="none" stroke="#8ff0a8" stroke-width="3" stroke-linecap="round"><g class="ring"><defs><path id="lsg" d="M110 110m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/></defs><circle cx="110" cy="110" r="96"/><circle cx="110" cy="110" r="74" stroke-width="1.2"/><text font-size="10" letter-spacing="3" fill="#8ff0a8" stroke="none"><textPath href="#lsg">${ru}</textPath></text>${dots}</g><polygon points="110,40 170.6,145 49.4,145"/>${[[110, 40], [170.6, 145], [49.4, 145]].map(pt).join('')}<polygon points="110,180 49.4,75 170.6,75"/><circle cx="110" cy="110" r="58" stroke-dasharray="3 4" stroke-width="1.2"/><circle cx="110" cy="110" r="34" fill="#020a05"/><image href="doom-head-vert.png" x="80" y="80" width="60" height="60" preserveAspectRatio="xMidYMid meet"/></g></svg>`; };
+  const latverie = () => {
+    vider(); statut('SYSTÈME OPÉRATIONNEL'); CODEC.niveau = 5;
+    main().append(el('div', 'stat cine', '<span>N/TERM-07 // SYSTÈME OPÉRATIONNEL</span><span style="margin-left:auto"><button class="btn pt" id="baide" type="button">AIDER UN AUTRE JOUEUR</button></span>'), el('div', 'latv cine', LATV()), el('div'));
+    $('baide').onclick = () => { FLOW++; liaison(FLOW); };
+  };
+
+  /* ======================= OUVERTURE / FERMETURE ======================= */
+  let inertes = [];
   const touche = e => { if (ouvert && e.key === 'Escape') { e.preventDefault(); fermer(); } };
-  const ouvrir = async (etat = {}) => {
-    if (ouvert) return; monter(); ouvert = true;
+  const ouvrir = async () => {
+    if (ouvert) return; monter(); ouvert = true; sonsInit();
     inertes = [...document.body.children].filter(x => x !== host && !x.inert); inertes.forEach(x => { x.inert = true; });
     root.querySelector('.dev').classList.toggle('rfx', reduit());
+    root.querySelectorAll('.seal').forEach(e => { e.style.animation = ''; });
     const ov = $('ov'); ov.style.display = ''; requestAnimationFrame(() => ov.classList.add('on'));
-    t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(dessiner);
+    t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(dessiner); CHR = setInterval(chrono, 100);
     document.addEventListener('keydown', touche, true);
-    audio(true); $('pwr').focus({ preventScroll: true });
-    allumer(etat);
+    son('allumage'); musique('decryptage'); $('pwr').focus({ preventScroll: true });
+    const flow = ++FLOW; SAUVE = {}; S = null;
+    const scr = $('scr'); scr.classList.remove('off-anim'); void scr.offsetWidth; if (!reduit()) scr.classList.add('on-anim');
+    vider(); await wait(reduit() ? 50 : 650); if (flow !== FLOW) return;
+    const r = await appel('etat'); if (flow !== FLOW) return;
+    if (!r.ok) { main().append(el('div'), el('div', 'centre cine', '<div class="big">LIAISON AVEC LE TERMINAL INDISPONIBLE</div>'), el('div')); return; }
+    if (r.session) return entrerSession(r.session, flow, false);
+    if (r.dc) return latverie();
+    if (!r.intro) { await dialogue(INTRO, flow); if (flow !== FLOW) return; appel('intro'); }
+    liaison(flow);
   };
+  let CHR = 0;
   const fermer = async () => {
-    if (!ouvert) return; FLOW++;
+    if (!ouvert) return; FLOW++; clearTimeout(POLL); clearInterval(CHR);
     const scr = $('scr'); if (!reduit()) { scr.classList.remove('on-anim'); scr.classList.add('off-anim'); await wait(420); }
-    $('ov').classList.remove('on'); audio(false); await wait(350);
+    $('ov').classList.remove('on'); musique(''); etouffer(false); await wait(350);
     cancelAnimationFrame(raf); document.removeEventListener('keydown', touche, true);
     $('ov').style.display = 'none'; ouvert = false;
     inertes.forEach(x => { x.inert = false; }); inertes = [];

@@ -17,22 +17,32 @@
 window.P4MIX = {
   fondu: 2.5,               // s, fondu enchaîné entre deux musiques (2 à 3 s)
   sons: {
-    ambiance:   { fichier: '', type: 'musique', boucle: true,  volume: 0.35 },   // war_ambience.mp3 (OST de guerre)
-    ping:       { fichier: '', type: 'effet', volume: 0.35, intervalle: 900 },   // radar_ping.mp3
-    appel:      { fichier: '', type: 'effet', volume: 0.7, ducking: 0.5 },       // incoming_call.mp3 (alerte d'intervention)
-    prioritaire:{ fichier: '', type: 'effet', volume: 0.75, ducking: 0.5 },      // priority_call.mp3 (imprévu)
-    envoi:      { fichier: '', type: 'effet', volume: 0.6 },                     // dispatch.mp3
-    impactLeger:{ fichier: '', type: 'effet', volume: 0.35, intervalle: 400, max: 2 },  // impact_light.mp3
-    impactLourd:{ fichier: '', type: 'effet', volume: 0.55, intervalle: 700, max: 2 },  // impact_heavy.mp3
-    reussite:   { fichier: '', type: 'effet', volume: 0.75, ducking: 0.45 },     // mission_success.mp3
-    echec:      { fichier: '', type: 'effet', volume: 0.7, ducking: 0.45 },      // mission_failure.mp3
-    signalPerdu:{ fichier: '', type: 'effet', volume: 0.6 },                     // signal_lost.mp3
-    retraite:   { fichier: '', type: 'musique', boucle: false, volume: 0.6 },    // retreat.mp3
-    inconnu:    { fichier: '', type: 'effet', volume: 0.7, ducking: 0.3 },       // unknown_signal.mp3
-    milhouse:   { fichier: '', type: 'effet', volume: 0.55, max: 4, intervalle: 60 }, // uk0_milhouse_bart.mp3
-    uk0Glitch:  { fichier: '', type: 'effet', volume: 0.4, max: 1 },             // uk0_glitch.mp3
-    uk0Duel:    { fichier: '', type: 'musique', boucle: false, volume: 0.65 },   // uk0_duel.mp3
+    ambiance:   { fichier: 'war_ambience.mp3', type: 'musique', boucle: true, flux: true, volume: 0.40, correction: -4.5, lufs: -11.5, duree: 1761.6 },   // OST de guerre (29 min, lue en flux)
+    ping:       { fichier: 'radar_ping.mp3', type: 'effet', volume: 0.35, correction: +6.0, intervalle: 900, max: 1 },
+    appel:      { fichier: 'incoming_call.mp3', type: 'effet', volume: 0.55, correction: +5.0, lufs: -21.0, ducking: 0.5, max: 1, intervalle: 2000, coupure: 3.5 },   // alerte d'intervention
+    prioritaire:{ fichier: 'priority_call.mp3', type: 'effet', volume: 0.55, correction: -0.7, lufs: -15.3, ducking: 0.5, max: 1, intervalle: 2000, coupure: 4 },   // imprévu
+    envoi:      { fichier: 'dispatch.mp3', type: 'effet', volume: 0.5, correction: +1.7, lufs: -17.7, max: 1, intervalle: 300 },
+    impactLeger:{ fichier: 'impact_light.mp3', type: 'effet', volume: 0.35, correction: +4.5, lufs: -20.5, intervalle: 400, max: 2 },
+    impactLourd:{ fichier: 'impact_heavy.mp3', type: 'effet', volume: 0.45, correction: -2.2, lufs: -13.8, intervalle: 700, max: 1 },
+    reussite:   { fichier: 'mission_success.mp3', type: 'effet', volume: 0.55, correction: -3.0, lufs: -13.0, ducking: 0.45, max: 1 },
+    echec:      { fichier: 'mission_failure.mp3', type: 'effet', volume: 0.6, correction: +6.0, lufs: -28.8, ducking: 0.45, max: 1 },
+    signalPerdu:{ fichier: 'signal_lost.mp3', type: 'effet', volume: 0.45, correction: -0.7, lufs: -15.3, max: 1, intervalle: 400, coupure: 1.6 },
+    retraite:   { fichier: 'retreat.mp3', type: 'effet', volume: 0.6, correction: -0.9, lufs: -16.9, max: 1 },   // 6 s : joué comme effet au moment de la retraite
+    inconnu:    { fichier: 'unknown_signal.mp3', type: 'effet', flux: true, volume: 0.45, correction: -12.0, lufs: -4.0, max: 1, ducking: 0.35 },   // 6 min : lu en flux pendant l'apparition d'UK0, coupé en fondu à la fin de la transmission
+    milhouse:   { fichier: 'uk0_milhouse_bart.mp3', type: 'effet', volume: 0.5, correction: +4.5, lufs: -20.5, max: 4, intervalle: 60 },
+    uk0Glitch:  { fichier: 'uk0_glitch.mp3', type: 'effet', volume: 0.4, correction: -0.7, lufs: -15.3, max: 1 },
+    uk0Duel:    { fichier: 'uk0_duel.mp3', type: 'effet', volume: 0.6, correction: +3.9, lufs: -19.9, max: 1 },   // 6,6 s : joué comme effet au lancement du duel (l'OST de guerre continue)
     acquisition:{ fichier: '', type: 'effet', volume: 0.7, ducking: 0.4 },      // object_acquired.mp3 (OBJET RÉCUPÉRÉ)
+    // décryptage coopératif de l'appareil (à fournir)
+    allumage:   { fichier: '', type: 'effet', volume: 0.5 },     // device_power_on.mp3
+    codeOk:     { fichier: '', type: 'effet', volume: 0.5 },     // link_code_ok.mp3
+    codeKo:     { fichier: '', type: 'effet', volume: 0.5 },     // link_code_error.mp3
+    synchro:    { fichier: '', type: 'effet', volume: 0.5 },     // link_sync.mp3
+    liaison:    { fichier: '', type: 'effet', volume: 0.6 },     // link_established.mp3
+    moduleOk:   { fichier: '', type: 'effet', volume: 0.6 },     // module_success.mp3
+    erreur:     { fichier: '', type: 'effet', volume: 0.5 },     // device_error.mp3
+    extraction: { fichier: '', type: 'musique', boucle: true, volume: 0.4 },   // extraction_ambience.mp3 (module 04)
+    deverrouillage:{ fichier: '', type: 'effet', volume: 0.7 },  // device_unlock.mp3
     decryptage: { fichier: '', type: 'musique', boucle: true, volume: 0.35 },    // decryption_ambience.mp3 (étape suivante, à venir)
   },
 };

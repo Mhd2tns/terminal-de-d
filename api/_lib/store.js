@@ -23,9 +23,11 @@ const local = {
   expire: (k, s) => { if (!exp.has(k)) exp.set(k, Date.now() + s * 1000); return 1; },
   get: k => (alive(k) ? mem.get(k) : null),
   setnx: (k, v) => { if (alive(k)) return null; mem.set(k, v); return 'OK'; },
-  set: (k, v) => { mem.set(k, v); return 'OK'; },
+  set: (k, v) => { mem.set(k, v); exp.delete(k); return 'OK'; },
   rpush: (k, v) => { const a = alive(k) ? mem.get(k) : []; a.push(v); mem.set(k, a); return a.length; },
   lrange: k => (alive(k) ? [...mem.get(k)] : []),
+  setpx: (k, v, ms, nx) => { if (nx && alive(k)) return null; mem.set(k, v); exp.set(k, Date.now() + ms); return 'OK'; },
+  del: k => { const e = alive(k); mem.delete(k); exp.delete(k); return e ? 1 : 0; },
 };
 
 module.exports = {
@@ -42,6 +44,9 @@ module.exports = {
   set: (x, v) => (persistent ? redis('SET', k(x), v) : local.set(x, v)),
   // écrit seulement si la clé n'existe pas ; renvoie true si écrit
   setnx: async (x, v) => (persistent ? (await redis('SET', k(x), v, 'NX')) === 'OK' : local.setnx(x, v) === 'OK'),
+  // écriture avec expiration (ms) ; nx = seulement si absente ; renvoie true si écrit
+  setpx: async (x, v, ms, nx) => (persistent ? (await redis('SET', k(x), v, 'PX', Math.max(1, Math.round(ms)), ...(nx ? ['NX'] : []))) === 'OK' : local.setpx(x, v, ms, nx) === 'OK'),
+  del: x => (persistent ? redis('DEL', k(x)) : local.del(x)),
   push: (x, v) => (persistent ? redis('RPUSH', k(x), v) : local.rpush(x, v)),
   list: x => (persistent ? redis('LRANGE', k(x), 0, -1) : local.lrange(x)),
 };
