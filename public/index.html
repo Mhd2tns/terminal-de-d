@@ -393,7 +393,9 @@ body.open .orb:hover svg,body.open .orb.on svg{transform:scale(1.04)}
 @keyframes tvon{0%{opacity:0;transform:scale(0,.004);filter:brightness(6)}18%{opacity:1;transform:scale(.06,.004);filter:brightness(6)}36%{transform:scale(1,.006);filter:brightness(5)}62%{transform:scale(1,1.02);filter:brightness(2.2) contrast(1.4)}74%{transform:translateX(-4px) scale(1,.995);filter:brightness(1.4)}84%{transform:translateX(3px) scale(1,1)}100%{opacity:1;transform:none;filter:none}}
 @keyframes tvfl{0%,40%{opacity:0}55%{opacity:.85}75%{opacity:.1}100%{opacity:0}}
 @keyframes tvnz{0%,45%{opacity:0;transform:translateY(0)}55%{opacity:.75;transform:translateY(3%)}70%{opacity:.45;transform:translateY(-2%)}85%{opacity:.2;transform:translateY(1%)}100%{opacity:0}}
-.txs .tv.stable{opacity:1;transform:none;filter:none}
+.txs .tv.stable{opacity:1;transform:none;filter:none;will-change:auto}
+.txs.lecture .fl,.txs.lecture .nz,.txs.lecture .pt{display:none}
+body.txs-actif>*:not(.txs){visibility:hidden}body.txs-actif>*:not(.txs) *{animation-play-state:paused!important}
 .txs.eteint .tv{animation:tvoff .8s cubic-bezier(.6,0,.8,.4) forwards}
 .txs.eteint .pt{animation:tvptoff .8s ease-out forwards}
 @keyframes tvoff{0%{opacity:1;transform:none;filter:none}38%{opacity:1;transform:scale(1,.006);filter:brightness(4)}68%{opacity:1;transform:scale(.004,.006);filter:brightness(7)}72%{opacity:0;transform:scale(0,0)}100%{opacity:0;transform:scale(0,0)}}
@@ -1434,7 +1436,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
    `<polygon points="110,30 180,150 40,150" stroke-dasharray="70 20"/><path d="M85 100h40"/>`];
   const pcOK=()=>matchMedia('(min-width:901px) and (pointer:fine)').matches;
   let sigDone=false,armed=true,raf=0;
-  const sigLoop=()=>{raf=0;const L=$('sig');const ws=Object.entries(open);
+  const sigLoop=()=>{raf=0;if(TXS)return;const L=$('sig');const ws=Object.entries(open);
     if(!pcOK()||!ws.length){L.innerHTML='';return}
     const P2=[];L.innerHTML=ws.map(([i,w])=>{const r=w.getBoundingClientRect(),g=(DOC(i)||{}).sg||{fk:[]},q=g.q;const fk=g.fk.map(([fx,fy,k])=>`<svg class="fk" viewBox="0 0 220 220" style="left:${r.left+r.width*fx}px;top:${r.top+r.height*fy}px">${FAKE[k]}</svg>`).join('');if(q==null)return fk;const a=g.a,x=r.left+r.width*a[0],y=r.top+r.height*a[1];P2.push([x,y]);return fk+`<svg viewBox="0 0 220 220" style="left:${x}px;top:${y}px">${PIECES[q]}</svg>`}).join('');const pts=P2;
     let m=0;for(const p of pts)for(const q of pts)m=Math.max(m,Math.hypot(p[0]-q[0],p[1]-q[1]));
@@ -1453,10 +1455,16 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     let pre=null;if(VIDEO){pre=document.createElement('video');pre.preload='auto';pre.playsInline=true;['playsinline','webkit-playsinline','disablepictureinpicture','disableremoteplayback'].forEach(a=>pre.setAttribute(a,''));pre.setAttribute('controlslist','nodownload noplaybackrate noremoteplayback nofullscreen');pre.src=VIDEO;try{pre.load()}catch(_){}}
     const rearmer=()=>{$('sig').classList.remove('lock');sigDone=false;kick()};
     o.querySelector('button').onclick=()=>{clearTimeout(o._t);if(pre){try{pre.removeAttribute('src');pre.load()}catch(_){}pre=null}o.remove();rearmer()};
-    const bar=o.querySelector('.dlbar i'),pc=o.querySelector('.dlp span');if(bar){const T=78,t0=performance.now(),D=reduce?1:4200;
-      const tick=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=Math.round(T*e);bar.style.width=v+'%';pc.textContent=v;if(k<1&&o.isConnected)requestAnimationFrame(tick);else{o.querySelector('.dlbar').classList.add('stall');
-        // animation du pop-up terminée : la transmission secrète prend le relais
-        if(pre&&o.isConnected)o._t=setTimeout(()=>{if(o.isConnected&&pre){const v=pre;pre=null;txSecrete(o,v,rearmer)}},1800)}};requestAnimationFrame(tick)}};
+    const bar=o.querySelector('.dlbar i'),pc=o.querySelector('.dlp span');if(bar){const T=pre?100:78,t0=performance.now(),D=reduce?1:4200;
+      // avec la vidéo : la barre suit aussi le préchargement réel (100 % = lecture possible sans coupure)
+      const charge=()=>{if(!pre)return 100;if(pre.readyState>=4||performance.now()-t0>25000)return 100;try{const b=pre.buffered,d=pre.duration;if(b.length&&d)return Math.min(99,b.end(b.length-1)/d*100)}catch(_){}return 0};
+      if(pre){const dld=o.querySelector('.dld');if(dld)dld.textContent='Réception de la transmission en cours…'}
+      const tick=t=>{if(!o.isConnected)return;const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=Math.round(Math.min(T*e,charge()));bar.style.width=v+'%';pc.textContent=v;
+        if(v<T){requestAnimationFrame(tick);return}
+        if(!pre){o.querySelector('.dlbar').classList.add('stall');return}
+        const dld=o.querySelector('.dld');if(dld)dld.textContent='Transmission reçue.';
+        // barre pleine : la transmission secrète prend le relais
+        o._t=setTimeout(()=>{if(o.isConnected&&pre){const v=pre;pre=null;txSecrete(o,v,rearmer)}},900)};requestAnimationFrame(tick)}};
   // développement local uniquement : déclenche la validation du sceau sans aligner les fenêtres
   if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.DEVEGG=()=>{sigDone=true;$('sig').classList.add('lock');api('sigil',{badge:BADGE,pts:[[0,0],[1,1],[2,2],[3,3]]}).then(r=>{if(r.ok)playD(r.video||'')})};
   // séquence « téléviseur cathodique » : allumage → vidéo (fin réelle via « ended ») → extinction → retour au terminal
@@ -1467,7 +1475,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     const tv=st.querySelector('.tv');v.controls=false;v.removeAttribute('controls');tv.appendChild(v);
     const bloque=e=>{if(TXS){e.preventDefault();e.stopImmediatePropagation()}};
     addEventListener('keydown',bloque,true);st.addEventListener('contextmenu',e=>e.preventDefault());
-    let inertes=[],complete=false;
+    let inertes=[],complete=false,fonds=[];
     try{
       A&&A.suspendre(1,1400);                                            // la musique s'efface avant l'allumage
       o.style.transition='opacity .7s ease';o.style.opacity='0';await wait(700);
@@ -1475,17 +1483,20 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
       await wait(30);st.classList.add('on');await wait(500);await wait(500);   // assombrissement puis ~0,5 s de noir
       try{v.currentTime=0}catch(_){}v.volume=A?A.volumeVideo():.85;
       const g1=A&&A.son('glitch',{vol:.7});st.classList.add('allume');await wait(960);if(g1)g1.stop(250);
-      tv.classList.add('stable');st.classList.remove('allume');A&&A.suspendre(2,250);   // seule la bande-son de la vidéo reste
+      tv.classList.add('stable');st.classList.remove('allume');st.classList.add('lecture');A&&A.suspendre(2,250);   // seule la bande-son de la vidéo reste
+      document.body.classList.add('txs-actif');fonds=[...document.querySelectorAll('video')].filter(x=>x!==v&&!x.paused);fonds.forEach(x=>x.pause());   // rien d'autre n'est rendu pendant la lecture
       const fin=new Promise(res=>{v.addEventListener('ended',res,{once:true});v.addEventListener('error',res,{once:true})});
       try{await v.play()}catch(_){                                        // lecture automatique avec le son refusée : reprise discrète au clic
         await new Promise(res=>{const b=document.createElement('button');b.className='go';b.type='button';b.textContent='▶ RECEVOIR LA TRANSMISSION';st.style.cursor='default';st.appendChild(b);b.focus({preventScroll:true});
           b.onclick=()=>{b.remove();st.style.cursor='';v.play().then(res).catch(()=>{v.muted=true;v.play().then(res).catch(res)})}})}
       await fin;complete=v.ended;
-      A&&A.suspendre(1,150);const g2=A&&A.son('glitch',{vol:.55});st.classList.add('eteint');await wait(800);if(g2)g2.stop(200);
+      st.classList.remove('lecture');A&&A.suspendre(1,150);const g2=A&&A.son('glitch',{vol:.55});st.classList.add('eteint');await wait(800);if(g2)g2.stop(200);
       tv.style.visibility='hidden';await wait(1000);                    // noir ~1 s
+      document.body.classList.remove('txs-actif');fonds.forEach(x=>{x.play().catch(()=>{})});
       st.style.transition='opacity .9s ease';st.classList.remove('on');A&&A.suspendre(0,1600);await wait(900);
     }finally{
       removeEventListener('keydown',bloque,true);st.remove();try{v.pause();v.removeAttribute('src');v.load()}catch(_){}
+      document.body.classList.remove('txs-actif');fonds.forEach(x=>{if(x.paused)x.play().catch(()=>{})});
       inertes.forEach(x=>{x.inert=false});TXS=false;apres();
     }
     if(complete){await wait(1000);confirmerEgg()}
