@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <style>html.p3-boot{background:#000}html.p3-boot body{visibility:hidden}
+/* cinématiques : texte non sélectionnable (classe commune, aussi définie dans p3.js et p4.js qui utilisent un Shadow DOM) */
+.cine,.cine *{user-select:none!important;-webkit-user-select:none!important;-moz-user-select:none!important;-ms-user-select:none!important;-webkit-touch-callout:none!important}
 .p3zone{display:flex;flex-direction:column;align-items:center;gap:10px;margin:26px 0 6px;white-space:normal}
 .p3go{display:inline-flex;align-items:center;gap:10px;width:auto;height:40px;padding:0 20px;border:1px solid #2f8a4f;border-radius:4px;background:#03110a;color:#bfe8cc;font:600 13px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;cursor:pointer;transition:box-shadow .2s,border-color .2s,color .2s}
 .p3go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -1265,6 +1267,8 @@ document.addEventListener('pointerover',e=>{const o=e.target.closest('.orb');if(
 document.addEventListener('focusin',e=>{const o=e.target.closest('.orb');if(o&&isOpen())decode(o)});
 let step=0,CODE='',SEL=[],done=false,NP=5;
 let BADGE='';try{BADGE=localStorage.getItem('d_badge')||''}catch(e){}
+document.addEventListener('selectstart',e=>{if(e.composedPath().some(n=>n.classList&&n.classList.contains('cine')))e.preventDefault()},true);
+document.addEventListener('mousedown',e=>{if(e.detail>1&&e.composedPath().some(n=>n.classList&&n.classList.contains('cine')))e.preventDefault()},true);
 const saveBadge=b=>{if(!b)return;BADGE=b;try{localStorage.setItem('d_badge',b)}catch(e){}};
 const api=(u,d)=>fetch('/api/'+u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(async r=>({st:r.status,...(await r.json().catch(()=>({})))})).then(r=>{if(r.st===423&&r.verrou&&u!=='p3'){if(window.P3)window.P3.reprendre(r.p3?r:null);else window.P3_ATTENTE=r}return r});
 const dots=()=>document.querySelectorAll('#seq i').forEach((d,i)=>d.classList.toggle('f',i<step));
@@ -1291,7 +1295,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const p4zone=()=>{const z=document.createElement('div');z.className='p3zone';
     const ic='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l6-4"/><circle cx="12" cy="12" r="4"/></svg>';
     if(VW.p4.e==='HACK_PENDING')z.innerHTML=`<p class="p3ok">✔ Guerre des souverains — résistance repliée</p><button type="button" class="p3go" data-m="rejouer">${ic}REJOUER LA GUERRE</button>`;
-    else z.innerHTML=`<button type="button" class="p3go" data-m="ouvrir">${ic}${VW.p4.e==='WAR'?'REPRENDRE LA SURVEILLANCE TACTIQUE':'OUVRIR LA SURVEILLANCE TACTIQUE'}</button>`;
+    else z.innerHTML=`<button type="button" class="p3go" data-m="ouvrir">${ic}${VW.p4.e==='WAR'?'REPRENDRE LA SURVEILLANCE TACTIQUE':'INITIALISER LA LIAISON TACTIQUE'}</button>`;
     z.onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!window.P4)return;if(b.dataset.m==='rejouer')window.P4.rejouer();else window.P4.ouvrir()};
     return z};
   // fin de transmission_03.txt : lancement du protocole ANCRAGE, puis relecture après la réussite
@@ -1327,7 +1331,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     if(!sigDone||L.classList.contains('lock'))raf=requestAnimationFrame(sigLoop)};
   const kick=()=>{if(!raf)raf=requestAnimationFrame(sigLoop)};
   addEventListener('resize',kick);
-  const playD=VIDEO=>{replay(document.body,'striking');const o=document.createElement('div');o.className='dvid';o.setAttribute('role','dialog');
+  const playD=VIDEO=>{replay(document.body,'striking');const o=document.createElement('div');o.className='dvid cine';o.setAttribute('role','dialog');
     o.innerHTML=VIDEO?`<video src="${VIDEO}" autoplay playsinline controls></video><b>D. vous parle</b><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`
       :`<div><svg class="sigfull" viewBox="0 0 220 220" width="220" height="220" style="overflow:visible;filter:drop-shadow(0 0 20px rgba(80,220,120,.8))"><g fill="none" stroke="#4fae6e" stroke-width="3" stroke-linecap="round">${PIECES.join('')}</g></svg><div class="dl"><svg class="dlk" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><path d="M12 16.4v2.2"/></svg>
 <b>Sceau authentifié</b><hr><p class="dls">Transmission classifiée détectée</p><div class="dlbar"><i></i></div><p class="dlp">Synchronisation : <span>0</span> %</p><p class="dld">La transmission sera disponible le 12/12.</p></div></div><button type="button" class="xclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>`;
@@ -1441,7 +1445,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const recover=(n,mot)=>new Promise(res=>{const c={...RECUP_DEF,...(RECUP[n]||{})};
     if(!reduce){replay(screen,'glitch');term.classList.add('fx-gg');setTimeout(()=>term.classList.remove('fx-gg'),700)}
     chime(c.son);
-    const o=document.createElement('div');o.className='recup';o.setAttribute('role','status');
+    const o=document.createElement('div');o.className='recup cine';o.setAttribute('role','status');
     o.innerHTML=`<div class="rc-in"><div class="rc-sig">${sigil(90+ROMI(n),c.cercle,false)}</div><p class="rc-t">${esc(c.titre(n))}</p><p class="rc-w" aria-label="${esc(mot)}"></p></div>`;
     document.body.appendChild(o);const w=o.querySelector('.rc-w');
     setTimeout(()=>{if(reduce){w.textContent=mot;return}let k=0;const L=[...mot];const iv=setInterval(()=>{k++;w.textContent=L.map((ch,i)=>i<Math.floor(k/3)||ch===' '?ch:NOISE[(i*5+k*3)%NOISE.length]).join('');if(k>=L.length*3){clearInterval(iv);w.textContent=mot;w.classList.add('ok')}},55)},1100);
@@ -1462,7 +1466,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   renderOvr([]);
   /* ---------- effets des commandes bonus (génériques et réutilisables) ---------- */
   const ABSOLUTE_IMG='absolute-fatalis.jpg',ABSOLUTE_SND='boom.mp3'; // visuel et son « Absolute Fatalis » (dans public/)
-  const layer=(html,cls,ms,block)=>new Promise(res=>{const o=document.createElement('div');o.className='fxo '+(cls||'')+(block?' blk':'');o.setAttribute('aria-hidden','true');o.innerHTML=html||'';document.body.appendChild(o);
+  const layer=(html,cls,ms,block)=>new Promise(res=>{const o=document.createElement('div');o.className='fxo cine '+(cls||'')+(block?' blk':'');o.setAttribute('aria-hidden','true');o.innerHTML=html||'';document.body.appendChild(o);
     setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();res()},300)},ms)});
   const big=(t,sm,c)=>`<div class="fxt ${c||''}"><b>${t}</b>${sm?`<small>${sm}</small>`:''}</div>`;
   const shk=()=>{if(!reduce)replay(term,'shake')},gli=()=>{if(!reduce)replay(screen,'glitch')};
@@ -1519,7 +1523,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
     kaiser:{mode:'pre',run:()=>toast('Je savais que tu allais faire ça.')},
     rougail:{run:()=>toast('Rougail saucisse — livraison confirmée')},
     deadgod:{run:()=>{try{const au=new Audio('achievement.mp3');au.volume=.6;au.play().catch(()=>{})}catch(_){}
-      const d=document.createElement('div');d.className='ach';d.setAttribute('role','status');
+      const d=document.createElement('div');d.className='ach cine';d.setAttribute('role','status');
       d.innerHTML='<span class="achi" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#5a5a5a" stroke-width="5"/><path d="M20 3a17 17 0 0 1 16.2 11.8" fill="none" stroke="#7bd23c" stroke-width="5"/><image href="doom-head.png" x="9" y="9" width="22" height="22"/></svg></span><span class="acht"><b>Achievement Unlocked.</b><small>Dead God ×7</small></span>';
       document.body.appendChild(d);setTimeout(()=>d.remove(),5200)}},
     blason:{run:()=>{const e=document.querySelector('svg[viewBox="-20 -20 140 140"]');return layer(`<div class="fx-blason">${e?e.outerHTML:''}</div>`,'fx-dark',1900)}},

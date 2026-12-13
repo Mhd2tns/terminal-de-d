@@ -45,6 +45,7 @@ html.p3-vert body>*:not(.p3l):not(.p3h){transition:filter 2.6s ease}
   // styles des fenêtres de la phase III : isolés dans un shadow DOM (aucun conflit avec le terminal)
   const css = `
 .p3l{position:fixed;font-family:"IBM Plex Mono",ui-monospace,monospace;box-sizing:border-box}
+.cine,.cine *{user-select:none!important;-webkit-user-select:none!important;-moz-user-select:none!important;-ms-user-select:none!important;-webkit-touch-callout:none!important}
 @keyframes p3gyro{0%,100%{opacity:.25}50%{opacity:.85}}
 button{font-family:inherit}
 [hidden]{display:none!important}
@@ -242,7 +243,7 @@ button{font-family:inherit}
     const S = reglage(n); if (!S || !S.fichier) return Promise.resolve(null);
     if (AUD.buf[n] !== undefined) return AUD.buf[n];
     const c = ctx(); if (!c) return Promise.resolve(null);
-    return (AUD.buf[n] = fetch('audio/phase3/' + S.fichier).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw 0; return r.arrayBuffer(); })
+    return (AUD.buf[n] = fetch(S.fichier.includes('/') ? S.fichier : 'audio/phase3/' + S.fichier).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw 0; return r.arrayBuffer(); })
       .then(a => new Promise((ok, ko) => c.decodeAudioData(a, ok, ko))).then(buf => { if (S.correction === 'auto') AUD.corr[n] = estimer(buf); return (AUD.pret[n] = buf); }).catch(() => null));
   };
   // correction automatique (fichiers ajoutés plus tard) : sonie estimée sur l'énergie moyenne du fichier,
@@ -306,10 +307,13 @@ button{font-family:inherit}
   };
   // musique : une seule audible à la fois. La précédente s'éteint complètement (fondu) avant que la suivante démarre.
   // niveau = fraction du volume prévu. boucle: false dans mixage.js = jouée une fois (défaite, victoire).
-  const musique = (n, ms, niveau = 1) => {
+  // croise = true : fondu enchaîné (Phase IV) — l'ancienne descend pendant que la nouvelle monte, sur la même durée,
+  // rampes linéaires complémentaires (aucun pic) ; l'ancienne est arrêtée à la fin de son fondu.
+  const musique = (n, ms, niveau = 1, croise = false) => {
     ms = ms ?? MIX.fonduMusique * 1000;
     const c = ctx(); if (!c) return;
     if (AUD.musicNom === n && (AUD.music || !n)) { if (AUD.music && AUD.music.niv !== niveau) { AUD.music.niv = niveau; AUD.music.g.gain.setTargetAtTime(AUD.music.cible * niveau, c.currentTime, ms / 3000); } return; }
+    if (croise) return enchainer(n, ms, niveau);
     const old = AUD.music; AUD.music = null; AUD.musicNom = n;
     const sortie = old ? Math.min(ms, 900) : 0;
     if (old) { old.g.gain.cancelScheduledValues(c.currentTime); old.g.gain.setValueAtTime(old.g.gain.value, c.currentTime); old.g.gain.linearRampToValueAtTime(0, c.currentTime + sortie / 1000); try { old.src.stop(c.currentTime + sortie / 1000 + 0.02); } catch (_) {} }
@@ -323,6 +327,23 @@ button{font-family:inherit}
       const m = AUD.music = { src, g, cible, niv: niveau };
       src.onended = () => { if (AUD.music === m) AUD.music = null; };
       src.start(); g.gain.setTargetAtTime(cible * niveau, c.currentTime, Math.max(0.01, ms / 3000));
+    });
+  };
+  const enchainer = (n, ms, niveau) => {
+    const c = AUD.ctx, t = c.currentTime, d = ms / 1000;
+    const old = AUD.music; AUD.music = null; AUD.musicNom = n;
+    const jeton = (AUD.jetonMusique = (AUD.jetonMusique || 0) + 1);
+    if (old) { const g = old.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + d); try { old.src.stop(t + d + 0.05); } catch (_) {} }
+    const S = reglage(n); if (!n || !S || !S.fichier) return;
+    Promise.resolve(charger(n)).then(buf => {
+      if (!buf || AUD.musicNom !== n || AUD.music || jeton !== AUD.jetonMusique) return;
+      const t2 = c.currentTime, reste = old ? Math.max(0.3, d - (t2 - t)) : d;   // la montée finit avec la descente de l'ancienne
+      const src = c.createBufferSource(); src.buffer = buf; src.loop = S.boucle !== false;
+      const g = c.createGain(); g.gain.setValueAtTime(0, t2); src.connect(g).connect(AUD.busM);
+      const cible = (S.volume ?? 1) * dB(correction(n));
+      const m = AUD.music = { src, g, cible, niv: niveau };
+      src.onended = () => { if (AUD.music === m) AUD.music = null; };
+      src.start(t2); g.gain.linearRampToValueAtTime(cible * niveau, t2 + reste);
     });
   };
   // panneau de réglage (molette générale, musique, effets, coupure) : agit sur tous les sons du protocole
@@ -358,7 +379,7 @@ button{font-family:inherit}
   /* ======================= FENÊTRE CMD ======================= */
   let CMD = null;
   const ouvrirCmd = () => {
-    const dim = el('div', 'p3l p3-dim'), w = el('div', 'p3l p3cmd');
+    const dim = el('div', 'p3l p3-dim cine'), w = el('div', 'p3l p3cmd cine');
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Protocole ANCRAGE');
     w.innerHTML = `<div class="tb"><b>D:\\SYSTEM\\cmd.exe</b> — PROTOCOLE ANCRAGE<span>LATVERIA_OS</span><button type="button" class="bson" aria-label="réglages du son">♪ son</button></div><pre aria-live="off"></pre><div class="pg"><span>ANCRAGE</span><i><em></em></i><b>0 %</b></div>`;
     const L = couche(); L.root.append(dim, w);
@@ -469,7 +490,7 @@ button{font-family:inherit}
       VER.quit.onclick = quitterRelecture; document.body.appendChild(VER.quit);
     }
     if (!VER.block) {
-      VER.block = el('div', 'p3l p3-block'); VER.block.setAttribute('aria-hidden', 'true');
+      VER.block = el('div', 'p3l p3-block cine'); VER.block.setAttribute('aria-hidden', 'true');
       ['pointerdown', 'click', 'wheel', 'touchmove', 'contextmenu'].forEach(t => VER.block.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
       document.body.appendChild(VER.block);
     }
@@ -523,7 +544,7 @@ button{font-family:inherit}
   const passif = () => {
     if (PAS) return;
     const L = couche(); PAS = L.host;
-    const o = el('div', 'p3l p3pas', '<h3>PROTOCOLE ANCRAGE EN COURS</h3><p>La séquence se déroule dans un autre onglet du terminal. Ce terminal reste verrouillé jusqu’à la restauration de l’autorité.</p>');
+    const o = el('div', 'p3l p3pas cine', '<h3>PROTOCOLE ANCRAGE EN COURS</h3><p>La séquence se déroule dans un autre onglet du terminal. Ce terminal reste verrouillé jusqu’à la restauration de l’autorité.</p>');
     const b = el('button', 'p3btn rouge', 'CONTINUER DANS CET ONGLET'); b.type = 'button'; o.appendChild(b); L.root.appendChild(o);
     b.onclick = async () => { b.disabled = true; PAS.remove(); PAS = null; const r = await appelSur('etat'); if (r.p3 && r.p3.verrou) executer(); else if (r.ok) fin(r); };
   };
@@ -659,7 +680,7 @@ button{font-family:inherit}
   // suivi(k) : appelé quand k messages ont été diffusés (PASSER LE DIALOGUE : suivi(total)).
   const NOMS = { N: 'NASS', D: 'D.' };
   const canal = (lignes, opt = {}) => new Promise((fin, echoue) => {
-    const w = el('div', 'p3l p3com' + (opt.vert ? ' vert' : ''));
+    const w = el('div', 'p3l p3com cine' + (opt.vert ? ' vert' : ''));
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Canal de communication');
     w.innerHTML = `<div class="ct"><i aria-hidden="true"></i><span>${esc(opt.titre || 'CANAL DE COMMUNICATION — NON AUTORISÉ')}</span><span class="sp"><button type="button" class="pz">❚❚ pause</button><button type="button" class="skip">PASSER LE DIALOGUE »</button></span></div><div class="hist" aria-live="polite"></div><div class="hint">Cliquez pour accélérer le dialogue.</div>`;
     if (opt.z) w.style.zIndex = opt.z;
@@ -806,7 +827,7 @@ button{font-family:inherit}
   const ROMN = n => ROM[n - 1];
   const construireJeu = () => {
     if (G.o) return;
-    const o = el('div', 'p3l p3g');
+    const o = el('div', 'p3l p3g cine');
     o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Protocole de reprise');
     o.innerHTML = `<div class="gw">
 <div class="gh"><div class="nm"><b>NASS</b><small>CONTRÔLE ADVERSE</small></div><div class="ctl"><i><em style="width:100%"></em></i><span>100 %</span></div>
@@ -1199,8 +1220,66 @@ button{font-family:inherit}
   };
   const fermerCmd = () => { if (CMD) { CMD.host.remove(); CMD = null; } };
 
+  /* ======================= PHASE IV : tactical_command.exe ======================= */
+  // Même fenêtre CMD, même son de démarrage, même défilement que le protocole ANCRAGE :
+  // un autre programme du même système. Déroulement normal (aucune erreur critique).
+  // Attend indéfiniment le clic du joueur sur le bouton, puis s'éteint (CRT) et se ferme.
+  const TAC_DECO = ['radar_core.exe', 'sector_grid.dll', 'signal_relay.sys', 'telemetry.dll', 'crypto_link.sys', 'unit_registry.exe', 'hud_render.dll', 'sweep_daemon.exe', 'frequency_map.sys', 'tactical_cache.dll'];
+  const tacDeco = () => pick([
+    () => `D:\\SYSTEM> ${pick(TAC_DECO)} ${pick(['--mount', '--sync', '--verify', '--load', '--silent', '--priority=max', '--target=001'])}`,
+    () => `[0x${hex(6)}] ${pick(['MEMORY ALLOCATION SUCCESS', 'BUFFER INITIALIZED', 'PAGE MAPPED', 'STACK ALIGNED'])}`,
+    () => `[NET] Relay EARTH-001/0x${hex(4)} ... ${pick(['ACK', 'OK', 'ESTABLISHED'])}`,
+    () => `[GRID] Map tile ${hex(2)}-${hex(2)} ........ ${pick(['CACHED', 'OK'])}`,
+    () => `[TRACK] Signature buffer 0x${hex(4)} allocated`,
+    () => `[CRYPTO] Channel key ${hex(8)} rotated ✓`,
+    () => `[SYNC] ${pick(['ALPHA_RELAY', 'BETA_RELAY', 'GAMMA_RELAY', 'DELTA_RELAY', 'OMEGA_RELAY'])}${'.'.repeat(8 + Math.floor(Math.random() * 6))} OK`,
+    () => `[PID: ${1000 + Math.floor(Math.random() * 8999)}] PROCESS STARTED — ${pick(TAC_DECO)}`,
+    () => `[HASH] ${hex(8)}${hex(8)} ✓`,
+  ])();
+  const programmeTactique = async (lignes, opts = {}) => {
+    if (CMD) fermerCmd();
+    const w = ouvrirCmd().w;
+    w.setAttribute('aria-label', opts.titre || 'tactical_command.exe');
+    w.querySelector('.tb b').nextSibling.textContent = ' — ' + (opts.titre || 'LIAISON TACTIQUE');
+    w.querySelector('.pg span').textContent = opts.barre || 'LIAISON';
+    progres(0);
+    await Promise.race([charger('boot'), wait(1500)]);
+    let boot = son('boot', { fondu: 0.15 });
+    // les dernières lignes (opts.finale) s'affichent seules, sans ligne décorative après elles
+    const corps = lignes.slice(0, lignes.length - (opts.finale || 0)), total = Math.max(corps.length + 40, 130); let k = 0, ui = 0;
+    try {
+      for (let n = 0; n < total; n++) {
+        const imp = ui < corps.length && n >= Math.floor(ui * (total - 2) / corps.length);
+        if (imp) { const [t, c] = lignes[ui++]; ligne(t, c || ''); } else ligne(tacDeco(), Math.random() < .3 ? 'm' : '');
+        progres(Math.min(100, (n + 1) / total * 100));
+        if (++k % 4 === 0) await wait(reduce ? 30 : 230);
+      }
+      while (ui < corps.length) { const [t, c] = corps[ui++]; ligne(t, c || ''); }
+      for (const [t, c] of lignes.slice(corps.length)) { await wait(reduce ? 30 : 260); ligne(t, c || ''); }
+      progres(100);
+      // bouton : apparition progressive, un seul déclenchement, attente sans limite
+      await new Promise(r => {
+        const b = el('button', 'p3btn act', opts.bouton || 'CONTINUER'); b.type = 'button';
+        b.style.cssText = 'opacity:0;transition:opacity .9s ease'; CMD.w.appendChild(b);
+        requestAnimationFrame(() => requestAnimationFrame(() => { b.style.opacity = '1'; b.focus({ preventScroll: true }); }));
+        b.onclick = () => { b.onclick = null; b.disabled = true; r(); };
+      });
+      if (boot) { boot.stop(1500); boot = null; }
+      if (opts.avantFermeture) opts.avantFermeture();
+      // extinction CRT très légère de la fenêtre CMD
+      if (!reduce) { CMD.w.style.transition = 'transform .32s ease-in,filter .32s,opacity .32s .2s'; CMD.w.style.transform = 'translate(-50%,-50%) scaleY(.004)'; CMD.w.style.filter = 'brightness(3)'; CMD.w.style.opacity = '0'; CMD.dim.style.transition = 'opacity .45s'; CMD.dim.style.opacity = '0'; await wait(480); }
+    } finally { if (boot) boot.stop(400); fermerCmd(); }
+  };
+  // gestionnaire audio central, partagé avec la Phase IV (une seule musique à la fois pour tout le site)
+  window.DAUDIO = {
+    son, musique, arreterSon, etouffer, ducker, charger, reveil,
+    v: AUD.v, majVol, existe: n => !!(reglage(n) && reglage(n).fichier),
+    enregistrer: (prefixe, dossier, sons) => { for (const [n, r] of Object.entries(sons || {})) if (r && r.fichier) MIX.sons[prefixe + n] = { correction: 'auto', intervalle: 0, max: 1, ...r, fichier: dossier + r.fichier }; },
+    fx: () => FX,
+  };
+
   const erreur = () => {
-    const L = couche(); const o = el('div', 'p3l p3err', '<p>Le protocole a rencontré une erreur. Il reprendra à la dernière étape enregistrée.</p>');
+    const L = couche(); const o = el('div', 'p3l p3err cine', '<p>Le protocole a rencontré une erreur. Il reprendra à la dernière étape enregistrée.</p>');
     const b = el('button', 'p3btn rouge', 'REPRENDRE LE PROTOCOLE'); b.type = 'button'; o.appendChild(b); L.root.appendChild(o);
     b.onclick = () => { L.host.remove(); fermerTout(); if (REPLAY) quitterRelecture(); else reprendre(); };
   };
@@ -1293,6 +1372,6 @@ button{font-family:inherit}
   }
   // diagnostic (console) : état du mixage en cours
   const audioEtat = () => ({ contexte: AUD.ctx && AUD.ctx.state, musique: AUD.musicNom, joue: !!AUD.music, etouffe: !!AUD.etouffe, niveauMusique: AUD.music && AUD.music.niv, enCours: { ...AUD.actifs }, charges: Object.keys(AUD.pret), reglages: { ...AUD.v } });
-  window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat };
+  window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat, programmeTactique };
   if (window.P3_ATTENTE) { const v = window.P3_ATTENTE; window.P3_ATTENTE = null; reprendre(v); }
 })();

@@ -17,6 +17,7 @@
   /* ======================= STYLE (DA de la V7) ======================= */
   const CSS = `
 :host{all:initial}
+.cine,.cine *{user-select:none!important;-webkit-user-select:none!important;-moz-user-select:none!important;-ms-user-select:none!important;-webkit-touch-callout:none!important}
 *{box-sizing:border-box}
 #shade{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#000b;color:#b9d7bf;font-family:Consolas,'Courier New',monospace;color-scheme:dark;opacity:1;transition:opacity .35s}
 #shade.hidden{display:none}#shade.fade{opacity:0}
@@ -101,7 +102,7 @@ canvas{width:100%;height:100%;display:block}
 @media(prefers-reduced-motion:reduce){.scan:after,.marker b,.hero{animation:none}}
 .rfx .scan:after,.rfx .marker b{animation:none}`;
 
-  const HTML = `<div id="shade" class="hidden"><main id="console" role="dialog" aria-label="Centre de surveillance tactique">
+  const HTML = `<div id="shade" class="hidden cine"><main id="console" role="dialog" aria-label="Centre de surveillance tactique">
 <header class="top"><strong>OVERRIDE // CENTRE DE SURVEILLANCE</strong><div class="right"><span id="score"></span><span id="count">09 FRONTS ACTIFS</span><span class="live">SIGNAL ACTIF</span><button class="small" id="bj" title="Journal des communications">JOURNAL</button><button class="small" id="bo" title="Son et effets">RÉGLAGES</button><button class="small amber hidden" id="bq">QUITTER LA RELECTURE</button></div></header>
 <section class="mapbox" id="mapbox"><canvas id="map"></canvas><div class="scan"></div><div id="markers"></div><div class="toast hidden" id="toast"></div>
 <div class="modal hidden" id="modal"><div class="brief" id="brief"><div class="kicker" id="kicker"></div><h2 id="title"></h2><div class="bbody" id="bbody"><p id="desc"></p><p class="objective" id="objective"></p></div><div class="pager hidden" id="pager"><span id="pg"></span><button class="small" id="pnext">SUITE ▸</button></div><div id="selectedinfo" class="selectedinfo"></div><div class="actions" id="actions"></div></div></div>
@@ -186,42 +187,26 @@ canvas{width:100%;height:100%;display:block}
   // signatures secondaires purement décoratives (plus petites et plus pâles que les combattants nommés)
   const contacts = Array.from({ length: 83 }, (_, i) => ({ x: 40 + i * 173.7 % 920, y: 65 + i * 99.31 % 565, a: i * 1.7, g: i % 5 === 0 })).filter(p => inside(p.x, p.y) && !F.some(f => Math.hypot(p.x - f.x, p.y - f.y) < f.r * .88) && Math.hypot(p.x - CMD[0], p.y - CMD[1]) > 30 && Math.hypot(p.x - NASS_QG[0], p.y - NASS_QG[1]) > 26);
 
-  /* ======================= AUDIO (fichiers fournis seulement) ======================= */
-  const MIX = window.P4MIX || { fondu: 1.5, communication: .55, sons: {} };
-  const AUD = { v: { g: .6, m: 1, s: 1, mute: false }, ctx: null, out: null, mus: null, sfx: null, buf: {}, last: {}, actifs: {}, music: null, musicNom: '', duck: 1 };
-  try { const v = JSON.parse(ls.get('d_p3_vol') || 'null'); if (v) Object.assign(AUD.v, v); } catch (_) {}
-  const audioInit = () => {
-    if (AUD.ctx) { if (AUD.ctx.state === 'suspended') AUD.ctx.resume().catch(() => {}); return; }
-    const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
-    try {
-      const x = AUD.ctx = new Ctx(), lim = x.createDynamicsCompressor();
-      lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 10; lim.attack.value = .003; lim.release.value = .25;
-      AUD.out = x.createGain(); AUD.mus = x.createGain(); AUD.sfx = x.createGain();
-      AUD.mus.connect(AUD.out); AUD.sfx.connect(AUD.out); AUD.out.connect(lim); lim.connect(x.destination);
-      appliquerVol();
-      for (const n of Object.keys(MIX.sons)) charger(n);
-    } catch (_) { AUD.ctx = null; }
-  };
-  const appliquerVol = () => { if (!AUD.ctx) return; const t = AUD.ctx.currentTime; AUD.out.gain.setTargetAtTime(AUD.v.mute ? 0 : AUD.v.g * .85, t, .05); AUD.mus.gain.setTargetAtTime(AUD.v.m * AUD.duck, t, .15); AUD.sfx.gain.setTargetAtTime(AUD.v.s, t, .05); };
-  const charger = n => { const r = MIX.sons[n]; if (!r || !r.fichier || AUD.buf[n] !== undefined) return Promise.resolve(AUD.buf[n]); AUD.buf[n] = null; return fetch('audio/phase4/' + r.fichier).then(x => x.ok ? x.arrayBuffer() : null).then(b => b && AUD.ctx.decodeAudioData(b)).then(b => { AUD.buf[n] = b || null; return b; }).catch(() => null); };
-  const son = (n, opt = {}) => {
-    const r = MIX.sons[n]; if (!r || !r.fichier || !AUD.ctx || !AUD.buf[n] || AUD.v.mute) return null;
-    const now = performance.now(); if (r.intervalle && AUD.last[n] !== undefined && now - AUD.last[n] < r.intervalle) return null;
-    AUD.actifs[n] = (AUD.actifs[n] || []).filter(s => !s.fini); if (r.max && AUD.actifs[n].length >= r.max) return null;
-    AUD.last[n] = now;
-    const s = AUD.ctx.createBufferSource(), g = AUD.ctx.createGain(); s.buffer = AUD.buf[n]; s.playbackRate.value = opt.vitesse || 1;
-    g.gain.value = (r.volume || 1) * (opt.volume || 1); s.connect(g); g.connect(AUD.sfx); const o = { s, g, fini: false }; s.onended = () => { o.fini = true; if (r.ducking) duck(false); }; s.start();
-    AUD.actifs[n].push(o); if (r.ducking) duck(true, r.ducking); return o;
-  };
-  const duck = (on, f) => { AUD.duck = on ? f : (COM.actif ? MIX.communication : 1); appliquerVol(); };
-  const musique = n => {
-    if (AUD.musicNom === n) return; const t = AUD.ctx ? AUD.ctx.currentTime : 0, fd = MIX.fondu || 1.5;
-    if (AUD.music) { const m = AUD.music; try { m.g.gain.setTargetAtTime(0, t, fd / 4); m.s.stop(t + fd); } catch (_) {} }
-    AUD.music = null; AUD.musicNom = n || '';
-    const r = n && MIX.sons[n]; if (!r || !r.fichier || !AUD.ctx || !AUD.buf[n]) return;
-    const s = AUD.ctx.createBufferSource(), g = AUD.ctx.createGain(); s.buffer = AUD.buf[n]; s.loop = !!r.boucle; g.gain.value = 0; g.gain.setTargetAtTime(r.volume || 1, t, fd / 4); s.connect(g); g.connect(AUD.mus); s.start(); AUD.music = { s, g };
-  };
-  const toutCouper = () => { musique(''); for (const n of Object.keys(AUD.actifs)) for (const o of AUD.actifs[n]) { try { o.s.stop(); } catch (_) {} } AUD.actifs = {}; };
+  /* ======================= AUDIO : gestionnaire central du site (p3.js, window.DAUDIO) ======================= */
+  // Une seule musique pour tout le site, fondus enchaînés, réglages et coupure du joueur partagés.
+  // Les sons de la Phase IV (public/audio/phase4/mixage.js) sont enregistrés sous le préfixe p4_ ;
+  // les sons déjà existants du protocole ANCRAGE (démarrage, glitch, voix, interface) sont réutilisés tels quels.
+  const MIX = window.P4MIX || { fondu: 2.5, sons: {} };
+  const AU = () => window.DAUDIO || null;
+  let enregistre = false;
+  const audioInit = () => { const A = AU(); if (!A) return; if (!enregistre) { enregistre = true; A.enregistrer('p4_', 'audio/phase4/', MIX.sons); for (const n of Object.keys(MIX.sons)) if (A.existe('p4_' + n)) A.charger('p4_' + n); } A.reveil(); };
+  const FONDU = (MIX.fondu || 2.5) * 1000;
+  const COMMUNS = { glitch: 1, voix: 1, interface: 1, boot: 1 };          // sons déjà fournis pour la Phase III
+  const nomSon = n => COMMUNS[n] ? n : 'p4_' + n;
+  const son = (n, opt = {}) => { const A = AU(); if (!A) return null; audioInit(); return A.son(nomSon(n), { vol: opt.volume, boucle: opt.boucle, fondu: opt.fondu, duree: opt.duree }); };
+  const existe = n => { const A = AU(); audioInit(); return !!A && A.existe('p4_' + n); };
+  // musique : fondu enchaîné ; une piste absente ne coupe jamais la musique en cours (sauf arrêt demandé : n = '')
+  const musique = (n, ms = FONDU) => { const A = AU(); if (!A) return; audioInit(); if (n && !existe(n)) return; A.musique(n ? 'p4_' + n : '', ms, 1, true); };
+  const etouffer = on => { const A = AU(); if (A) A.etouffer(on); };
+  const couper = sec => { const A = AU(); if (A) A.ducker(0.02, sec); };        // coupure franche, seulement sur une extinction scénarisée
+  let VOIX = null;
+  const voixStop = () => { if (VOIX) { VOIX.stop(120); VOIX = null; } };
+  const toutCouper = () => { voixStop(); etouffer(false); const A = AU(); if (A) { A.musique('', 1500, 1, true); for (const n of Object.keys(MIX.sons)) A.arreterSon('p4_' + n, 200); A.arreterSon('glitch', 200); } };
 
   /* ======================= ÉTAT ======================= */
   let ouvert = false, REPLAY = null, P = null, recuLe = 0, busy = false, raf = 0, FLOW = 0;
@@ -484,7 +469,7 @@ canvas{width:100%;height:100%;display:block}
 
   // marqueurs d'alerte (ambre = intervention, rouge = imprévu)
   const placerMarqueurs = () => {
-    const box = $('markers'); if (!P || busy || U && !U.fini || FIN) { if (box.childElementCount) box.replaceChildren(); box.dataset.k = ''; return; }
+    const box = $('markers'); if (!P || busy || U && !U.fini || FIN || Date.now() < PRET) { if (box.childElementCount) box.replaceChildren(); box.dataset.k = ''; return; }
     const liste = [];
     if (P.actif) { const f = F[P.actif.secteur - 1]; liste.push({ id: P.actif.id, cls: '', x: f.x, y: f.y - f.r * .65, t: 'INTERVENTION REQUISE', s: 'SECTEUR ' + String(P.actif.secteur).padStart(2, '0') + ' — SIGNAL PRIORITAIRE' }); }
     for (const i of P.imprevus || []) liste.push({ id: i.id, cls: 'red', x: i.x, y: i.y - 22, t: 'IMPRÉVU', s: i.titre.toUpperCase() });
@@ -531,16 +516,17 @@ canvas{width:100%;height:100%;display:block}
   const couleur = who => { const u = who.toUpperCase(); if (u.startsWith('D.')) return '#e5bc77'; if (u === 'NASS' || ROUGES.has(u.replace(/ \[.*$/, ''))) return '#ef8a80'; if (u === 'UK0') return '#f2f2ec'; if (u.startsWith('SYST')) return '#9aa79c'; return '#8fdca0'; };
   const dire = lignes => new Promise(res => { for (const l of lignes) COM.file.push(l); COM.journal.push(...lignes); if (!COM.actif) boucleCom(res); else { const p = COM.fin; COM.fin = () => { p && p(); res(); }; } });
   const boucleCom = async res => {
-    COM.actif = true; COM.fin = res; duck(false); $('comm').classList.remove('hidden'); const flow = FLOW;
+    COM.actif = true; COM.fin = res; etouffer(true); $('comm').classList.remove('hidden'); const flow = FLOW;
     while (COM.file.length && flow === FLOW) {
       const [who, txt] = COM.file.shift(); const c0 = couleur(who); $('comm').style.setProperty('--c', c0); $('cwho').textContent = who; $('cnum').textContent = COM.file.length ? '▸ ' + COM.file.length : '';
       const el = $('ctxt'); el.textContent = ''; COM.ligne = { fini: false };
+      if (!reduit()) VOIX = son('voix', { boucle: true, fondu: 0.02 });
       for (let i = 1; i <= txt.length && !COM.ligne.fini && !COM.skip && flow === FLOW; i++) { el.textContent = txt.slice(0, i); await wait(22); }
-      el.textContent = txt; COM.ligne.fini = true;
+      voixStop(); el.textContent = txt; COM.ligne.fini = true;
       const fin = performance.now() + 1600 + txt.length * 28; while (performance.now() < fin && !COM.ligne.avance && !COM.skip && flow === FLOW) await wait(60);
       if (COM.skip) { COM.file = []; }
     }
-    COM.skip = false; COM.actif = false; COM.ligne = null; $('comm').classList.add('hidden'); duck(false); const f = COM.fin; COM.fin = null; f && f();
+    COM.skip = false; COM.actif = false; COM.ligne = null; voixStop(); $('comm').classList.add('hidden'); etouffer(false); const f = COM.fin; COM.fin = null; f && f();
   };
 
   /* ======================= DÉROULÉ ======================= */
@@ -554,7 +540,7 @@ canvas{width:100%;height:100%;display:block}
     if (P.uk0 === 'fait') U = { d: 99, t0: clock - 99, nass: true, fini: true };
   };
   const INC_POS = { i1: [650, 255], i2: [640, 85], i3: [925, 255], i4: [380, 640] };
-  let tick = 0;
+  let tick = 0, PRET = 0; const DECOUVERTE = 6000;
   const surveiller = async () => {       // boucle légère : récupérations, file d'alertes, imprévus, UK0, fin
     const id = ++tick;
     while (ouvert && id === tick) {
@@ -569,7 +555,7 @@ canvas{width:100%;height:100%;display:block}
       if (busy || U && !U.fini || FIN) continue;
       if (P.uk0 === 'a_jouer') { lancerUk0(); continue; }
       if (P.fin) { lancerFin(); continue; }
-      if (COM.actif) continue;
+      if (COM.actif || Date.now() < PRET) continue;
       const inc = (P.imprevus || []).find(i => !autoVus.has(i.id));
       if (inc && !briefCible && $('jpanel').classList.contains('hidden') && $('opanel').classList.contains('hidden')) { autoVus.add(inc.id); son('prioritaire'); ouvrirBrief(inc.id); continue; }
       if (P.actif && !dlgVus.has(P.actif.id)) { dlgVus.add(P.actif.id); if (!REPLAY) ls.set('d_p4_dlg', JSON.stringify([...dlgVus])); son('appel'); showToast('! NOUVELLE INTERVENTION — SECTEUR ' + String(P.actif.secteur).padStart(2, '0')); dire(P.actif.dialogue.map(([w, t]) => [w, '« ' + t + ' »'])); continue; }
@@ -634,7 +620,7 @@ canvas{width:100%;height:100%;display:block}
   const ignorer = async id => { fermerBrief(); recevoir(await appelSur('ignorer', { id })); showToast('Imprévu ignoré. Aucune conséquence sur les fronts.'); };
 
   /* ---------- incident UK0 ---------- */
-  const noir = async ms => { if (reduit()) { $('black').style.opacity = '.55'; } else $('black').style.opacity = ''; $('black').classList.remove('hidden'); $('black').classList.add('on'); son('signalPerdu'); await wait(ms); $('black').classList.add('hidden'); $('black').classList.remove('on'); };
+  const noir = async ms => { if (reduit()) { $('black').style.opacity = '.55'; } else $('black').style.opacity = ''; $('black').classList.remove('hidden'); $('black').classList.add('on'); son('signalPerdu'); couper(ms / 1000); await wait(ms); $('black').classList.add('hidden'); $('black').classList.remove('on'); };
   const ecrireHd = async (el, lignes, flow) => { el.textContent = ''; for (const l of lignes) { for (let i = 1; i <= l.length; i++) { if (flow !== FLOW) return; el.textContent = el.textContent.replace(/[^\n]*$/, '') + l.slice(0, i); await wait(14); } el.textContent += '\n'; await wait(160); } };
   const transmission = async flow => {
     const box = $('uk0box'), flux = $('uk0flux'), hd = $('uk0hd'); flux.replaceChildren(); box.classList.remove('hidden');
@@ -646,13 +632,13 @@ canvas{width:100%;height:100%;display:block}
     const variantes = ['MILHOUSE BART', 'MILHOUSE BART', 'MILHOUSE BART', 'MILHOUSE BA', 'M I L H O U S E  B A R T', 'MILHOUSEBARTMILHOUSE', 'MILHOUSE  BART', 'MILH0USE BART'];
     ajouter('MILHOUSE BART'); son('milhouse');
     await wait(1200); ajouter('MILHOUSE BART'); son('milhouse');
-    await wait(1200); son('uk0Glitch'); if (!reduit()) { box.classList.add('shake'); $('console').classList.add('rgb'); }
+    await wait(1200); son('uk0Glitch'); son('glitch'); if (!reduit()) { box.classList.add('shake'); $('console').classList.add('rgb'); }
     let n = 0, b1 = false, b2 = false;
     while (el() < 9400 && flow === FLOW) {
       const k = Math.min(1, Math.max(0, (el() - 2400) / 7000)), iv = lerp(320, 35, k);
       ajouter(variantes[n % variantes.length] === 'MILHOUSE BART' || reduit() ? 'MILHOUSE BART' : variantes[n % variantes.length], !reduit() && n % 3 === 0);
-      if (n % Math.max(1, Math.round(6 - k * 5)) === 0) son('milhouse', { vitesse: 1 + k * .5, volume: .6 + k * .3 });
-      if (!reduit() && Math.random() < .25) { box.classList.add('tear'); box.style.setProperty('--dx', (Math.random() * 16 - 8) + 'px'); box.style.setProperty('--y1', Math.random() * 60 + '%'); box.style.setProperty('--y2', Math.random() * 30 + '%'); setTimeout(() => box.classList.remove('tear'), 70); }
+      if (n % Math.max(1, Math.round(6 - k * 5)) === 0) son('milhouse', { volume: .6 + k * .3 });
+      if (!reduit() && Math.random() < .25) { box.classList.add('tear'); box.style.setProperty('--dx', (Math.random() * 16 - 8) + 'px'); box.style.setProperty('--y1', Math.random() * 60 + '%'); box.style.setProperty('--y2', Math.random() * 30 + '%'); setTimeout(() => box.classList.remove('tear'), 70); if (Math.random() < .3) son('glitch', { volume: .6 }); }
       if (!b1 && el() > 5100) { b1 = true; await noir(450); }
       if (!b2 && el() > 8650) { b2 = true; await noir(700); }
       n++; await wait(iv);
@@ -662,15 +648,15 @@ canvas{width:100%;height:100%;display:block}
   const lancerUk0 = async () => {
     if (U && !U.fini) return; const flow = FLOW; fermerBrief(); fermerPanneaux();
     U = { d: -99, t0: clock, nass: false, tremble: true, pause: true, secousse: 0 };
-    musique(''); son('inconnu');
+    etouffer(true); son('inconnu'); son('glitch');
     camCible = { x: UK.x, y: UK.y, z: 1.8 }; showToast('! ANOMALIE MULTIVERSELLE DÉTECTÉE');
     await wait(1800); camCible = null; if (flow !== FLOW) return;
     U.nass = true;                                            // Nass apparaît à sa position et y reste pendant la transmission
-    await transmission(flow); if (flow !== FLOW) return;
+    await transmission(flow); etouffer(false); if (flow !== FLOW) return;
     await dire((P.textes && P.textes.uk0) || []); if (flow !== FLOW) return;
     // évacuation du périmètre puis déplacement de Nass (3,6 s), duel, brouillage
-    U.tremble = false; U.d = -3.6; U.pause = false; camCible = { x: UK.x, y: UK.y, z: 1.45 };
-    musique('uk0Duel');
+    etouffer(false); U.tremble = false; U.d = -3.6; U.pause = false; camCible = { x: UK.x, y: UK.y, z: 1.45 };
+    musique('uk0Duel');            // OST du duel si fournie (fondu enchaîné), sinon l'OST de guerre continue
     while (U.d < 25 && flow === FLOW) { U.secousse = U.d > 10 && U.d < 23 ? 1 : U.d > 21 ? 1.5 : 0; await wait(100); }
     U.secousse = 0; camCible = null; if (flow !== FLOW) return;
     await noir(600);
@@ -691,12 +677,12 @@ canvas{width:100%;height:100%;display:block}
   /* ---------- fin de la guerre ---------- */
   const lancerFin = async () => {
     if (FIN) return; const flow = FLOW; fermerBrief(); fermerPanneaux(); FIN = {};
-    musique('retraite');
+    if (existe('retraite')) musique('retraite'); else musique('', 6000);    // l'OST décroît jusqu'à l'arrêt
     await dire(P.textes.retraite || []); if (flow !== FLOW) return;
     FIN.retraite = clock; await wait(3400); if (flow !== FLOW) return;
     $('count').textContent = '00 FRONT ACTIF';
     await dire(P.textes.victoire || []); if (flow !== FLOW) return;
-    musique(''); await wait(3000); if (flow !== FLOW) return;
+    musique('', 3500); await wait(4000); if (flow !== FLOW) return;     // court silence avant la détection
     FIN.signal = true; son('ping'); camCible = { x: NASS_QG[0], y: NASS_QG[1], z: 1.5 }; showToast('SIGNATURE ÉLECTRONIQUE NON BIOLOGIQUE DÉTECTÉE');
     await wait(1600); await dire(P.textes.terminal || []); if (flow !== FLOW) return;
     const r = await appelSur('terminer'); if (flow !== FLOW) return;
@@ -727,24 +713,53 @@ canvas{width:100%;height:100%;display:block}
     $('fin').classList.add('hidden'); $('result').classList.add('hidden'); $('markers').replaceChildren(); $('markers').dataset.k = ''; fermerBrief(); fermerPanneaux(); $('comm').classList.add('hidden'); $('uk0box').classList.add('hidden'); $('black').classList.add('hidden');
   };
   const demarrer = async (r, intro) => {
-    FLOW++; recevoir(r); reconstruire(); montrer(); musique('ambiance');
-    if (intro) await dire(P.textes.ouverture || []);
+    FLOW++; recevoir(r); reconstruire(); montrer(); musique('ambiance');      // sans effet si elle joue déjà
+    PRET = Date.now() + (intro ? DECOUVERTE : 0);                              // quelques secondes pour découvrir le radar
     surveiller();
   };
-  // bouton OUVRIR LA SURVEILLANCE TACTIQUE (transmission_04.txt)
-  const ouvrir = async () => {
-    audioInit(); monter();
-    const r = await appelSur('ouvrir'); if (!r.ok) { T().toast('Liaison tactique indisponible', '> réessaie dans un instant.'); return; }
-    REPLAY = null; await demarrer(r, r.p4.step === 0 && !Object.keys(r.p4.incs || {}).length && !dlgVus.size);
+  // séquence tactical_command.exe dans la fenêtre CMD du protocole ANCRAGE (p3.js), puis attente du joueur
+  const LIGNES_CMD = [
+    ['[BOOT] Initializing tactical_command.exe...'], ['[AUTH] Verifying sovereign authorization...'], ['[AUTH] Authorization granted.'], ['[SYSTEM] Loading OVERRIDE tactical network...'], ['[OK] ANCHOR PROTOCOL — ONLINE', 'g'], [''],
+    ...['fatalis_kernel.sys', 'latveria_network.dll', 'domination.exe', 'sovereign_command.sys', 'multiversal_surveillance.dll', 'battlefield_monitoring.exe', 'dimensional_tracking.sys', 'tactical_dispatch.dll', 'biological_signature.exe', 'encrypted_comms.dll', 'threat_detection.sys', 'combat_analysis.exe', 'reinforcement_manager.dll'].map(f => ['[LOAD] ' + f]), [''],
+    ['[LINK] Establishing connection to EARTH-001...'], ['[LINK] Locating dimensional anchor...'], ['[OK] Anchor signature confirmed.'], ['[OK] Dimensional connection established.'], ['[SYNC] Synchronizing tactical frequencies...'], ['[SYNC] Synchronizing battlefield coordinates...'], ['[OK] Secure communication channel established.'], [''],
+    ['[SCAN] Identifying biological signatures...'], ['[SCAN] Retrieving operational records...'], ['[SCAN] Analyzing hostile activity...'], ['[SCAN] Mapping active combat zones...'], [''],
+    ['[ALLIED] 14 REGISTERED COMBATANTS'], ['[DEPLOYED] 11 UNITS CURRENTLY ENGAGED'], ['[RESERVE] 3 OPERATIONAL UNITS'], ['[HOSTILE] 13 IDENTIFIED SIGNATURES'], [''],
+    ['[WARNING] ACTIVE HOSTILE ENGAGEMENTS DETECTED.', 'w'], [''],
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ['[SECTOR 0' + n + '] COMBAT IN PROGRESS', 'w']), [''],
+    ['[WARNING] 9 ACTIVE COMBAT ZONES DETECTED.', 'w'], [''],
+    ['[RESERVE] Retrieving available units...'], ['[OK] KAISER_MBE — AVAILABLE'], ['[OK] LACRO — AVAILABLE'], ['[OK] FOXEYSSY — AVAILABLE'], [''],
+    ['[SYSTEM] Initializing radar interface...'], ['[SYSTEM] Loading tactical HUD...'], ['[SYSTEM] Establishing live surveillance...'], ['[OK] Battlefield data synchronized.'], ['[OK] Reinforcement system operational.'], ['[OK] Tactical network operational.'], ['[AUTH] Command privileges granted.'], [''],
+    ['INITIALIZATION COMPLETE.', 'dd'], [''], ['TACTICAL COMMAND ACCESS GRANTED.', 'g'], ['AWAITING OPERATOR CONFIRMATION...', 'g'],
+  ];
+  let lancement = false;
+  const initialiser = async () => {
+    if (window.P3 && window.P3.programmeTactique) await window.P3.programmeTactique(LIGNES_CMD, { titre: 'TACTICAL_COMMAND.EXE', barre: 'LIAISON', bouton: 'ACCÉDER AU COMMANDEMENT TACTIQUE', finale: 5, avantFermeture: () => musique('ambiance') });
+    else musique('ambiance');
   };
-  // reprise automatique (rechargement pendant la guerre)
-  const reprendre = async () => { monter(); const r = await appelSur('etat'); if (r.ok && r.p4 && r.p4.e === 'WAR') { REPLAY = null; await demarrer(r, false); const reveil = () => { audioInit(); musique(''); musique('ambiance'); document.removeEventListener('pointerdown', reveil, true); }; document.addEventListener('pointerdown', reveil, true); } };
-  // rejeu indépendant, réinitialisé à chaque lancement
+  // bouton INITIALISER LA LIAISON TACTIQUE (transmission_04.txt) ; une guerre déjà commencée reprend directement
+  const ouvrir = async () => {
+    if (lancement || ouvert) return; lancement = true;
+    try {
+      audioInit(); monter();
+      const e = await appelSur('etat'); if (!e.ok) { T().toast('Liaison tactique indisponible', '> réessaie dans un instant.'); return; }
+      if (e.p4.e === 'WAR') { REPLAY = null; await demarrer(e, false); return; }
+      await initialiser();
+      const r = await appelSur('ouvrir'); if (!r.ok) { T().toast('Liaison tactique indisponible', '> réessaie dans un instant.'); return; }
+      REPLAY = null; await demarrer(r, r.p4.step === 0 && !dlgVus.size);
+    } finally { lancement = false; }
+  };
+  // reprise automatique (rechargement pendant la guerre) : radar directement, sans rejouer l'initialisation
+  const reprendre = async () => { if (ouvert || lancement) return; monter(); const r = await appelSur('etat'); if (r.ok && r.p4 && r.p4.e === 'WAR') { REPLAY = null; await demarrer(r, false); } };
+  // rejeu indépendant, réinitialisé à chaque lancement (même initialisation, mêmes règles audio)
   const rejouer = async () => {
-    audioInit(); monter();
-    const r = await appelSur('scenario'); if (!r.ok || !r.scenario || !window.P4R) { T().toast('Relecture indisponible', '> réessaie dans un instant.'); return; }
-    REPLAY = rejeuLocal(r.scenario); autoVus = new Set(); const vus = dlgVus; dlgVus = new Set();
-    await demarrer(await REPLAY.appel('etat'), true); REPLAY.vus = vus;
+    if (lancement || ouvert) return; lancement = true;
+    try {
+      audioInit(); monter();
+      const r = await appelSur('scenario'); if (!r.ok || !r.scenario || !window.P4R) { T().toast('Relecture indisponible', '> réessaie dans un instant.'); return; }
+      await initialiser();
+      REPLAY = rejeuLocal(r.scenario); autoVus = new Set(); const vus = dlgVus; dlgVus = new Set();
+      await demarrer(await REPLAY.appel('etat'), true); REPLAY.vus = vus;
+    } finally { lancement = false; }
   };
   const quitterRejeu = async () => { const v = REPLAY && REPLAY.vus; await fermer(); if (v) dlgVus = v; };
 
@@ -757,14 +772,15 @@ canvas{width:100%;height:100%;display:block}
     $('cpass').onclick = () => { COM.skip = true; };
     $('bj').onclick = () => { $('opanel').classList.add('hidden'); jPage = 1e9; renderJournal(); $('jpanel').classList.toggle('hidden'); };
     $('jprev').onclick = () => { jPage--; renderJournal(); }; $('jnext').onclick = () => { jPage++; renderJournal(); }; $('jclose').onclick = () => $('jpanel').classList.add('hidden');
-    $('bo').onclick = () => { $('jpanel').classList.add('hidden'); $('vg').value = AUD.v.g; $('vm').value = AUD.v.m; $('vs').value = AUD.v.s; $('vmute').checked = !!AUD.v.mute; $('vfx').checked = reduit(); $('opanel').classList.toggle('hidden'); };
+    $('bo').onclick = () => { $('jpanel').classList.add('hidden'); const V = (AU() || { v: { g: .6, m: 1, s: 1 } }).v; $('vg').value = V.g; $('vm').value = V.m; $('vs').value = V.s; $('vmute').checked = !!V.mute; $('vfx').checked = reduit(); $('opanel').classList.toggle('hidden'); };
     $('oclose').onclick = () => $('opanel').classList.add('hidden');
-    $('opanel').oninput = e => { const k = { vg: 'g', vm: 'm', vs: 's', vmute: 'mute' }[e.target.id]; if (k) { AUD.v[k] = k === 'mute' ? e.target.checked : +e.target.value; ls.set('d_p3_vol', JSON.stringify(AUD.v)); audioInit(); appliquerVol(); } if (e.target.id === 'vfx') { FX = e.target.checked ? 'reduit' : 'normal'; ls.set('d_p3_fx', FX); $('console').classList.toggle('rfx', reduit()); } };
+    $('opanel').oninput = e => { const k = { vg: 'g', vm: 'm', vs: 's', vmute: 'mute' }[e.target.id]; if (k && AU()) { AU().v[k] = k === 'mute' ? e.target.checked : +e.target.value; AU().majVol(); } if (e.target.id === 'vfx') { FX = e.target.checked ? 'reduit' : 'normal'; ls.set('d_p3_fx', FX); $('console').classList.toggle('rfx', reduit()); } };
     $('bq').onclick = quitterRejeu;
     $('finok').onclick = async () => { const r = FIN && FIN.r; if (REPLAY) return quitterRejeu(); await fermer(); if (r && r.ok) T().apply({ ...r, ouvrir: 'a:tnass' }); };
     $('mapbox').addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); survol = [(e.clientX - b.left) * sw / (b.width || 1), (e.clientY - b.top) * sh / (b.height || 1)]; });
     $('mapbox').addEventListener('pointerleave', () => { survol = null; });
     root.addEventListener('pointerdown', () => audioInit(), true);
+    root.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled) son('interface'); });
     // la fenêtre ne se ferme pas par accident : Échap ne fait que masquer le brief / les panneaux
     document.addEventListener('keydown', e => { if (!ouvert) return; if (e.key === 'Escape') { e.preventDefault(); if (!$('modal').classList.contains('hidden')) fermerBrief(); else fermerPanneaux(); } }, true);
   };

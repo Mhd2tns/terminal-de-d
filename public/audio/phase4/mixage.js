@@ -9,13 +9,15 @@
      • ducking : pendant ce son, la musique descend à ce facteur (0 = aucun)
      • intervalle : délai minimal (ms) entre deux lectures du même son
      • max     : lectures simultanées maximales du même son
-   Les réglages du joueur (volume général / musique / effets / coupure) sont ceux du site (d_p3_vol).
+   Lecture par le gestionnaire audio central du site (public/p3.js) : une seule musique à la fois,
+   fondus enchaînés, correction de sonie automatique, réglages et coupure du joueur partagés.
+   Déjà fournis et réutilisés (audio/phase3) : démarrage (BOOT_TERMINAL), glitchs (GLITCH),
+   écriture des dialogues (VOIX_DIALOGUE), clics d'interface (interface.mp3, encore à fournir).
    ========================================================================== */
 window.P4MIX = {
-  fondu: 1.5,               // s, fondu entre deux musiques
-  communication: 0.55,      // musique abaissée à ce facteur pendant une communication
+  fondu: 2.5,               // s, fondu enchaîné entre deux musiques (2 à 3 s)
   sons: {
-    ambiance:   { fichier: '', type: 'musique', boucle: true,  volume: 0.55 },   // war_ambience.mp3
+    ambiance:   { fichier: '', type: 'musique', boucle: true,  volume: 0.35 },   // war_ambience.mp3 (OST de guerre)
     ping:       { fichier: '', type: 'effet', volume: 0.35, intervalle: 900 },   // radar_ping.mp3
     appel:      { fichier: '', type: 'effet', volume: 0.7, ducking: 0.5 },       // incoming_call.mp3 (alerte d'intervention)
     prioritaire:{ fichier: '', type: 'effet', volume: 0.75, ducking: 0.5 },      // priority_call.mp3 (imprévu)
@@ -30,5 +32,6 @@ window.P4MIX = {
     milhouse:   { fichier: '', type: 'effet', volume: 0.55, max: 4, intervalle: 60 }, // uk0_milhouse_bart.mp3
     uk0Glitch:  { fichier: '', type: 'effet', volume: 0.4, max: 1 },             // uk0_glitch.mp3
     uk0Duel:    { fichier: '', type: 'musique', boucle: false, volume: 0.65 },   // uk0_duel.mp3
+    decryptage: { fichier: '', type: 'musique', boucle: true, volume: 0.35 },    // decryption_ambience.mp3 (étape suivante, à venir)
   },
 };
