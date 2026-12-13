@@ -68,7 +68,10 @@ canvas{width:100%;height:100%;display:block}
 .marker b{font-size:17px;border:1px solid currentColor;width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;border-radius:50%;animation:pulse 1.8s infinite}
 .marker small{display:block;color:#b99a63;font-size:9px}.marker.red{color:#f18a83;border-color:#b15c55}.marker.red small{color:#c77d76}
 .marker.white{color:#f2f2ee;border-color:#c8c8c0;background:#111a14f5}.marker.white small{color:#bfc6bf}
-@keyframes pulse{50%{box-shadow:0 0 14px currentColor}}@keyframes appear{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+@keyframes pulse{50%{box-shadow:0 0 14px currentColor}}
+.marker b{position:relative}.marker:not(.red):not(.white) b i{position:absolute;left:50%;top:50%;width:23px;height:23px;margin:-11.5px 0 0 -11.5px;border-radius:50%;border:2px solid #e5c181;opacity:0;pointer-events:none;animation:onde 1.5s cubic-bezier(.2,.6,.35,1) infinite}
+.marker b i+i{animation-delay:.75s}.marker.calme b i{animation:none;opacity:0}
+@keyframes onde{0%{transform:scale(1);opacity:.85}100%{transform:scale(3.6);opacity:0}}@keyframes appear{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
 .modal{position:absolute;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none}
 .modal:before{content:'';position:absolute;inset:0;background:#0004;pointer-events:none}
 .brief{width:min(590px,88%);position:relative;pointer-events:auto;background:linear-gradient(150deg,#13271bf5,#09170ff7);border:1px solid #947747;box-shadow:0 14px 50px #000b,0 0 24px #c7a65a16;animation:appear .25s ease;padding:18px 22px;color:#c1dcc4;max-height:96%;display:flex;flex-direction:column;min-height:0;font-size:clamp(11px,1vw,14px)}
@@ -89,10 +92,12 @@ canvas{width:100%;height:100%;display:block}
 .result.bad strong{color:#f0a198}.result.neutral strong{color:#c5d6c8;text-shadow:none}.result p{margin:8px 0 0;font-size:12px;line-height:1.5}
 .toast{position:absolute;right:12px;top:44px;z-index:6;max-width:280px;padding:9px 12px;border-left:2px solid #cda86a;background:#0c1b11ee;color:#d9bd87;font-size:11px;line-height:1.5;pointer-events:none;animation:appear .3s ease}
 .alertbar{position:absolute;left:12px;bottom:10px;font-size:10px;color:#7a9c80;z-index:4;pointer-events:none}
-.comm{position:absolute;left:14px;bottom:32px;z-index:6;width:min(470px,62%);background:#08150dee;border:1px solid #3d6146;border-left:3px solid var(--c,#9fd8a9);padding:9px 12px 8px;cursor:pointer;animation:appear .2s ease;box-shadow:0 6px 24px #000a}
-.comm .who{font-size:10px;letter-spacing:.14em;color:var(--c,#9fd8a9);display:flex;justify-content:space-between;gap:8px}
-.comm .txt{font-size:clamp(11px,1vw,13px);line-height:1.5;color:#d3e6d5;min-height:2.9em;margin-top:4px}
-.comm .cb{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}.comm .cb button{font-size:9px;padding:3px 7px}
+.comm{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;width:min(680px,84%);background:rgba(4,13,8,.84);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid #4d7657;border-left:4px solid var(--c,#9fd8a9);padding:12px 18px 10px;cursor:pointer;animation:appear .2s ease;box-shadow:0 8px 30px #000c,0 0 0 1px #00000080}
+.comm .who{font-size:clamp(12px,1.05vw,14px);font-weight:700;letter-spacing:.16em;color:var(--c,#9fd8a9);display:flex;justify-content:space-between;gap:8px;text-shadow:0 0 8px color-mix(in srgb,var(--c,#9fd8a9) 45%,transparent)}
+.comm .txt{font-size:clamp(14px,1.35vw,17px);line-height:1.5;color:#eef8ef;min-height:3em;margin-top:6px;text-shadow:0 1px 2px #000}
+.comm.majeur{width:min(760px,90%);border:1px solid color-mix(in srgb,var(--c) 70%,#000);border-left:6px solid var(--c);background:rgba(10,9,4,.9);box-shadow:0 0 26px color-mix(in srgb,var(--c) 30%,transparent),0 10px 34px #000d}
+.comm.majeur .who{font-size:clamp(13px,1.2vw,16px)}.comm.majeur .txt{font-size:clamp(15px,1.5vw,19px)}
+.comm .cb{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.comm .cb button{font-size:10px;padding:3px 8px}
 .panel{position:absolute;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,90%);max-height:90%;display:flex;flex-direction:column;background:linear-gradient(150deg,#13271bf8,#09170ffa);border:1px solid #5f8a66;padding:16px 18px;box-shadow:0 14px 50px #000c;font-size:12px}
 .panel h3{margin:0 0 10px;font-weight:normal;letter-spacing:.12em;color:#b4e9be;font-size:13px}
 .jl{display:grid;gap:5px;min-height:0;overflow:hidden}.jl div{line-height:1.4}.jl b{font-weight:normal;color:var(--c);margin-right:6px}
@@ -125,7 +130,7 @@ canvas{width:100%;height:100%;display:block}
 #dev{position:absolute;right:8px;bottom:34px;z-index:25;display:flex;gap:4px}#dev button{font-size:9px;padding:3px 6px;opacity:.75}
 @media(max-height:650px){#console{height:96dvh;grid-template-rows:30px minmax(0,1fr) 82px 24px}.hud{padding:4px 9px}.cards,.hero{height:53px}.hero svg{width:20px;height:20px}.hero small{display:none}.hudhead{margin-bottom:3px}.brief{padding:10px 14px}.brief h2{margin:4px 0}.brief p{margin:4px 0}.actions{margin-top:6px}.selectedinfo{margin-top:5px;min-height:58px;padding:4px 8px}.previewhero{height:50px}.previewhero svg{width:20px;height:20px}.previewdesc{font-size:10px}.top{font-size:10px}.comm{bottom:26px}}
 @media(max-width:850px){#console{width:98vw}.top{padding:0 8px;font-size:9px}.top strong{max-width:42%}.right{gap:6px}#score{display:none}.cards{gap:3px}.hero svg{width:20px;height:20px}.hero small{display:none}.hudhead{font-size:9px}.tooltip{width:160px}.hero{height:58px}.brief{font-size:11px}.brief p{line-height:1.3}.comm{width:calc(100% - 28px)}.foot{font-size:8px}}
-@media(prefers-reduced-motion:reduce){.scan:after,.marker b,.hero,.hero.retour{animation:none}}
+@media(prefers-reduced-motion:reduce){.scan:after,.marker b,.hero,.hero.retour{animation:none}.marker b i{animation-duration:3s!important}}
 .rfx .scan:after,.rfx .marker b{animation:none}`;
 
   const HTML = `<div id="shade" class="hidden cine"><main id="console" role="dialog" aria-label="Centre de surveillance tactique">
@@ -283,7 +288,24 @@ canvas{width:100%;height:100%;display:block}
   const settled = (i, j) => [F[i].x - 12 + j * 18, F[i].y + 9 + j * 5];
   const origineHeros = n => { const i = F.findIndex(f => f.n.includes(n)); return i < 0 ? -1 : i; };
   const AUTRES = F.flatMap(f => f.n.filter((n, j) => f.g[j]));
-  const cmdPos = n => { const k = RESERVE0.indexOf(n); if (k >= 0) return [CMD[0] - 14 + k * 14, CMD[1]]; const q = Math.max(0, AUTRES.indexOf(n)); return [CMD[0] - 35 + (q % 6) * 14, CMD[1] + 13 + Math.floor(q / 6) * 9]; };
+  const ORDRE_CMD = [...RESERVE0, ...AUTRES.filter(n => !RESERVE0.includes(n))];
+  // places de la zone COMMANDEMENT (au-dessus du secteur 02, espacées pour que les noms restent lisibles)
+  const PLACES_CMD = [[500, 50], [438, 50], [562, 50], [376, 50], [624, 50], [314, 50], [686, 50],
+    [345, 72], [655, 72], [283, 72], [717, 72], [407, 72], [593, 72], [330, 94], [670, 94], [252, 50], [748, 50], [270, 94], [730, 94]];
+  const cmdPos = n => { const q = ORDRE_CMD.indexOf(n); return PLACES_CMD[q < 0 ? PLACES_CMD.length - 1 : q]; };
+  // trajet visible d'une signature vers le commandement (une seule signature : position finale réservée, dessin pendant le transit)
+  const rentrer = (n, from, delai, faible, flow) => {
+    const to = cmdPos(n), dur = Math.min(3, Math.max(2, Math.hypot(to[0] - from[0], to[1] - from[1]) / 210));
+    enAction.add(n); loc.set(n, { x: to[0], y: to[1], faible });
+    transits.push({ who: n, from, to, t: clock + delai, dur, portail: false, retour: true });
+    setTimeout(() => { if (flow === FLOW) enAction.delete(n); }, (delai + dur) * 1000 + 60);
+    return delai + dur;
+  };
+  const rentrerSecteur = (i, flow) => {   // alliés libérés d'un secteur résolu
+    let max = 0;
+    F[i].n.forEach((n, j) => { if (!F[i].g[j] || loc.has(n)) return; const d = rentrer(n, pos(i, clock)[j], 1.2 + j * .25, false, flow); cartesCachees.set(n, clock + d); max = Math.max(max, d); });
+    return max;
+  };
   // position actuelle d'une unité de D. (une seule position par signature)
   const herosPos = (n, t) => {
     if (loc.has(n)) return [loc.get(n).x, loc.get(n).y];
@@ -351,13 +373,14 @@ canvas{width:100%;height:100%;display:block}
     });
     // commandement (réserve initiale) et unités déplacées
     const aCmd = RESERVE0.filter(n => !loc.has(n) && !enAction.has(n));
-    c.font = '9px monospace'; c.textAlign = 'center'; c.fillStyle = '#769b7d'; c.fillText('COMMANDEMENT', CMD[0], CMD[1] - 10); circle(...CMD, 17, 'rgba(121,185,138,.35)');
+    c.font = '9px monospace'; c.textAlign = 'center'; c.fillStyle = '#769b7d'; c.fillText('COMMANDEMENT', CMD[0], 25); c.save(); c.setLineDash([2, 6]); c.beginPath(); c.ellipse(500, 66, 268, 44, 0, 0, TAU); c.strokeStyle = 'rgba(121,185,138,.28)'; c.lineWidth = 1; c.stroke(); c.restore();
     for (const n of aCmd) { const p = cmdPos(n); dot(...p, G, 2.6, .9); pts.push({ x: p[0], y: p[1], n, g: 1 }); }
-    for (const [n, l] of loc) { if (enAction.has(n) && transits.some(v => v.who === n)) continue; dot(l.x, l.y, G, 2.8, l.faible ? .55 : .9); pts.push({ x: l.x, y: l.y, n, g: 1 }); }
+    for (const [n, l] of loc) { if (transits.some(v => v.who === n)) continue; dot(l.x, l.y, G, 2.8, l.faible ? .55 : .9); pts.push({ x: l.x, y: l.y, n, g: 1 }); }
     for (let k = transits.length - 1; k >= 0; k--) {
       const v = transits[k], age = t - v.t, kk = ease(age / v.dur);
       if (v.portail) { const pa = clamp(1 - abs(age - .25) / .5), pb = clamp(1 - abs(age - v.dur + .25) / .5); portail(v.from[0], v.from[1], pa); portail(v.to[0], v.to[1], pb); if (age < v.dur * .45) dot(...v.from, G, 3.2, 1 - age / (v.dur * .45)); else if (age < v.dur) dot(...v.to, G, 3.2, (age - v.dur * .45) / (v.dur * .55)); }
-      else if (age < v.dur) { c.setLineDash([3, 5]); line(...v.from, ...v.to, 'rgba(82,126,91,.8)'); c.setLineDash([]); const x = lerp(v.from[0], v.to[0], kk), y = lerp(v.from[1], v.to[1], kk); for (let q = 1; q <= 4; q++) { const k2 = ease((age - q * .04) / v.dur); dot(lerp(v.from[0], v.to[0], k2), lerp(v.from[1], v.to[1], k2), G, 1.6, .22 - q * .04); } dot(x, y, G, 3.4); pts.push({ x, y, n: v.who, g: 1 }); }
+      else if (age < 0) { dot(...v.from, G, 3.1, .95); pts.push({ x: v.from[0], y: v.from[1], n: v.who, g: 1 }); }
+      else if (age < v.dur) { c.setLineDash([3, 5]); line(...v.from, ...v.to, v.retour ? 'rgba(82,126,91,.45)' : 'rgba(82,126,91,.8)'); c.setLineDash([]); const x = lerp(v.from[0], v.to[0], kk), y = lerp(v.from[1], v.to[1], kk); for (let q = 1; q <= 4; q++) { const k2 = ease((age - q * .04) / v.dur); dot(lerp(v.from[0], v.to[0], k2), lerp(v.from[1], v.to[1], k2), G, 1.6, .22 - q * .04); } dot(x, y, G, 3.4, loc.get(v.who) && loc.get(v.who).faible && v.retour ? .6 : 1); pts.push({ x, y, n: v.who, g: 1 }); }
       if (age >= v.dur) { transits.splice(k, 1); }
     }
     // imprévus ouverts : petite signature hostile en losange (jamais confondue avec un combattant)
@@ -529,11 +552,11 @@ canvas{width:100%;height:100%;display:block}
   const placerMarqueurs = () => {
     const box = $('markers'); if (!P || busy || U && !U.fini || FIN || Date.now() < PRET) { if (box.childElementCount) box.replaceChildren(); box.dataset.k = ''; return; }
     const liste = [];
-    if (P.actif) { const f = F[P.actif.secteur - 1]; liste.push({ id: P.actif.id, cls: '', x: f.x, y: f.y - f.r * .65, t: 'INTERVENTION REQUISE', s: 'SECTEUR ' + String(P.actif.secteur).padStart(2, '0') + ' — SIGNAL PRIORITAIRE' }); }
-    for (const i of P.imprevus || []) liste.push({ id: i.id, cls: 'red', x: i.x, y: i.y - 22, t: 'IMPRÉVU', s: i.titre.toUpperCase() });
+    if (P.actif && annonce(P.actif.id)) { const f = F[P.actif.secteur - 1]; liste.push({ id: P.actif.id, cls: '', x: f.x, y: f.y - f.r * .65, t: 'INTERVENTION REQUISE', s: 'SECTEUR ' + String(P.actif.secteur).padStart(2, '0') + ' — SIGNAL PRIORITAIRE' }); }
+    for (const i of (P.imprevus || []).filter(i => annonce(i.id))) liste.push({ id: i.id, cls: 'red', x: i.x, y: i.y - 22, t: 'IMPRÉVU', s: i.titre.toUpperCase() });
     const cle = liste.map(m => m.id).join();
-    if (box.dataset.k !== cle) { box.dataset.k = cle; box.replaceChildren(...liste.map(m => { const b = document.createElement('button'); b.className = 'marker ' + m.cls; b.dataset.id = m.id; b.innerHTML = `<b>!</b><span>${esc(m.t)}<small>${esc(m.s)}</small></span>`; b.onclick = () => ouvrirBrief(m.id); return b; })); }
-    for (const m of liste) { const el = box.querySelector(`[data-id="${m.id}"]`); if (!el) continue; const p = screen(m.x, m.y); el.style.left = Math.max(110, Math.min(sw - 110, p[0])) + 'px'; el.style.top = Math.max(34, Math.min(sh - 30, p[1])) + 'px'; }
+    if (box.dataset.k !== cle) { box.dataset.k = cle; box.replaceChildren(...liste.map(m => { const b = document.createElement('button'); b.className = 'marker ' + m.cls; b.dataset.id = m.id; b.innerHTML = `<b>!${m.cls ? '' : '<i></i>'}</b><span>${esc(m.t)}<small>${esc(m.s)}</small></span>`; b.onclick = () => ouvrirBrief(m.id); return b; })); }
+    for (const m of liste) { const el = box.querySelector(`[data-id="${m.id}"]`); if (!el) continue; el.classList.toggle('calme', briefCible === m.id); const p = screen(m.x, m.y); el.style.left = Math.max(110, Math.min(sw - 110, p[0])) + 'px'; el.style.top = Math.max(34, Math.min(sh - 30, p[1])) + 'px'; }
   };
 
   // brief central (même ADN que la V7)
@@ -564,7 +587,7 @@ canvas{width:100%;height:100%;display:block}
       pg.classList.remove('hidden'); $('desc').hidden = pageBrief !== 0; $('objective').hidden = pageBrief !== 1; $('pg').textContent = (pageBrief + 1) + '/2'; $('pnext').textContent = pageBrief ? '◂ RETOUR' : 'SUITE ▸';
     });
   };
-  const fermerBrief = () => { $('modal').classList.add('hidden'); briefCible = null; selected = null; dernieres = ''; cardRender(); };
+  const fermerBrief = () => { if (briefCible) respirer(); $('modal').classList.add('hidden'); briefCible = null; selected = null; dernieres = ''; cardRender(); };
 
   // résultat central
   const result = (kind, title, text) => { clearTimeout(resultTimer); $('result').classList.remove('hidden'); $('result').classList.toggle('bad', kind === 'bad'); $('result').classList.toggle('neutral', kind === 'neutral'); $('resultTitle').textContent = title; $('resultText').textContent = text; return new Promise(r => { resultTimer = setTimeout(() => { $('result').classList.add('hidden'); r(); }, kind === 'bad' ? 3600 : 3000); }); };
@@ -576,15 +599,15 @@ canvas{width:100%;height:100%;display:block}
   const boucleCom = async res => {
     COM.actif = true; COM.fin = res; etouffer(true); $('comm').classList.remove('hidden'); const flow = FLOW;
     while (COM.file.length && flow === FLOW) {
-      const [who, txt] = COM.file.shift(); const c0 = couleur(who); $('comm').style.setProperty('--c', c0); $('cwho').textContent = who; $('cnum').textContent = COM.file.length ? '▸ ' + COM.file.length : '';
+      const [who, txt] = COM.file.shift(); const c0 = couleur(who); $('comm').style.setProperty('--c', c0); $('comm').classList.toggle('majeur', /^(D\.|NASS)/i.test(who)); $('cwho').textContent = who; $('cnum').textContent = COM.file.length ? '▸ ' + COM.file.length : '';
       const el = $('ctxt'); el.textContent = ''; COM.ligne = { fini: false };
       if (!reduit()) VOIX = son('voix', { boucle: true, fondu: 0.02 });
       for (let i = 1; i <= txt.length && !COM.ligne.fini && !COM.skip && flow === FLOW; i++) { el.textContent = txt.slice(0, i); await wait(22); }
       voixStop(); el.textContent = txt; COM.ligne.fini = true;
-      const fin = performance.now() + 1600 + txt.length * 28; while (performance.now() < fin && !COM.ligne.avance && !COM.skip && flow === FLOW) await wait(60);
+      const fin = performance.now() + 2400 + txt.length * 40; /* temps de lecture */ while (performance.now() < fin && !COM.ligne.avance && !COM.skip && flow === FLOW) await wait(60);
       if (COM.skip) { COM.file = []; }
     }
-    COM.skip = false; COM.actif = false; COM.ligne = null; voixStop(); $('comm').classList.add('hidden'); etouffer(false); const f = COM.fin; COM.fin = null; f && f();
+    COM.skip = false; COM.actif = false; COM.ligne = null; voixStop(); $('comm').classList.add('hidden'); etouffer(false); respirer(); const f = COM.fin; COM.fin = null; f && f();
   };
 
   /* ======================= DÉROULÉ ======================= */
@@ -593,12 +616,18 @@ canvas{width:100%;height:100%;display:block}
   const reconstruire = () => {
     resolvedVis.clear(); loc.clear(); incAnims.clear(); selected = null; surveiller.att = 0; CARTES.forEach(b => b.remove()); CARTES.clear(); ETATS_C.clear(); if ($) $('cards').dataset.k = ''; transits.length = 0; effets.length = 0; enAction.clear(); cartesCachees.clear();
     P.fronts.forEach((x, i) => { if (x !== 'actif') resolvedVis.set(i, { t: clock - 100, p: pos(i, clock - 100), kind: x }); });
-    for (const [n, o] of Object.entries(P.ou || {})) { if (o[0] === 's') { const f = F[+o.slice(1) - 1]; loc.set(n, { x: f.x + 13, y: f.y + 15 }); } else { const inc = INC_POS[o]; if (inc) loc.set(n, { x: inc[0] + 8, y: inc[1] + 6 }); } }
-    for (const n of Object.keys(P.recup || {})) loc.set(n, { x: cmdPos(n)[0], y: cmdPos(n)[1], faible: true });
+    for (const n of [...Object.keys(P.ou || {}), ...(P.epuises || []), ...Object.keys(P.recup || {})]) loc.set(n, { x: cmdPos(n)[0], y: cmdPos(n)[1], faible: true });
+    P.fronts.forEach((x, i) => { if (x !== 'actif') F[i].n.forEach((n, j) => { if (F[i].g[j] && !loc.has(n)) loc.set(n, { x: cmdPos(n)[0], y: cmdPos(n)[1] }); }); });
     if (P.uk0 === 'fait') U = { d: 99, t0: clock - 99, nass: true, fini: true };
   };
   const INC_POS = { i1: [650, 255], i2: [640, 85], i3: [925, 255], i4: [380, 640] };
-  let tick = 0, PRET = 0; const DECOUVERTE = 6000;
+  let tick = 0, PRET = 0; const DECOUVERTE = 6000, OBSERVATION = 4000, RESPIRATION = 2600;
+  // Régie : un événement (intervention ou imprévu) n'est annoncé que hors dialogue, hors résolution,
+  // et après une respiration ; ceux qui deviennent disponibles entre-temps attendent leur tour.
+  const REGIE = { pause: 0, comFin: 0 };
+  const annonce = id => autoVus.has(id) || dlgVus.has(id);
+  const respirer = (ms = RESPIRATION) => { REGIE.pause = Math.max(REGIE.pause, Date.now() + ms); };
+  const libreAnnonce = () => !COM.actif && !busy && !briefCible && Date.now() >= PRET && Date.now() >= REGIE.pause && $('result').classList.contains('hidden') && $('jpanel').classList.contains('hidden') && $('opanel').classList.contains('hidden');
   const surveiller = async () => {       // boucle légère : récupérations, file d'alertes, imprévus, UK0, fin
     const id = ++tick;
     while (ouvert && id === tick) {
@@ -611,12 +640,12 @@ canvas{width:100%;height:100%;display:block}
         for (const [n, l] of loc) if (l.faible && P.dispo.includes(n)) { l.faible = false; rentres.push(n); }
         if (rentres.length) showToast('RENFORTS RÉTABLIS // ' + rentres.join(' · ')); continue; }
       if (busy || U && !U.fini || FIN) continue;
+      if (!libreAnnonce()) continue;                       // dialogue, résolution, brief ou respiration en cours : tout attend
       if (P.uk0 === 'a_jouer') { lancerUk0(); continue; }
       if (P.fin) { lancerFin(); continue; }
-      if (COM.actif || Date.now() < PRET) continue;
       const inc = (P.imprevus || []).find(i => !autoVus.has(i.id));
-      if (inc && !briefCible && $('jpanel').classList.contains('hidden') && $('opanel').classList.contains('hidden')) { autoVus.add(inc.id); son('prioritaire'); ouvrirBrief(inc.id); continue; }
-      if (P.actif && !dlgVus.has(P.actif.id)) { dlgVus.add(P.actif.id); if (!REPLAY) ls.set('d_p4_dlg', JSON.stringify([...dlgVus])); son('appel'); showToast('! NOUVELLE INTERVENTION — SECTEUR ' + String(P.actif.secteur).padStart(2, '0')); dire(P.actif.dialogue.map(([w, t]) => [w, '« ' + t + ' »'])); continue; }
+      if (inc) { autoVus.add(inc.id); son('prioritaire'); ouvrirBrief(inc.id); continue; }
+      if (P.actif && !dlgVus.has(P.actif.id)) { respirer(800); dlgVus.add(P.actif.id); if (!REPLAY) ls.set('d_p4_dlg', JSON.stringify([...dlgVus])); son('appel'); showToast('! NOUVELLE INTERVENTION — SECTEUR ' + String(P.actif.secteur).padStart(2, '0')); dire(P.actif.dialogue.map(([w, t]) => [w, '« ' + t + ' »'])); continue; }
       if (P.attente && !P.actif) { if (!surveiller.att) { surveiller.att = 1; showToast('SIGNAL PRIORITAIRE DIFFÉRÉ — le renfort requis termine sa récupération.'); } } else surveiller.att = 0;
     }
   };
@@ -645,23 +674,24 @@ canvas{width:100%;height:100%;display:block}
       son('reussite');
       if (b.principal) {
         const i = b.secteur - 1; resolvedVis.set(i, { t: clock, p: pos(i, clock), kind: 'ok' });
-        F[i].n.forEach((n, j) => { if (F[i].g[j]) cartesCachees.set(n, clock + 3.4); });
-        setTimeout(() => { if (flow !== FLOW) return; const libres = F[i].n.filter((n, j) => F[i].g[j] && P.dispo.includes(n)); dernieres = ''; cardRender(); if (libres.length) showToast('RENFORTS DISPONIBLES // ' + libres.join(' · ')); }, 3500);
+        const d = rentrerSecteur(i, flow);
+        setTimeout(() => { if (flow !== FLOW) return; const libres = F[i].n.filter((n, j) => F[i].g[j] && P.dispo.includes(n)); dernieres = ''; cardRender(); if (libres.length) showToast('RENFORTS DISPONIBLES // ' + libres.join(' · ')); }, d * 1000 + 150);
       } else incAnims.set(id, { x: b.x, y: b.y, t: clock });
       enAction.delete(who);
+      if (who === 'Lacro') { const to = cmdPos(who); loc.set(who, { x: to[0], y: to[1], faible: true }); transits.push({ who, from: cible, to, t: clock + 1.6, dur: 1.6, portail: true }); }   // ses portails le ramènent
+      else rentrer(who, cible, 1.6, true, flow);
       camCible = null;
       await result('ok', 'INTERVENTION RÉUSSIE', res.texte); if (flow !== FLOW) return;
       showToast(who + ' // ÉPUISÉ — hors rotation.');
     } else {
       son('echec');
       camCible = null;
-      const back = cmdPos(who);
-      transits.push({ who, from: cible, to: back, t: clock + .2, dur: 2, portail: false });
-      setTimeout(() => { if (flow !== FLOW) return; loc.set(who, { x: back[0], y: back[1], faible: true }); enAction.delete(who); }, 2300);
+      if (who === 'Lacro') { const back = cmdPos(who); transits.push({ who, from: cible, to: back, t: clock + .2, dur: 1.6, portail: true }); setTimeout(() => { if (flow !== FLOW) return; loc.set(who, { x: back[0], y: back[1], faible: true }); enAction.delete(who); }, 1900); }
+      else { loc.delete(who); rentrer(who, cible, .2, true, flow); }
       await result('bad', 'INTERVENTION ÉCHOUÉE', res.texte + ' Le front reste actif. Aucun décès.'); if (flow !== FLOW) return;
       showToast(who + ' // RÉCUPÉRATION — ' + res.recup + ' s');
     }
-    busy = false; dernieres = ''; cardRender();
+    busy = false; respirer(3200); dernieres = ''; cardRender();
   };
   const replier = async id => {
     if (busy) return; busy = true; updateChoice(); const flow = FLOW;
@@ -669,13 +699,12 @@ canvas{width:100%;height:100%;display:block}
     fermerBrief();
     if (!r.ok || !r.resultat) { busy = false; recevoir(r); showToast('Repli refusé — état actualisé.'); return; }
     const i = r.resultat.secteur - 1;
-    F[i].n.forEach((n, j) => { if (F[i].g[j]) cartesCachees.set(n, clock + 3.4); });
-    recevoir(r); resolvedVis.set(i, { t: clock, p: pos(i, clock), kind: 'neutre' });
+    recevoir(r); resolvedVis.set(i, { t: clock, p: pos(i, clock), kind: 'neutre' }); rentrerSecteur(i, FLOW);
     effets.push({ kind: 'repli', x: F[i].x, y: F[i].y, t: clock, dur: 1.6 });
     await result('neutral', 'REPLI TACTIQUE', r.resultat.texte); if (flow !== FLOW) return;
-    busy = false; dernieres = ''; cardRender();
+    busy = false; respirer(3200); dernieres = ''; cardRender();
   };
-  const ignorer = async id => { fermerBrief(); const flow = FLOW, r = await appelSur('ignorer', { id }); if (flow !== FLOW) return; recevoir(r); showToast('Imprévu ignoré. Aucune conséquence sur les fronts.'); };
+  const ignorer = async id => { fermerBrief(); const flow = FLOW, r = await appelSur('ignorer', { id }); if (flow !== FLOW) return; recevoir(r); showToast('Imprévu ignoré. Aucune conséquence sur les fronts.'); respirer(); };
 
   /* ---------- incident UK0 ---------- */
   const noir = async ms => { if (reduit()) { $('black').style.opacity = '.55'; } else $('black').style.opacity = ''; $('black').classList.remove('hidden'); $('black').classList.add('on'); son('signalPerdu'); couper(ms / 1000); await wait(ms); $('black').classList.add('hidden'); $('black').classList.remove('on'); };
@@ -780,13 +809,13 @@ canvas{width:100%;height:100%;display:block}
     $('console').classList.add('shut'); await wait(420);
     $('shade').classList.add('hidden'); ouvert = false; cancelAnimationFrame(raf);
     inertes.forEach(e => { e.inert = false; }); inertes = [];
-    U = null; FIN = null; busy = false; REPLAY = null; camCible = null; camera = { x: 500, y: 350, z: 1 };
+    U = null; FIN = null; busy = false; REPLAY = null; camCible = null; REGIE.pause = 0; camera = { x: 500, y: 350, z: 1 };
     clearTimeout(resultTimer); clearTimeout(toastTimer); $('toast').classList.add('hidden'); $('acq').classList.add('hidden');
     $('fin').classList.add('hidden'); $('result').classList.add('hidden'); $('markers').replaceChildren(); $('markers').dataset.k = ''; fermerBrief(); fermerPanneaux(); $('comm').classList.add('hidden'); $('uk0box').classList.add('hidden'); $('black').classList.add('hidden');
   };
   const demarrer = async (r, intro) => {
     FLOW++; recevoir(r); reconstruire(); montrer(); musique('ambiance');      // sans effet si elle joue déjà
-    PRET = Date.now() + (intro ? DECOUVERTE : 0);                              // quelques secondes pour découvrir le radar
+    PRET = Date.now() + (intro ? DECOUVERTE : OBSERVATION); REGIE.pause = 0;                              // quelques secondes pour découvrir le radar
     surveiller();
   };
   // séquence tactical_command.exe dans la fenêtre CMD du protocole ANCRAGE (p3.js), puis attente du joueur
