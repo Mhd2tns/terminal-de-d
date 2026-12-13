@@ -20,12 +20,12 @@ window.P4MIX = {
     ambiance:   { fichier: 'war_ambience.mp3', type: 'musique', boucle: true, flux: true, volume: 0.40, correction: -4.5, lufs: -11.5, duree: 1761.6 },   // OST de guerre (29 min, lue en flux)
     ping:       { fichier: 'radar_ping.mp3', type: 'effet', volume: 0.35, correction: +6.0, intervalle: 900, max: 1 },
     appel:      { fichier: 'incoming_call.mp3', type: 'effet', volume: 0.55, correction: +5.0, lufs: -21.0, ducking: 0.5, max: 1, intervalle: 2000, coupure: 3.5 },   // alerte d'intervention
-    prioritaire:{ fichier: 'priority_call.mp3', type: 'effet', volume: 0.55, correction: -0.7, lufs: -15.3, ducking: 0.5, max: 1, intervalle: 2000, coupure: 4 },   // imprévu
+    prioritaire:{ fichier: 'priority_call.mp3', type: 'effet', volume: 0.55, correction: -4.6, lufs: -11.4, ducking: 0.5, max: 1, intervalle: 2000, coupure: 4 },   // imprévu (2,1 s)
     envoi:      { fichier: 'dispatch.mp3', type: 'effet', volume: 0.5, correction: +1.7, lufs: -17.7, max: 1, intervalle: 300 },
     impactLeger:{ fichier: 'impact_light.mp3', type: 'effet', volume: 0.35, correction: +4.5, lufs: -20.5, intervalle: 400, max: 2 },
     impactLourd:{ fichier: 'impact_heavy.mp3', type: 'effet', volume: 0.45, correction: -2.2, lufs: -13.8, intervalle: 700, max: 1 },
-    reussite:   { fichier: 'mission_success.mp3', type: 'effet', volume: 0.55, correction: -3.0, lufs: -13.0, ducking: 0.45, max: 1 },
-    echec:      { fichier: 'mission_failure.mp3', type: 'effet', volume: 0.6, correction: +6.0, lufs: -28.8, ducking: 0.45, max: 1 },
+    reussite:   { fichier: 'mission_success.mp3', type: 'effet', volume: 0.55, correction: +5.0, lufs: -21.0, ducking: 0.45, max: 1 },
+    echec:      { fichier: 'mission_failure.mp3', type: 'effet', volume: 0.6, correction: +2.7, lufs: -18.7, ducking: 0.45, max: 1 },
     signalPerdu:{ fichier: 'signal_lost.mp3', type: 'effet', volume: 0.45, correction: -0.7, lufs: -15.3, max: 1, intervalle: 400, coupure: 1.6 },
     retraite:   { fichier: 'retreat.mp3', type: 'effet', volume: 0.6, correction: -0.9, lufs: -16.9, max: 1 },   // 6 s : joué comme effet au moment de la retraite
     inconnu:    { fichier: 'unknown_signal.mp3', type: 'effet', flux: true, volume: 0.45, correction: -12.0, lufs: -4.0, max: 1, ducking: 0.35 },   // 6 min : lu en flux pendant l'apparition d'UK0, coupé en fondu à la fin de la transmission

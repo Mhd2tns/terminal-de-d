@@ -8,6 +8,9 @@ const persistent = !!(URL_ && TOKEN);
 const NS = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production' ? 'test:' : '';
 const k = key => NS + key;
 
+// développement uniquement : latence simulée d'un aller-retour Upstash (mesures de performance)
+const LAT = persistent ? 0 : +(process.env.STORE_LAT_MS || 0);
+const lat = () => (LAT ? new Promise(r => setTimeout(r, LAT)) : null);
 const redis = async (...args) => {
   const r = await fetch(URL_, { method: 'POST', headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
   const j = await r.json();
@@ -30,23 +33,38 @@ const local = {
   del: k => { const e = alive(k); mem.delete(k); exp.delete(k); return e ? 1 : 0; },
 };
 
+// plusieurs commandes en un seul aller-retour (endpoint /pipeline d'Upstash) ; résultats dans l'ordre
+const LOCAL_CMD = {
+  GET: ([x]) => local.get(x),
+  SET: ([x, v, ...o]) => { const u = o.map(z => String(z).toUpperCase()), px = u.indexOf('PX'), nx = u.includes('NX'); return px >= 0 ? local.setpx(x, v, +o[px + 1], nx) : nx ? local.setnx(x, v) : local.set(x, v); },
+  DEL: ([x]) => local.del(x),
+  INCR: ([x]) => local.incr(x),
+};
+const pipe = async cmds => {
+  if (!persistent) { await lat(); return cmds.map(([c, ...a]) => LOCAL_CMD[c](a)); }
+  const r = await fetch(URL_.replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds.map(([c, x, ...a]) => [c, k(x), ...a])) });
+  const j = await r.json();
+  return j.map(e => { if (e.error) throw new Error(e.error); return e.result; });
+};
+
 module.exports = {
   persistent,
+  pipe,
   test: !!NS,
   // compteur d'essais sur une fenêtre de temps (global si Redis est branché)
   async hit(key, windowSec) {
-    if (!persistent) { const n = local.incr(key); local.expire(key, windowSec); return n; }
+    if (!persistent) { await lat(); const n = local.incr(key); local.expire(key, windowSec); return n; }
     const n = await redis('INCR', k(key));
     if (n === 1) await redis('EXPIRE', k(key), windowSec);
     return n;
   },
-  get: x => (persistent ? redis('GET', k(x)) : local.get(x)),
+  get: async x => (persistent ? redis('GET', k(x)) : (await lat(), local.get(x))),
   set: (x, v) => (persistent ? redis('SET', k(x), v) : local.set(x, v)),
   // écrit seulement si la clé n'existe pas ; renvoie true si écrit
   setnx: async (x, v) => (persistent ? (await redis('SET', k(x), v, 'NX')) === 'OK' : local.setnx(x, v) === 'OK'),
   // écriture avec expiration (ms) ; nx = seulement si absente ; renvoie true si écrit
-  setpx: async (x, v, ms, nx) => (persistent ? (await redis('SET', k(x), v, 'PX', Math.max(1, Math.round(ms)), ...(nx ? ['NX'] : []))) === 'OK' : local.setpx(x, v, ms, nx) === 'OK'),
-  del: x => (persistent ? redis('DEL', k(x)) : local.del(x)),
+  setpx: async (x, v, ms, nx) => (persistent ? (await redis('SET', k(x), v, 'PX', Math.max(1, Math.round(ms)), ...(nx ? ['NX'] : []))) === 'OK' : (await lat(), local.setpx(x, v, ms, nx)) === 'OK'),
+  del: async x => (persistent ? redis('DEL', k(x)) : (await lat(), local.del(x))),
   push: (x, v) => (persistent ? redis('RPUSH', k(x), v) : local.rpush(x, v)),
   list: x => (persistent ? redis('LRANGE', k(x), 0, -1) : local.lrange(x)),
 };

@@ -251,7 +251,14 @@ canvas{width:100%;height:100%;display:block}
   const enAction = new Set();      // unités en transit / intervention
   const incAnims = new Map();      // imprévus résolus : effet puis disparition
   let selected = null, briefCible = null, autoVus = new Set(), dlgVus = new Set(), camera = { x: 500, y: 350, z: 1 }, camCible = null, clock = 0, lastMs = 0;
-  let U = null;                    // séquence UK0 en cours / terminée
+  let U = null;                    // rendu de la séquence UK0 (positions, secousse…)
+  // Machine d'état UK0 — source unique de vérité pour le déclenchement, par partie.
+  // Cause du double déclenchement corrigée : la fin du duel passait U.fini à vrai AVANT que le serveur
+  // enregistre « uk0 : fait » ; pendant cet aller-retour la boucle de surveillance voyait encore
+  // P.uk0 === 'a_jouer' et un U « fini », et relançait toute la séquence.
+  let PARTIE = 0;
+  const UK0S = { etat: 'NOT_TRIGGERED', partie: 0 };   // NOT_TRIGGERED → RUNNING → COMPLETED
+  const uk0Log = (...a) => { try { console.info('[UK0]', ...a); } catch (_) {} };   // journal temporaire de débogage
   let FIN = null;                  // séquence finale
   try { dlgVus = new Set(JSON.parse(ls.get('d_p4_dlg') || '[]')); } catch (_) {}
 
@@ -620,6 +627,17 @@ canvas{width:100%;height:100%;display:block}
     P.fronts.forEach((x, i) => { if (x !== 'actif') F[i].n.forEach((n, j) => { if (F[i].g[j] && !loc.has(n)) loc.set(n, { x: cmdPos(n)[0], y: cmdPos(n)[1] }); }); });
     if (P.uk0 === 'fait') U = { d: 99, t0: clock - 99, nass: true, fini: true };
   };
+  // nouvelle partie (officielle, reprise ou relecture) : identifiant unique, état UK0 dérivé du serveur
+  const nouvellePartie = () => { PARTIE++; UK0S.partie = PARTIE; UK0S.etat = P && P.uk0 === 'fait' ? 'COMPLETED' : 'NOT_TRIGGERED'; uk0Log('partie', PARTIE, REPLAY ? 'relecture' : 'officielle', 'état', UK0S.etat); };
+  // point d'entrée UNIQUE de la séquence UK0
+  const declencherUk0 = origine => {
+    uk0Log('tentative', origine, 'partie', PARTIE, 'état', UK0S.etat, 'serveur', P && P.uk0);
+    if (UK0S.partie !== PARTIE || UK0S.etat !== 'NOT_TRIGGERED' || !P || P.uk0 !== 'a_jouer') { uk0Log('refusée', origine); return false; }
+    UK0S.etat = 'RUNNING';                               // avant toute animation, tout dialogue, toute attente
+    uk0Log('lancement', origine, 'partie', PARTIE);
+    lancerUk0(PARTIE);
+    return true;
+  };
   const INC_POS = { i1: [650, 255], i2: [640, 85], i3: [925, 255], i4: [380, 640] };
   let tick = 0, PRET = 0; const DECOUVERTE = 6000, OBSERVATION = 4000, RESPIRATION = 2600;
   // Régie : un événement (intervention ou imprévu) n'est annoncé que hors dialogue, hors résolution,
@@ -641,7 +659,7 @@ canvas{width:100%;height:100%;display:block}
         if (rentres.length) showToast('RENFORTS RÉTABLIS // ' + rentres.join(' · ')); continue; }
       if (busy || U && !U.fini || FIN) continue;
       if (!libreAnnonce()) continue;                       // dialogue, résolution, brief ou respiration en cours : tout attend
-      if (P.uk0 === 'a_jouer') { lancerUk0(); continue; }
+      if (P.uk0 === 'a_jouer') { if (UK0S.etat === 'NOT_TRIGGERED') declencherUk0('surveiller'); continue; }   // RUNNING : on attend l'accusé du serveur
       if (P.fin) { lancerFin(); continue; }
       const inc = (P.imprevus || []).find(i => !autoVus.has(i.id));
       if (inc) { autoVus.add(inc.id); son('prioritaire'); ouvrirBrief(inc.id); continue; }
@@ -732,8 +750,8 @@ canvas{width:100%;height:100%;display:block}
     }
     box.classList.remove('shake', 'tear'); $('console').classList.remove('rgb'); box.classList.add('hidden');
   };
-  const lancerUk0 = async () => {
-    if (U && !U.fini) return; const flow = FLOW; fermerBrief(); fermerPanneaux();
+  const lancerUk0 = async partie => {
+    const flow = FLOW; fermerBrief(); fermerPanneaux();
     U = { d: -99, t0: clock, nass: false, tremble: true, pause: true, secousse: 0 };
     etouffer(true); const signal = son('inconnu'); son('glitch');
     camCible = { x: UK.x, y: UK.y, z: 1.8 }; showToast('! ANOMALIE MULTIVERSELLE DÉTECTÉE');
@@ -743,13 +761,15 @@ canvas{width:100%;height:100%;display:block}
     await dire((P.textes && P.textes.uk0) || []); if (flow !== FLOW) return;
     // évacuation du périmètre puis déplacement de Nass (3,6 s), duel, brouillage
     etouffer(false); U.tremble = false; U.d = -3.6; U.pause = false; camCible = { x: UK.x, y: UK.y, z: 1.45 };
-    son('uk0Duel');                // uk0_duel.mp3 (6,6 s) : effet de lancement du duel ; l'OST de guerre continue
-    while (U.d < 25 && flow === FLOW) { U.secousse = U.d > 10 && U.d < 23 ? 1 : U.d > 21 ? 1.5 : 0; await wait(100); }
+    // aucun bruitage de combat : seules quelques interférences, calées sur les perturbations visuelles majeures
+    const INTERF = [[10, 'glitch', .55], [16.4, 'uk0Glitch', .5], [21, 'uk0Glitch', .75], [23.6, 'glitch', .8]]; let iq = 0;
+    while (U.d < 25 && flow === FLOW) { U.secousse = U.d > 10 && U.d < 23 ? 1 : U.d > 21 ? 1.5 : 0; while (iq < INTERF.length && U.d >= INTERF[iq][0]) { const [, n, v] = INTERF[iq++]; son(n, { volume: v }); } await wait(100); }
     U.secousse = 0; camCible = null; if (flow !== FLOW) return;
     await noir(600);
     U.fini = true; U.d = 99;
-    let r; for (let k = 0; k < 20; k++) { r = await appel('uk0'); if (r.ok) break; await wait(r.attente ? Math.min(r.attente + 200, 8000) : 2000); }
-    recevoir(r); musique('ambiance');
+    let r; for (let k = 0; k < 20; k++) { r = await appel('uk0'); if (r.ok || flow !== FLOW) break; await wait(r.attente ? Math.min(r.attente + 200, 8000) : 2000); }
+    if (flow !== FLOW || partie !== UK0S.partie) { uk0Log('fin ignorée (ancienne partie)', partie); return; }
+    recevoir(r); UK0S.etat = 'COMPLETED'; uk0Log('terminée', 'partie', partie, 'serveur', P && P.uk0); musique('ambiance');
     await dire([['SYSTÈME', 'PÉRIMÈTRE UK0 : LECTURE IMPOSSIBLE. RADAR GÉNÉRAL STABILISÉ.']]);
   };
   // démo de développement (localhost uniquement) : séquence UK0 seule / duel seul
@@ -814,7 +834,7 @@ canvas{width:100%;height:100%;display:block}
     $('fin').classList.add('hidden'); $('result').classList.add('hidden'); $('markers').replaceChildren(); $('markers').dataset.k = ''; fermerBrief(); fermerPanneaux(); $('comm').classList.add('hidden'); $('uk0box').classList.add('hidden'); $('black').classList.add('hidden');
   };
   const demarrer = async (r, intro) => {
-    FLOW++; recevoir(r); reconstruire(); montrer(); musique('ambiance');      // sans effet si elle joue déjà
+    FLOW++; recevoir(r); reconstruire(); nouvellePartie(); montrer(); musique('ambiance');      // sans effet si elle joue déjà
     PRET = Date.now() + (intro ? DECOUVERTE : OBSERVATION); REGIE.pause = 0;                              // quelques secondes pour découvrir le radar
     surveiller();
   };

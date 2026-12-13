@@ -128,7 +128,28 @@ canvas.hs{width:min(420px,90%);image-rendering:pixelated}
 .m1 canvas{width:100%;height:auto;max-height:170px;border:1px solid rgba(143,240,168,.35);background:rgba(0,12,4,.6);image-rendering:pixelated}
 .m1 canvas.oct{cursor:grab;touch-action:none}
 .sl3 label{display:grid;grid-template-columns:4.5em 1fr 3.8em;gap:8px;align-items:center;font-size:.76em;letter-spacing:.1em}
-input[type=range]{accent-color:#8ff0a8;width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:repeating-linear-gradient(90deg,rgba(143,240,168,.75) 0 2px,transparent 2px 5px);border:1px solid rgba(143,240,168,.35)}
+input[type=range]::-moz-range-track{height:6px;background:repeating-linear-gradient(90deg,rgba(143,240,168,.75) 0 2px,transparent 2px 5px);border:1px solid rgba(143,240,168,.35)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:16px;margin-top:-6px;background:#8ff0a8;border:1px solid #04120a;box-shadow:0 0 6px #8ff0a8;border-radius:0}
+input[type=range]::-moz-range-thumb{width:8px;height:16px;background:#8ff0a8;border:1px solid #04120a;box-shadow:0 0 6px #8ff0a8;border-radius:0}
+input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-offset:2px}
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.dial{display:grid;justify-items:center;gap:1px;outline:none;padding:3px 0;border:1px solid rgba(143,240,168,.18);background:rgba(0,14,6,.45)}
+.dial:focus-visible{border-color:#8ff0a8;box-shadow:0 0 8px rgba(143,240,168,.35) inset}
+.dial svg{width:min(84px,100%);aspect-ratio:1;cursor:grab;touch-action:none;shape-rendering:crispEdges;image-rendering:pixelated;overflow:visible}
+.dial svg:active{cursor:grabbing}.dial .aig{transition:transform .08s linear;transform-origin:0 0}
+.dial .dl{font-size:.66em;letter-spacing:.22em;opacity:.8}.dial .dv{font-size:1.15em;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums;text-shadow:0 0 8px #8ff0a8;min-width:4ch;text-align:center}
+.dial .db{display:flex;gap:4px}.dial .db button{all:unset;cursor:pointer;width:20px;height:15px;display:grid;place-items:center;border:1px solid rgba(143,240,168,.45);font-size:.78em;line-height:1}.dial .db button:hover{background:rgba(143,240,168,.18)}
+.tophd{display:flex;align-items:center;gap:10px;min-width:0}.tophd #sstat{flex:1;min-width:0}
+.gch{display:grid;justify-items:end;line-height:1;padding:2px 8px;border:1px solid rgba(143,240,168,.4);background:rgba(0,14,6,.55);flex:0 0 auto}
+.gch small{font-size:.56em;letter-spacing:.2em;opacity:.75}.gch b{font-size:1.55em;letter-spacing:.1em;font-variant-numeric:tabular-nums;text-shadow:0 0 10px currentColor}
+.gch.off b{opacity:.45;text-shadow:none}.gch.amb{color:#e3c47e;border-color:rgba(227,196,126,.55)}.gch.rge{color:#ff8f86;border-color:rgba(255,143,134,.6);animation:gpl 1.3s ease-in-out infinite}
+@keyframes gpl{50%{box-shadow:0 0 12px rgba(255,120,110,.35);opacity:.8}}
+.zone.gele{pointer-events:none;filter:saturate(.4) brightness(.7)}
+.interf{position:absolute;inset:0;z-index:8;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(143,240,168,.12) 0 2px,transparent 2px 4px);animation:itf .9s steps(6) forwards}
+@keyframes itf{0%{opacity:1;transform:translateX(-6px);filter:hue-rotate(-100deg)}40%{transform:translateX(5px)}80%{opacity:.8;transform:none}100%{opacity:0}}
+.verr{color:#ff8f86;text-shadow:0 0 8px rgba(255,100,90,.45)}
 .cib{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.cib div{border:1px solid rgba(143,240,168,.45);padding:6px;text-align:center}.cib span{display:block;font-size:.62em;letter-spacing:.14em;opacity:.7}.cib b{font-size:1.3em}.cib div.ok{background:rgba(143,240,168,.18)}
 .tele{font-size:.78em;letter-spacing:.08em;border:1px dashed rgba(143,240,168,.4);padding:6px 8px}
 .field{position:relative;min-height:200px;border:1px solid rgba(143,240,168,.45);overflow:hidden;touch-action:none;background:rgba(0,10,4,.5)}
@@ -155,7 +176,7 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
 .ovl{position:absolute;inset:0;z-index:6;display:grid;place-items:center;text-align:center;background:rgba(1,10,4,.9);gap:8px;align-content:center}
 .latv{display:grid;place-items:center;height:100%;min-height:0}.latv svg{height:100%;max-height:330px;width:auto;max-width:90%;filter:drop-shadow(0 0 12px rgba(143,240,168,.6));animation:lv 6s ease-in-out infinite}@keyframes lv{50%{filter:drop-shadow(0 0 22px rgba(143,240,168,.9))}}
 .latv .ring{animation:rot 90s linear infinite;transform-origin:110px 110px}
-@media(max-width:760px){.duo,.m1{grid-template-columns:1fr}.cib{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.duo,.m1{grid-template-columns:1fr}.cib{grid-template-columns:repeat(3,1fr)}.gch small{display:none}}
 
 @media(max-width:760px){.dev{grid-template-columns:18px minmax(0,1fr) 18px;padding:0 6px}.rail>*{display:none}.scr{grid-template-columns:0 minmax(0,1fr) 0;gap:0 6px}.sl,.sr,.seal{display:none}.fk i:nth-child(n+3){display:none}.handle{width:60%}}
 @media(max-height:560px){.dev{grid-template-rows:18px minmax(0,1fr) 44px}.handle{display:none}.scr{grid-template-rows:30px minmax(0,1fr) 30px}}
@@ -358,8 +379,9 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
     const cle = 'd_sync_' + s.id;
     if (nouvelle || !(() => { try { return localStorage.getItem(cle); } catch (_) { return null; } })()) { try { localStorage.setItem(cle, '1'); } catch (_) {} await poignee(flow); if (flow !== FLOW) return; }
     vider(); rendu = ''; VU = { ev: (s.ev || []).length ? s.ev[s.ev.length - 1].t : 0, mod: s.mod, valid: JSON.stringify(s.valid) }; m1Local = null;
-    const top = el('div', 'stat'), zone = el('div', 'zone'), chat = el('div', 'chat');
-    zone.id = 'zone'; top.id = 'sstat';
+    const top = el('div', 'tophd'), zone = el('div', 'zone'), chat = el('div', 'chat'), st = el('div', 'stat');
+    zone.id = 'zone'; st.id = 'sstat'; top.append(st, el('div', 'gch off cine', '<small>TEMPS AVANT VERROUILLAGE</small><b id="gcht">02:00</b>')); top.lastChild.id = 'gch';
+    RECU = null; GELE = '';
     chat.innerHTML = `<div class="log" id="clog" aria-live="polite"></div><input class="f" id="cin" maxlength="160" placeholder="Message au partenaire…" autocomplete="off"><button class="btn pt" id="cok" type="button">ENVOYER</button>`;
     main().append(top, zone, chat);
     const envoyer = async () => { const v = $('cin').value.trim(); if (!v) return; $('cin').value = ''; const r = await appel('act', { type: 'msg', txt: v }); if (r.session) appliquer(r.session, flow); };
@@ -370,9 +392,10 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
     if (flow !== FLOW) return;
     const r = await appel('sync'); if (flow !== FLOW) return;
     if (r.session) appliquer(r.session, flow);
-    const rapide = S && S.mod === 4 && S.m4 && S.m4.etat === 'cours';
     if (S && S.fini) return;
-    POLL = setTimeout(() => boucle(flow), rapide ? 350 : 700);
+    // fréquence adaptée : rapide pendant l'extraction, soutenue pendant les modules, lente hors épreuve
+    const enJeu = S && !S.verrou && S.mod >= 1 && S.mod <= 4, ms = S && S.mod === 4 && S.m4 && S.m4.etat === 'cours' ? 250 : enJeu ? 400 : 900;
+    clearTimeout(POLL); POLL = setTimeout(() => boucle(flow), ms);
   };
   const act = async (type, extra) => {
     const flow = FLOW, r = await appel('act', { type, ...(extra || {}) }); if (flow !== FLOW) return r;
@@ -381,7 +404,9 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
 
   // application de l'état serveur à l'écran (sans tout reconstruire à chaque synchronisation)
   const appliquer = (s, flow) => {
+    if (S && S.id === s.id && (s.v | 0) < (S.v | 0)) return;          // réponse réseau plus ancienne : ignorée
     S = s; const op = s.role === 'OP';
+    if (s.chrono) RECU = { t: performance.now(), reste: s.chrono.reste, actif: s.chrono.actif, pause: s.chrono.pause, essai: s.essai };
     statut(s.partenaire ? 'LIAISON : ÉTABLIE' : 'LIAISON : PARTENAIRE INJOIGNABLE'); CODEC.niveau = s.partenaire ? 5 : 1;
     if (s.abandon) { return finLiaison('LE PARTENAIRE A QUITTÉ LA LIAISON', flow); }
     // barre d'état permanente : rôle, partenaire, modules
@@ -398,10 +423,11 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
       if (e.k === 'erreur') { son('erreur'); son('glitch', { vol: .6 }); const z = $('zone'); z.classList.remove('err-fx'); void z.offsetWidth; z.classList.add('err-fx'); flash(e.txt, true); }
       else if (e.k === 'info') flash(e.txt, false);
       else if (e.k === 'module') { son('moduleOk'); succes(e.m); }
-      else if (e.k === 'echec') { son('erreur'); musique('decryptage'); }
+      else if (e.k === 'verrou') { son('erreur'); son('glitch', { vol: .8 }); musique('decryptage'); }
+      else if (e.k === 'relance') { son('codeOk'); musique('decryptage'); GELE = ''; }
     }
     // contenu du module courant
-    const cle = s.mod + '|' + s.phase + '|' + s.role + '|' + (s.m4 ? s.m4.etat : '');
+    const cle = s.mod + '|' + s.phase + '|' + s.role + '|' + (s.m4 ? s.m4.etat : '') + '|' + (s.essai || 1) + '|' + (s.verrou ? 'V' : '');
     if (cle !== rendu) { rendu = cle; construire(s, flow); }
     maj(s);
     if (s.fini && !SAUVE.fin) { SAUVE.fin = 1; finale(flow); }
@@ -412,7 +438,14 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
 
   // construction de l'écran du module (une fois par changement d'étape)
   const construire = (s, flow) => {
-    const z = $('zone'); z.replaceChildren(); const op = s.role === 'OP';
+    const z = $('zone'); z.replaceChildren(); z.classList.remove('gele'); const op = s.role === 'OP';
+    if (s.verrou) {                                                     // délai dépassé : appareil verrouillé sur les deux écrans
+      z.append(el('div', 'interf'), el('div', 'centre cine', `<div class="big verr">ACCÈS INTERROMPU</div><p class="verr" style="margin:0;letter-spacing:.18em">DÉLAI DE DÉCRYPTAGE DÉPASSÉ</p><p class="verr" style="margin:0;letter-spacing:.18em">VERROUILLAGE DU NOYAU</p>
+<p style="max-width:520px;font-size:.8em;line-height:1.6;opacity:.85">La liaison est conservée. Une nouvelle tentative reprend au premier module, avec de nouveaux paramètres et un nouveau délai de 120 secondes.</p>
+<button class="btn pl" id="brel" type="button">RELANCER LE DÉCRYPTAGE</button><div class="msg w" id="rmsg"></div>`));
+      $('brel').onclick = () => act('relancer');
+      return;
+    }
     if (s.mod === 0) {
       z.append(el('div', 'centre cine', `<div class="big">RÔLE ATTRIBUÉ : ${NOMS[s.role]}</div>
 <p style="max-width:560px;line-height:1.6;font-size:.9em">${op ? 'Vous possédez les <b>commandes physiques</b> de l’appareil : rotations, réglages, activations, extraction. Votre partenaire voit les <b>valeurs cibles, l’ordre des runes, la clé et le contenu des données</b> — vous ne les voyez pas. Écoutez-le.' : 'Vous possédez les <b>informations</b> : valeurs cibles, ordre des runes, décodeur, contenu des données. Votre partenaire possède les <b>commandes</b> — il ne voit pas ce que vous voyez. Guidez-le.'}</p>
@@ -420,15 +453,15 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
       $('bpret').onclick = () => act('pret');
     } else if (s.mod === 1) {
       if (op) {
-        z.append(el('div', 'm1', `<div><canvas class="oct" id="oct" width="200" height="150"></canvas><div class="sl3 cine"><label>AXE X<input type="range" id="sx" min="0" max="359"><b id="vx"></b></label><label>AXE Y<input type="range" id="sy" min="0" max="359"><b id="vy"></b></label><label>AXE Z<input type="range" id="sz" min="0" max="359"><b id="vz"></b></label></div></div>
+        z.append(el('div', 'm1', `<div><canvas class="oct" id="oct" width="200" height="150"></canvas><div class="dials cine">${['x', 'y', 'z'].map(molette).join('')}</div></div>
 <div><canvas id="osc" width="220" height="110"></canvas><div class="sl3 cine"><label>FRÉQ.<input type="range" id="sf" min="10" max="80"><b id="vf"></b></label><label>AMPL.<input type="range" id="sa" min="15" max="90"><b id="va"></b></label></div><div class="cine" style="font-size:.72em;opacity:.75;margin:6px 0">Valeurs cibles : inconnues. Réglez selon les indications de l’analyste.</div><button class="btn pl" id="bm1" type="button">CONFIRMER LA STABILISATION</button><div class="msg" id="m1msg"></div></div>`));
-        m1Local = { ...s.m1.vals };
-        const brancher = (id, k) => { const i = $(id); i.value = m1Local[k]; i.oninput = () => { m1Local[k] = +i.value; envoyerM1(); }; };
-        brancher('sx', 'x'); brancher('sy', 'y'); brancher('sz', 'z'); brancher('sf', 'f'); brancher('sa', 'a');
+        m1Local = { ...s.m1.vals }; DIALS = {};
+        const brancher = (id, k) => { const i = $(id); i.value = m1Local[k]; i.oninput = () => { m1Local[k] = +i.value; envoyerM1(); }; i.onchange = () => envoyerM1(true); };
+        brancher('sf', 'f'); brancher('sa', 'a'); ['x', 'y', 'z'].forEach(brancherMolette);
         let drag = null; const oc = $('oct');
         oc.onpointerdown = e => { drag = [e.clientX, e.clientY]; oc.setPointerCapture(e.pointerId); };
-        oc.onpointermove = e => { if (!drag) return; m1Local.y = (m1Local.y + Math.round((e.clientX - drag[0]) * .85) + 360) % 360; m1Local.x = (m1Local.x + Math.round((e.clientY - drag[1]) * .85) + 360) % 360; drag = [e.clientX, e.clientY]; $('sx').value = m1Local.x; $('sy').value = m1Local.y; envoyerM1(); };
-        oc.onpointerup = () => { drag = null; };
+        oc.onpointermove = e => { if (!drag) return; m1Local.y = (m1Local.y + Math.round((e.clientX - drag[0]) * .85) + 360) % 360; m1Local.x = (m1Local.x + Math.round((e.clientY - drag[1]) * .85) + 360) % 360; drag = [e.clientX, e.clientY]; majMolette('x'); majMolette('y'); envoyerM1(); };
+        oc.onpointerup = () => { drag = null; envoyerM1(true); };
         anim1(flow);
       } else {
         z.append(el('div', 'cine', `<div class="cib" id="cib"></div><div class="tele" id="tele" style="margin:10px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pt" id="benv" type="button">ENVOYER LES VALEURS AU PARTENAIRE</button><button class="btn pl" id="bm1" type="button">CONFIRMER LA STABILISATION</button><span class="msg" id="m1msg"></span></div><canvas id="osc" width="220" height="80" style="width:100%;max-height:90px;margin-top:8px;border:1px solid rgba(143,240,168,.35)"></canvas>`));
@@ -443,7 +476,7 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
         s.m2.runes.map((r, i) => `<button class="rn" type="button" data-i="${i}" style="left:${r.x}%;top:${r.y}%" aria-label="Rune ${r.g}">${r.g}${op ? '' : `<small>${r.o}</small>`}</button>`).join('') + (op ? '' : '<div class="veil"></div><div class="lens"></div>');
       z.append(el('div', 'cine', `<div class="stat" style="margin-bottom:6px"><span>${op ? 'ACTIVEZ LES RUNES DANS L’ORDRE DICTÉ PAR L’ANALYSTE' : 'LENTILLE D’ANALYSE ARCANIQUE — DÉPLACEZ-LA POUR RÉVÉLER L’ORDRE (I → V). CLIQUEZ UNE RUNE POUR LA TRANSMETTRE.'}</span><span id="rp" style="margin-left:auto"></span></div>`), f);
       f.style.height = 'calc(100% - 30px)';
-      if (op) f.onclick = e => { const b = e.target.closest('.rn'); if (b) act('rune', { i: +b.dataset.i }); };
+      if (op) f.onclick = e => { const b = e.target.closest('.rn'); if (b && !b.classList.contains('on')) { b.classList.add('on'); act('rune', { i: +b.dataset.i }); } };
       else {
         const lentille = e => { const r = f.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; f.style.setProperty('--lx', x + 'px'); f.style.setProperty('--ly', y + 'px'); };
         f.onpointermove = lentille; f.onpointerdown = lentille;
@@ -466,15 +499,15 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
       }
     } else if (s.mod === 4) {
       const m = s.m4;
-      if (m.etat === 'attente' || m.etat === 'echec') {
+      if (m.etat === 'attente') {
         musique('decryptage');
-        z.append(el('div', 'centre cine', `<div class="alerte">${m.etat === 'echec' ? 'EXTRACTION INTERROMPUE\nVERROUILLAGE TEMPORAIRE DU NOYAU' : '[WARNING] UNAUTHORIZED ACCESS DETECTED\n[SECURITY] COUNTERMEASURE INITIALIZED\n[DATA] EXTRACTION WINDOW LIMITED'}</div>
-<p style="max-width:540px;font-size:.84em;line-height:1.6">${m.etat === 'echec' ? 'Les trois premiers modules restent validés. Une nouvelle disposition des données sera générée.' : `Objectif : ${m.objectif} paquets sains en ${m.duree} secondes. ${op ? 'Vous seul pouvez extraire, mais la grille vous est masquée.' : 'Vous voyez la grille : signalez et authentifiez les paquets sains (clic).'}`}</p>
-<button class="btn pl" id="b4" type="button">${m.etat === 'echec' ? 'RELANCER L’EXTRACTION' : 'PRÊT POUR L’EXTRACTION'}</button><div class="msg w" id="m4msg"></div>`));
+        z.append(el('div', 'centre cine', `<div class="alerte">[WARNING] UNAUTHORIZED ACCESS DETECTED\n[SECURITY] COUNTERMEASURE INITIALIZED\n[DATA] EXTRACTION WINDOW LIMITED</div>
+<p style="max-width:540px;font-size:.84em;line-height:1.6">Objectif : ${m.objectif} paquets sains avant le verrouillage. Chaque piège retire ${4} secondes au délai. ${op ? 'Vous seul pouvez extraire, mais la grille vous est masquée.' : 'Vous voyez la grille : signalez et authentifiez les paquets sains (clic).'}</p>
+<button class="btn pl" id="b4" type="button">PRÊT POUR L’EXTRACTION</button><div class="msg w" id="m4msg"></div>`));
         $('b4').onclick = () => act('m4pret');
       } else {
         if (m.etat === 'cours') musique('extraction');
-        z.append(el('div', '', `<div class="cine" style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:8px"><span class="chrono" id="ch">60.0</span><div><div class="jauge"><i id="jg"></i></div><div style="font-size:.7em;letter-spacing:.14em;margin-top:3px" id="jt"></div></div><span id="wv" style="font-size:.74em;letter-spacing:.14em"></span></div>
+        z.append(el('div', '', `<div class="cine" style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:8px"><div><div class="jauge"><i id="jg"></i></div><div style="font-size:.7em;letter-spacing:.14em;margin-top:3px" id="jt"></div></div><span id="wv" style="font-size:.74em;letter-spacing:.14em"></span></div>
 <div class="grid4" id="g4"></div><div class="cine" style="font-size:.72em;opacity:.75;margin-top:6px">${op ? 'Cases masquées. Extrayez les paquets signalés par l’analyste (repère doré). Un paquet non authentifié est refusé.' : 'Cliquez une case pour la signaler à l’opérateur. Un paquet sain signalé est authentifié pour cette vague.'}</div>
 <div id="fin4" style="margin-top:8px"></div>`));
         $('g4').innerHTML = COORDS.map((c, i) => `<button class="cell" type="button" data-i="${i}"><small>${c}</small><span>${op ? '[ ? ]' : ''}</span></button>`).join('');
@@ -494,14 +527,15 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
   // mise à jour légère (chaque synchronisation)
   const maj = s => {
     const op = s.role === 'OP', lui = s.conf.lui, moi = s.conf.moi;
+    if (s.verrou) { const e = $('rmsg'); if (e) e.textContent = s.relance.moi ? (s.relance.lui ? '' : 'EN ATTENTE DE CONFIRMATION DU PARTENAIRE...') : (s.relance.lui ? 'LE PARTENAIRE EST PRÊT À RELANCER' : ''); return; }
     const att = (id, a, b) => { const e = $(id); if (e) e.textContent = a ? (b ? '' : 'EN ATTENTE DE CONFIRMATION DU PARTENAIRE...') : (b ? 'LE PARTENAIRE A CONFIRMÉ' : ''); };
     if (s.mod === 0) { const e = $('pmsg'); if (e) e.textContent = s.pret.moi ? (s.pret.lui ? '' : 'EN ATTENTE DU PARTENAIRE...') : (s.pret.lui ? 'LE PARTENAIRE EST PRÊT' : ''); }
     if (s.mod === 1) {
       att('m1msg', moi, lui);
       if (!op && s.m1.cibles) {
-        const v = s.m1.vals; $('tele').innerHTML = `TÉLÉMÉTRIE OPÉRATEUR — X ${v.x}° · Y ${v.y}° · Z ${v.z}° · ${(v.f / 10).toFixed(1)} Hz · ${v.a} % · SYNC ${s.m1.sync} % ${s.m1.stable ? ' — <b>RÉGLAGES STABLES</b>' : ''}`;
+        const v = s.m1.vals; m1Cible = { ...v }; $('tele').innerHTML = `TÉLÉMÉTRIE OPÉRATEUR — X ${v.x}° · Y ${v.y}° · Z ${v.z}° · ${(v.f / 10).toFixed(1)} Hz · ${v.a} % · SYNC ${s.m1.sync} % ${s.m1.stable ? ' — <b>RÉGLAGES STABLES</b>' : ''}`;
         [...$('cib').children].forEach(d => { const k = d.dataset.k; d.classList.toggle('ok', k === 'f' || k === 'a' ? s.m1.sync >= 90 : !!s.m1.ok[k]); });
-        m1Local = s.m1.vals;
+        if (!m1Local) m1Local = { ...v };                                // valeurs affichées : interpolées vers la télémétrie reçue
       }
     }
     if (s.mod === 2 && s.m2) {
@@ -513,12 +547,11 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
     if (s.phase === 'valide') att('smsg', moi, lui);
     if (s.mod === 4 && s.m4) {
       const m = s.m4;
-      if (m.etat === 'attente' || m.etat === 'echec') { const e = $('m4msg'); if (e) e.textContent = s.pret.moi ? (s.pret.lui ? '' : 'EN ATTENTE DU PARTENAIRE...') : (s.pret.lui ? 'LE PARTENAIRE EST PRÊT' : ''); }
+      if (m.etat === 'attente') { const e = $('m4msg'); if (e) e.textContent = s.pret.moi ? (s.pret.lui ? '' : 'EN ATTENTE DU PARTENAIRE...') : (s.pret.lui ? 'LE PARTENAIRE EST PRÊT' : ''); }
       else {
-        const ch = $('ch'); if (!ch) return;
-        RECU4 = { t: performance.now(), reste: m.reste, pause: m.pause, cours: m.etat === 'cours' };
+        if (!$('jg')) return;
         $('jg').style.width = Math.min(100, m.collecte / m.objectif * 100) + '%'; $('jt').textContent = `DONNÉES RÉCUPÉRÉES : ${m.collecte} / ${m.objectif}`;
-        $('wv').textContent = m.pause ? 'PAUSE — PARTENAIRE DÉCONNECTÉ' : `VAGUE ${m.vague + 1}`;
+        $('wv').textContent = m.pause ? 'PAUSE — PARTENAIRE DÉCONNECTÉ' : `VAGUE ${m.vague + 1} · ${Math.max(0, Math.ceil(m.resteVague / 1000))} S`;
         const g = $('g4'); if (g.dataset.w !== String(m.vague)) { g.dataset.w = m.vague; [...g.children].forEach(c => { c.className = 'cell'; c.querySelector('span').textContent = op ? '[ ? ]' : ''; }); }
         [...g.children].forEach((c, i) => {
           const p = m.pris.find(x => x.i === i), t = op ? (p && p.t) : (m.grille ? m.grille[i] : null);
@@ -530,18 +563,63 @@ input[type=range]{accent-color:#8ff0a8;width:100%}
       }
     }
   };
-  let RECU4 = null;
-  // chronomètre affiché entre deux synchronisations (la référence reste le serveur)
-  const chrono = () => { const ch = $('ch'); if (!ch || !RECU4) return; const r = RECU4.cours && !RECU4.pause ? Math.max(0, RECU4.reste - (performance.now() - RECU4.t)) : RECU4.reste; ch.textContent = (r / 1000).toFixed(1); ch.classList.toggle('r', r < 15000); };
+  let RECU = null, GELE = '';
+  // chronomètre GLOBAL : valeur du serveur, décomptée localement entre deux synchronisations
+  const chrono = () => {
+    const g = $('gch'); if (!g || !RECU) return;
+    const r = RECU.actif && !RECU.pause ? Math.max(0, RECU.reste - (performance.now() - RECU.t)) : RECU.reste, sec = Math.ceil(r / 1000);
+    $('gcht').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    g.classList.toggle('off', !RECU.actif && !(S && S.verrou)); g.classList.toggle('amb', RECU.actif && sec <= 30 && sec > 10); g.classList.toggle('rge', (RECU.actif && sec <= 10) || !!(S && S.verrou));
+    // à zéro : commandes gelées tout de suite ; le verrouillage officiel arrive du serveur à la synchronisation immédiate
+    if (RECU.actif && !RECU.pause && r <= 0 && GELE !== String(RECU.essai)) { GELE = String(RECU.essai); const z = $('zone'); if (z) z.classList.add('gele'); clearTimeout(POLL); boucle(FLOW); }
+  };
+  // molettes de calibration (axes X, Y, Z)
+  let DIALS = {}, m1Cible = null;
+  const molette = k => {
+    let t = ''; for (let d = 0; d < 360; d += 10) { const a = d * Math.PI / 180, maj = d % 90 === 0, mid = d % 30 === 0, r1 = maj ? 33 : mid ? 36 : 38; t += `<rect x="${(Math.sin(a) * r1 - (maj ? 1.5 : 1)).toFixed(1)}" y="${(-Math.cos(a) * r1 - 1).toFixed(1)}" width="${maj ? 3 : 2}" height="${maj ? 7 : mid ? 4 : 2}" transform="rotate(${d} ${(Math.sin(a) * r1).toFixed(1)} ${(-Math.cos(a) * r1).toFixed(1)})" fill="${maj ? '#c9f7d6' : 'rgba(143,240,168,.7)'}"/>`; }
+    const lab = [[0, '0'], [90, '90'], [180, '180'], [270, '270']].map(([d, l]) => { const a = d * Math.PI / 180; return `<text x="${(Math.sin(a) * 25).toFixed(1)}" y="${(-Math.cos(a) * 25 + 2.5).toFixed(1)}" font-size="6.5" text-anchor="middle" fill="rgba(143,240,168,.75)" font-family="monospace">${l}</text>`; }).join('');
+    return `<div class="dial" data-k="${k}" tabindex="0" role="slider" aria-label="Axe ${k.toUpperCase()}" aria-valuemin="0" aria-valuemax="359"><span class="dl">AXE ${k.toUpperCase()}</span>
+<svg viewBox="-46 -46 92 92" aria-hidden="true"><circle r="42" fill="rgba(0,16,6,.7)" stroke="rgba(143,240,168,.55)" stroke-width="1.5" stroke-dasharray="3 2"/><circle r="30" fill="none" stroke="rgba(143,240,168,.25)" stroke-width="1"/>${t}${lab}
+<g class="aig"><rect x="-1.5" y="-34" width="3" height="26" fill="#8ff0a8"/><rect x="-3" y="-38" width="6" height="5" fill="#d6ffe0"/></g><rect x="-4" y="-4" width="8" height="8" fill="#04120a" stroke="#8ff0a8" stroke-width="1.5"/></svg>
+<b class="dv">000°</b><span class="db"><button type="button" data-d="-1" aria-label="moins un degré">−</button><button type="button" data-d="1" aria-label="plus un degré">+</button></span></div>`;
+  };
+  const majMolette = k => {
+    const d = root.querySelector(`.dial[data-k="${k}"]`); if (!d || !m1Local) return; const v = m1Local[k];
+    const st = DIALS[k] || (DIALS[k] = { acc: v }); let dl = ((v - st.acc) % 360 + 540) % 360 - 180; st.acc += dl;   // rotation par le plus court chemin
+    d.querySelector('.aig').style.transform = `rotate(${st.acc}deg)`; d.querySelector('.dv').textContent = String(v).padStart(3, '0') + '°'; d.setAttribute('aria-valuenow', v);
+  };
+  const brancherMolette = k => {
+    const d = root.querySelector(`.dial[data-k="${k}"]`), svg = d.querySelector('svg');
+    const fixer = (v, fin) => { m1Local[k] = ((Math.round(v) % 360) + 360) % 360; majMolette(k); envoyerM1(fin); };
+    const angle = e => { const r = svg.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI + 360) % 360; };
+    let tient = false;
+    svg.onpointerdown = e => { tient = true; svg.setPointerCapture(e.pointerId); d.focus({ preventScroll: true }); fixer(angle(e)); };
+    svg.onpointermove = e => { if (tient) fixer(angle(e)); };
+    svg.onpointerup = svg.onpointercancel = () => { if (tient) { tient = false; envoyerM1(true); } };
+    svg.addEventListener('wheel', e => { e.preventDefault(); fixer(m1Local[k] + (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 10 : 1)); }, { passive: false });
+    d.onkeydown = e => { const pas = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key]; if (pas) { e.preventDefault(); fixer(m1Local[k] + pas * (e.shiftKey ? 10 : 1)); } };
+    d.querySelectorAll('.db button').forEach(b => { let rep = 0, t0 = 0; const stop = () => { clearTimeout(t0); clearInterval(rep); if (t0) envoyerM1(true); t0 = 0; };
+      b.onpointerdown = e => { e.preventDefault(); const pas = +b.dataset.d; fixer(m1Local[k] + pas); t0 = setTimeout(() => { rep = setInterval(() => fixer(m1Local[k] + pas), 70); }, 350); };
+      b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.onclick = e => e.preventDefault(); });
+    majMolette(k);
+  };
 
   // module 01 : télémétrie (limitée) et dessins
-  const envoyerM1 = () => { ['x', 'y', 'z', 'f', 'a'].forEach(k => { const v = $('v' + k); if (v) v.textContent = k === 'f' ? (m1Local.f / 10).toFixed(1) + ' Hz' : k === 'a' ? m1Local.a + ' %' : m1Local[k] + '°'; }); const now = performance.now(); if (now - envoiM1 < 300) { clearTimeout(envoyerM1.t); envoyerM1.t = setTimeout(envoyerM1, 320); return; } envoiM1 = now; appel('act', { type: 'm1', ...m1Local }); };
+  const envoyerM1 = fin => {
+    ['f', 'a'].forEach(k => { const v = $('v' + k); if (v) v.textContent = k === 'f' ? (m1Local.f / 10).toFixed(1) + ' Hz' : m1Local.a + ' %'; });
+    const now = performance.now(); clearTimeout(envoyerM1.t);
+    if (!fin && now - envoiM1 < 150) { envoyerM1.t = setTimeout(() => envoyerM1(), 160 - (now - envoiM1)); return; }   // mises à jour continues regroupées
+    const cle = JSON.stringify(m1Local); if (cle === envoyerM1.der) return; envoyerM1.der = cle; envoiM1 = now;
+    appel('act', { type: 'm1', ...m1Local }).then(r => { if (r && r.session && S && r.session.mod !== 1) appliquer(r.session, FLOW); });
+  };
   const OCT_V = [[0, 1.35, 0], [0, -1.35, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]], OCT_F = [[0, 2, 3, 1], [0, 3, 4, 1], [1, 2, 3, 1], [0, 4, 5, 0], [0, 5, 2, 0], [1, 3, 4, 0], [1, 4, 5, 0], [1, 5, 2, 0]];
   const rot = (v, X, Y, Z) => { const [rx, ry, rz] = [X, Y, Z].map(d => d * Math.PI / 180); const y1 = v[1] * Math.cos(rx) - v[2] * Math.sin(rx), z1 = v[1] * Math.sin(rx) + v[2] * Math.cos(rx); const x2 = v[0] * Math.cos(ry) + z1 * Math.sin(ry), z2 = -v[0] * Math.sin(ry) + z1 * Math.cos(ry); return [x2 * Math.cos(rz) - y1 * Math.sin(rz), x2 * Math.sin(rz) + y1 * Math.cos(rz), z2]; };
   let phase1 = 0;
   const anim1 = flow => {
     const pas = () => {
-      if (flow !== FLOW || !S || S.mod !== 1) return; requestAnimationFrame(pas); phase1 += .06; const v = m1Local || (S.m1 && S.m1.vals); if (!v) return;
+      if (flow !== FLOW || !S || S.mod !== 1) return; requestAnimationFrame(pas); phase1 += .06;
+      if (S.role === 'AN' && m1Cible && m1Local) for (const k of ['x', 'y', 'z', 'f', 'a']) { let dv = m1Cible[k] - m1Local[k]; if (k === 'x' || k === 'y' || k === 'z') dv = ((dv % 360) + 540) % 360 - 180; m1Local[k] = Math.abs(dv) < .05 ? m1Cible[k] : m1Local[k] + dv * .22; }
+      const v = m1Local || (S.m1 && S.m1.vals); if (!v) return;
       const oc = $('oct'); if (oc) { const c = oc.getContext('2d'), w = oc.width, h = oc.height; c.clearRect(0, 0, w, h); const P = OCT_V.map(p => { const r = rot(p, v.x, v.y, v.z), k = 120 / (4.1 - r[2]); return [w / 2 + r[0] * k, h / 2 - r[1] * k, r[2]]; }); OCT_F.map(f => ({ f, z: (P[f[0]][2] + P[f[1]][2] + P[f[2]][2]) / 3 })).sort((a, b) => a.z - b.z).forEach(({ f }) => { c.beginPath(); c.moveTo(P[f[0]][0], P[f[0]][1]); c.lineTo(P[f[1]][0], P[f[1]][1]); c.lineTo(P[f[2]][0], P[f[2]][1]); c.closePath(); c.fillStyle = f[3] ? 'rgba(143,240,168,.28)' : 'rgba(4,24,10,.75)'; c.strokeStyle = f[3] ? '#8ff0a8' : 'rgba(143,240,168,.4)'; c.lineWidth = f[3] ? 1.6 : 1; c.fill(); c.stroke(); }); c.strokeStyle = 'rgba(143,240,168,.25)'; c.beginPath(); c.arc(w / 2, h / 2, 62, 0, Math.PI * 2); c.stroke(); }
       const os = $('osc'); if (os) { const c = os.getContext('2d'), w = os.width, h = os.height; c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(143,240,168,.15)'; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); c.strokeStyle = '#8ff0a8'; c.lineWidth = 1.6; c.beginPath(); for (let x = 0; x <= w; x += 2) { const y = h / 2 + Math.sin(x / w * Math.PI * 2 * v.f / 10 + phase1) * v.a / 100 * h * .42; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
     };
