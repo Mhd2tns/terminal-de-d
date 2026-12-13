@@ -19,7 +19,7 @@ window.P4MIX = {
   sons: {
     ambiance:   { fichier: 'war_ambience.mp3', type: 'musique', boucle: true, flux: true, volume: 0.40, correction: -4.5, lufs: -11.5, duree: 1761.6 },   // OST de guerre (29 min, lue en flux)
     ping:       { fichier: 'radar_ping.mp3', type: 'effet', volume: 0.35, correction: +6.0, intervalle: 900, max: 1 },
-    appel:      { fichier: 'incoming_call.mp3', type: 'effet', volume: 0.55, correction: +5.0, lufs: -21.0, ducking: 0.5, max: 1, intervalle: 2000, coupure: 3.5 },   // alerte d'intervention
+    appel:      { fichier: 'incoming_call.mp3', type: 'effet', volume: 0.55, correction: +5.0, lufs: -21.0, ducking: 0.5, max: 1, intervalle: 2000, coupure: 3.5 },   // alerte d'intervention (2,3 s)
     prioritaire:{ fichier: 'priority_call.mp3', type: 'effet', volume: 0.55, correction: -4.6, lufs: -11.4, ducking: 0.5, max: 1, intervalle: 2000, coupure: 4 },   // imprévu (2,1 s)
     envoi:      { fichier: 'dispatch.mp3', type: 'effet', volume: 0.5, correction: +1.7, lufs: -17.7, max: 1, intervalle: 300 },
     impactLeger:{ fichier: 'impact_light.mp3', type: 'effet', volume: 0.35, correction: +4.5, lufs: -20.5, intervalle: 400, max: 2 },
