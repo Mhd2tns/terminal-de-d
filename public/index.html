@@ -1536,7 +1536,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
   const front=w=>{w.style.zIndex=++zTop;document.querySelectorAll('.win').forEach(x=>x.classList.toggle('on',x===w))};
   const openWin=i=>{if(open[i]){front(open[i]);return}
     const f=DOC(i);if(!f)return;
-    if(f.decret&&!f.lock){markSeen(i);renderList();openDecret(f);return}   // décret royal : présentation dédiéemarkSeen(i);renderList();const w=document.createElement('div');w.className='win';w.setAttribute('role','dialog');w.setAttribute('aria-label',f.n);
+    if(f.decret&&!f.lock){markSeen(i);renderList();openDecret(f);return}markSeen(i);renderList();const w=document.createElement('div');w.className='win';w.setAttribute('role','dialog');w.setAttribute('aria-label',f.n);
     const k=nOpen++%5;w.style.setProperty('--ox',(k*28)+'px');w.style.setProperty('--oy',(k*26)+'px');
     w.innerHTML=`<div class="wbar"><span class="wt">${esc(f.n)} — terminal de D.</span><span class="wcap"><i aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></i><button type="button" class="d1" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></span></div><div class="wbody doc"></div>`;
     (f.lock?renderLock:renderBody)(f,w.querySelector('.wbody'));$('wins').appendChild(w);open[i]=w;front(w);kick();
