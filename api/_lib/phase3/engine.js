@@ -35,7 +35,7 @@
       // fin de combat : nombre fixe de bulles PAR SALVE, réparties tout au long de la salve
       // (phase IV = contrôle de 40 à 20 %, phase V = de 20 à 0 %) ; 0 = utiliser parPhase
       parSalve: [0, 0, 0, 2, 3],
-      pv: 15,                // points d'intégrité rendus (plafond : pv maximum)
+      pv: 30,                // points d'intégrité rendus (plafond : pv maximum)
       vie: 7,                // s avant disparition
       rayon: 11,             // rayon de la bulle
       distanceMin: 90,       // distance minimale au joueur à l'apparition (il faut aller la chercher)
