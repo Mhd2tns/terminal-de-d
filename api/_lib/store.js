@@ -47,8 +47,19 @@ const pipe = async cmds => {
   return j.map(e => { if (e.error) throw new Error(e.error); return e.result; });
 };
 
+// accès en lecture/écriture à un espace précis (registre des matricules de test depuis la gestion de production)
+const espace = ns => {
+  const kk = x => ns + x;
+  return {
+    get: async x => (persistent ? redis('GET', kk(x)) : local.get(ns + x)),
+    set: (x, v) => (persistent ? redis('SET', kk(x), v) : local.set(ns + x, v)),
+    list: x => (persistent ? redis('LRANGE', kk(x), 0, -1) : local.lrange(ns + x)),
+  };
+};
+
 module.exports = {
   persistent,
+  espace,
   pipe,
   test: !!NS,
   // compteur d'essais sur une fenêtre de temps (global si Redis est branché)

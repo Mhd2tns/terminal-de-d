@@ -20,7 +20,7 @@ const check = digits => {
   return String.fromCharCode(65 + h[0] % 26, 65 + h[1] % 26);
 };
 const makeMat = () => { const d = String(crypto.randomInt(0, 1e6)).padStart(6, '0'); return 'D-' + d + check(d); };
-const matFormat = m => { const x = /^D-?(\d{6})([A-Z]{2})$/.exec(String(m || '').toUpperCase().replace(/\s/g, '')); return x ? 'D-' + x[1] + x[2] : null; };
+const matFormat = m => { const x = /^([DN])-?(\d{6})([A-Z]{2})$/.exec(String(m || '').toUpperCase().replace(/\s/g, '')); return x ? x[1] + '-' + x[2] + x[3] : null; };
 const matSigned = m => { const f = matFormat(m); return !!f && check(f.slice(2, 8)) === f.slice(8); };
 
 const issue = async b => {
