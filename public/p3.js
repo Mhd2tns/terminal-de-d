@@ -67,6 +67,18 @@ button{font-family:inherit}
 @keyframes p3shake{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% - 5px),calc(-50% + 2px))}40%{transform:translate(calc(-50% + 4px),calc(-50% - 2px))}60%{transform:translate(calc(-50% - 3px),-50%)}80%{transform:translate(calc(-50% + 2px),calc(-50% + 1px))}}
 .p3cmd .big{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:14px;background:rgba(20,0,0,.55);pointer-events:none}
 .p3cmd .big b{font:400 clamp(48px,8vw,120px)/.9 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.04em;color:#ff3b2e;text-shadow:0 0 30px rgba(255,40,30,.6),3px 0 rgba(0,255,200,.25),-3px 0 rgba(255,0,80,.35)}
+.ac{position:relative;display:inline-block}.ac::before{content:"";position:absolute;left:44%;top:-.2em;width:.09em;height:.21em;background:currentColor;border-radius:1px}.ac-g::before{transform:rotate(-50deg)}.ac-a::before{left:50%;transform:rotate(50deg)}
+.p3rap{z-index:9300;width:min(900px,92vw);height:auto;max-height:86vh;opacity:0;transition:opacity .5s}
+.p3rap.on{opacity:1}
+.p3rap pre{overflow:auto;white-space:pre;word-break:normal;font-size:clamp(10.5px,1.25vw,13px);line-height:1.6;padding:16px 20px 18px;background:#020403 repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.p3rap pre .h{color:#bfe8cc}.p3rap pre .m{color:#4f8f66}.p3rap pre .w{color:#ffd54a}
+.p3rap pre .o{color:#eafff0;font-weight:700;text-shadow:0 0 10px rgba(143,240,176,.55)}
+.p3rap.pic pre .o{animation:p3pic 1.1s steps(2) 1}@keyframes p3pic{0%{opacity:0}30%{opacity:1}45%{opacity:.35}60%,100%{opacity:1}}
+.p3rap pre .c{color:#ff2d22;font-weight:700;text-shadow:0 0 8px rgba(255,40,30,.5)}
+.p3rap .cont{all:unset;cursor:pointer;display:inline-block;margin-top:14px;font:600 12.5px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#8ff0b0;padding:4px 6px}
+.p3rap .cont:hover,.p3rap .cont:focus-visible{background:#8ff0b0;color:#02140a}
+.p3rap .pg b{font-weight:400;min-width:44px;text-align:right}
+.p3cmd .big.ok{background:rgba(0,14,6,.62)}.p3cmd .big.ok b{color:#8ff0b0;text-shadow:0 0 30px rgba(80,230,130,.6),3px 0 rgba(0,255,200,.2),-3px 0 rgba(255,255,255,.12);font-size:clamp(40px,6.4vw,96px)}
 .p3cmd .big small{font:600 clamp(14px,1.6vw,22px) "IBM Plex Mono",monospace;letter-spacing:.3em;color:#ffb3a8}
 .p3cmd .act{position:absolute;left:50%;bottom:64px;transform:translateX(-50%)}
 .p3btn{all:unset;cursor:pointer;box-sizing:border-box;padding:14px 26px;border-radius:5px;font:400 22px/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.07em;color:#010302;background:linear-gradient(180deg,#8ff0b0,#3faa6a);box-shadow:0 0 26px rgba(80,220,120,.35);text-align:center}
@@ -346,7 +358,8 @@ button{font-family:inherit}
     if (AUD.musicNom === n && (AUD.music || !n)) { if (AUD.music && AUD.music.niv !== niveau) { AUD.music.niv = niveau; AUD.music.g.gain.setTargetAtTime(AUD.music.cible * niveau, c.currentTime, ms / 3000); } return; }
     if (croise) return enchainer(n, ms, niveau);
     const old = AUD.music; AUD.music = null; AUD.musicNom = n;
-    const sortie = old ? Math.min(ms, 900) : 0;
+    // fondu de sortie : réglage propre à la musique sortante s'il existe (mixage.js), sinon comportement habituel
+    const sortie = old ? (old.sortie ?? Math.min(ms, 900)) : 0;
     if (old) { old.g.gain.cancelScheduledValues(c.currentTime); old.g.gain.setValueAtTime(old.g.gain.value, c.currentTime); old.g.gain.linearRampToValueAtTime(0, c.currentTime + sortie / 1000); try { old.src.stop(c.currentTime + sortie / 1000 + 0.02); } catch (_) {} }
     const S = reglage(n); if (!n || !S || !S.fichier) return;
     const jeton = (AUD.jetonMusique = (AUD.jetonMusique || 0) + 1);
@@ -355,9 +368,12 @@ button{font-family:inherit}
       const src = c.createBufferSource(); src.buffer = buf; src.loop = S.boucle !== false;
       const g = c.createGain(); g.gain.value = 0; src.connect(g).connect(AUD.busM);
       const cible = (S.volume ?? 1) * dB(correction(n));
-      const m = AUD.music = { src, g, cible, niv: niveau };
+      const m = AUD.music = { src, g, cible, niv: niveau, sortie: S.fonduSortie != null ? S.fonduSortie * 1000 : undefined };
       src.onended = () => { if (AUD.music === m) AUD.music = null; };
-      src.start(); g.gain.setTargetAtTime(cible * niveau, c.currentTime, Math.max(0.01, ms / 3000));
+      const entree = S.fonduEntree != null ? S.fonduEntree * 1000 : ms;   // fondu d'entrée propre à la musique (mixage.js)
+      src.start();
+      if (S.fonduEntree != null) { g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(cible * niveau, c.currentTime + entree / 1000); }   // montée progressive, sans attaque
+      else g.gain.setTargetAtTime(cible * niveau, c.currentTime, Math.max(0.01, entree / 3000));
     });
   };
   const enchainer = (n, ms, niveau) => {
@@ -380,7 +396,7 @@ button{font-family:inherit}
       const src = c.createBufferSource(); src.buffer = buf; src.loop = S.boucle !== false;
       const g = c.createGain(); g.gain.setValueAtTime(0, t2); src.connect(g).connect(AUD.busM);
       const cible = (S.volume ?? 1) * dB(correction(n));
-      const m = AUD.music = { src, g, cible, niv: niveau };
+      const m = AUD.music = { src, g, cible, niv: niveau, sortie: S.fonduSortie != null ? S.fonduSortie * 1000 : undefined };
       src.onended = () => { if (AUD.music === m) AUD.music = null; };
       src.start(t2); g.gain.linearRampToValueAtTime(cible * niveau, t2 + reste);
     });
@@ -1317,6 +1333,116 @@ button{font-family:inherit}
     } finally { if (boot) boot.stop(400); fermerCmd(); }
     return true;
   };
+  /* ======================= PHASE V : SUCCESSION_PROTOCOL.exe ======================= */
+  // Même fenêtre CMD et même canal de communication que les protocoles ANCRAGE / liaison tactique.
+  // Les lignes et le dialogue viennent du serveur (après validation de la commande souveraine).
+  const ACC = { 'É': ['E', 'a'], 'È': ['E', 'g'], 'Ê': ['E', 'c'], 'À': ['A', 'g'] };
+  const capAcc = t => esc(t).replace(/[ÉÈÊÀ]/g, c => `<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // American Captain n'a pas de lettres accentuées
+  // rapport d'analyse des signatures (contenu fourni par le serveur après validation) : fenêtre système sobre,
+  // mêmes composants que la console ; la révélation tient au contenu et au rythme
+  // sons de la Phase IV (fichiers fournis) utilisables dans la conclusion
+  const sonP4 = (n, v) => { try { if (!MIX.sons['p4_' + n] && window.P4MIX) window.DAUDIO.enregistrer('p4_', 'audio/phase4/', window.P4MIX.sons); son('p4_' + n, v); } catch (_) {} };
+  const revelation = R => new Promise(fin => {
+    const L = couche(); const w = el('div', 'p3l p3cmd p3rap cine');
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', "Rapport d'analyse des signatures");
+    w.innerHTML = `<div class="tb"><b>${esc(R.titre)}</b><span>LATVERIA_OS</span></div><pre aria-live="polite"></pre><div class="pg"><span>ANALYSE</span><i><em></em></i><b>0 %</b></div>`;
+    L.root.appendChild(w); CANAUX.add(L.host);
+    const pre = w.querySelector('pre'), barre = w.querySelector('.pg em'), pct = w.querySelector('.pg b');
+    const prog = v => { barre.style.width = v + '%'; pct.textContent = Math.round(v) + ' %'; };
+    const P = (n, c) => String(c).padEnd(n, ' ');
+    const lab = t => P(26, t + ' ' + '.'.repeat(Math.max(2, 24 - t.length)));
+    const ligne = (t, cls) => { const d = el('span', 'rl' + (cls ? ' ' + cls : '')); pre.append(d, '\n'); return d; };
+    const tape = async (d, t, v) => { if (reduce) { d.textContent = t; return; } for (let k = 0; k < t.length; k += 2) { d.textContent = t.slice(0, k + 2); await wait(v || 14); } };
+    const vide = () => pre.append('\n');
+    (async () => {
+      requestAnimationFrame(() => w.classList.add('on')); await wait(reduce ? 100 : 700);
+      for (const t of R.entete) { await tape(ligne('', 'h'), t); await wait(reduce ? 0 : 250); }
+      ligne('', 'm').textContent = '─'.repeat(84); vide(); prog(8);
+      ligne('', 'm').textContent = P(26, '') + P(24, R.colonnes[0]) + R.colonnes[1];
+      await wait(reduce ? 100 : 700);
+      // 1. identités actuelles
+      for (const [k, a, b] of R.identites) { await tape(ligne(''), lab(k) + P(24, a) + b); son('interface', 0.35); await wait(reduce ? 80 : 1100); }
+      prog(30); vide(); await wait(reduce ? 100 : 900);
+      // 2. analyses biologiques et arcaniques
+      for (const [k, a, b] of R.analyses) {
+        const corr = /^\s/.test(k); const d = ligne('', corr ? 'w' : '');
+        await tape(d, corr ? P(26, '  ' + k.trim() + ' ' + '.'.repeat(Math.max(2, 22 - k.trim().length))) + a : lab(k) + P(24, a) + b);
+        son('interface', 0.35); await wait(reduce ? 80 : corr ? 1500 : 1100);
+      }
+      prog(62); vide(); await wait(reduce ? 100 : 1200);
+      // 3. recherche de l'identité d'origine : attente, puis les deux résultats au même instant
+      const att = ligne(''); att.textContent = R.attente;
+      for (let k = 0; k < (reduce ? 1 : 6); k++) { att.textContent += ' .'; prog(62 + k * 4); await wait(650); }
+      att.textContent += '  TERMINÉ'; await wait(reduce ? 100 : 900); vide();
+      const os = R.origines.map(() => ligne('', 'o'));
+      os.forEach((d, i) => { d.textContent = '  ' + P(6, R.origines[i][0]) + '—  ' + R.origines[i][1]; });
+      w.classList.add('pic'); son('glitch', 0.4); sonP4('impactLourd', 0.8); prog(100);
+      // la musique de révélation remplace l'ambiance le temps de la révélation, puis l'ambiance revient en fondu
+      musique('revelation', 1500, 1, true);
+      const S5 = reglage('revelation'), dr = S5 && S5.duree ? S5.duree : 10;
+      setTimeout(() => { if (AUD.musicNom === 'revelation') musique('ambiance', 3000, 1, true); }, Math.max(2000, (dr - 2) * 1000));
+      await wait(reduce ? 200 : 3200);
+      vide();
+      for (const t of R.conclusion) { await tape(ligne('', 'h'), t, 18); await wait(reduce ? 80 : 700); }
+      await wait(reduce ? 100 : 1200); vide();
+      ligne('', 'c').textContent = R.critique; son('warning'); await wait(reduce ? 100 : 2200);
+      const b = el('button', 'cont'); b.type = 'button'; b.textContent = '[ CONTINUER ]'; pre.append(b); b.focus({ preventScroll: true });
+      await new Promise(r => { b.onclick = () => { b.onclick = null; b.disabled = true; r(); }; });
+      w.classList.remove('on'); await wait(reduce ? 50 : 500); L.host.remove(); CANAUX.delete(L.host); fin();
+    })();
+  });
+  const succession = async S => {
+    charger('ambiance'); charger('revelation'); charger('ascension');   // préchargement des musiques de la conclusion
+    if (CMD) fermerCmd();
+    const w = ouvrirCmd().w;
+    w.setAttribute('aria-label', 'SUCCESSION_PROTOCOL.exe');
+    w.querySelector('.tb b').nextSibling.textContent = ' — PROTOCOLE SUCCESSION';
+    w.querySelector('.pg span').textContent = 'SUCCESSION';
+    progres(0); musique('', 1200);
+    const CL = { ok: 'g', w: 'w', e: 'e', c: 'c' };
+    await Promise.race([charger('boot'), wait(1500)]);
+    let boot = son('boot', { fondu: 0.15 });
+    try {
+      // avalanche de lignes système : les lignes importantes réparties dans le flot
+      const L = S.cmd || [], total = 180; let ui = 0;
+      for (let n = 0; n < total; n++) {
+        const imp = ui < L.length && n >= Math.floor(ui * (total - 4) / L.length);
+        if (imp) { const [c, t] = L[ui++]; ligne(t, CL[c] || ''); } else ligne(deco(), Math.random() < .25 ? 'm' : '');
+        progres(Math.min(88, (n + 1) / total * 88));
+        if (n % 4 === 0) await wait(reduce ? 30 : 190);
+      }
+      while (ui < L.length) { const [c, t] = L[ui++]; ligne(t, CL[c] || ''); }
+      await wait(900);
+      // analyse des signatures souveraines : le défilement ralentit, l'anomalie apparaît ;
+      // la musique d'ambiance entre ici et accompagne l'analyse, le rapport puis tout le dialogue, sans redémarrer
+      musique('ambiance');
+      for (const [c, t] of S.analyse || []) { ligne(t, CL[c] || ''); if (c === 'w') { son('warning'); secoue(); } await wait(reduce ? 120 : c === 'w' ? 1500 : 1050); }
+      if (boot) { boot.stop(900); boot = null; }
+      if (S.revelation) await revelation(S.revelation);
+      // brève interruption rouge : Nass tente une dernière fois d'intervenir
+      son('warning'); son('alarm'); rouge(true); w.classList.add('rouge'); glitchSon('moyen', ['cmd', 'fond']); secoue();
+      ligne('[CRITICAL] TRANSFER INTERRUPTED — FOREIGN SIGNATURE EARTH-001', 'c');
+      ligne('[WARNING] Unauthorised channel opened by previous authority', 'w');
+      await wait(1400);
+      // l'alarme s'arrête à l'ouverture du canal ; la musique de révélation continue jusqu'à la fin de l'échange
+      try { await canal(S.dialogue || [], { titre: 'CANAL DE COMMUNICATION — DERNIÈRE INTERVENTION', z: 9400, onOuvert: () => { arreterSon('alarm', 40); } }); }
+      finally { arreterSon('alarm', 40); musique(''); }
+      // les perturbations rouges s'effacent, l'exécution reprend
+      rouge(false); w.classList.remove('rouge');
+      await wait(1600);
+      ligne('[SYS] Foreign connection terminated. Resuming execution...', '');
+      for (const [c, t] of S.fin || []) { await wait(reduce ? 80 : 650); ligne(t, CL[c] || ''); progres(Math.min(100, (CMD ? parseFloat(CMD.pg.style.width) : 88) + 4)); }
+      progres(100); await wait(700);
+      const big = el('div', 'big ok', `<b>${capAcc(String(S.transfert || '').toUpperCase())}</b>`); w.appendChild(big); son('phase_complete');
+      await wait(3600);
+      if (!reduce) { w.style.transition = 'transform .32s ease-in,filter .32s,opacity .32s .2s'; w.style.transform = 'translate(-50%,-50%) scaleY(.004)'; w.style.filter = 'brightness(3)'; w.style.opacity = '0'; CMD.dim.style.transition = 'opacity .5s'; CMD.dim.style.opacity = '0'; await wait(600); }
+    } finally {
+      if (boot) boot.stop(400); fermerCmd(); arreterBoucles();
+      document.documentElement.classList.remove('p3-rouge', 'p3-vert');
+      if (AMB.gyro) { AMB.gyro.remove(); AMB.halo.remove(); AMB.gyro = AMB.halo = null; } clearInterval(AMB.timer); AMB.timer = 0;
+    }
+  };
+
   // gestionnaire audio central, partagé avec la Phase IV (une seule musique à la fois pour tout le site)
   window.DAUDIO = {
     son, musique, arreterSon, etouffer, ducker, charger, reveil,
@@ -1421,6 +1547,6 @@ button{font-family:inherit}
   }
   // diagnostic (console) : état du mixage en cours
   const audioEtat = () => ({ contexte: AUD.ctx && AUD.ctx.state, musique: AUD.musicNom, joue: !!AUD.music, etouffe: !!AUD.etouffe, niveauMusique: AUD.music && AUD.music.niv, enCours: { ...AUD.actifs }, charges: Object.keys(AUD.pret), reglages: { ...AUD.v } });
-  window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat, programmeTactique };
+  window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat, programmeTactique, succession, ecrire: (cible, texte) => ecrire(cible, texte, () => {}, {}, true) };
   if (window.P3_ATTENTE) { const v = window.P3_ATTENTE; window.P3_ATTENTE = null; reprendre(v); }
 })();

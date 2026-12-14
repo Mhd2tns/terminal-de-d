@@ -15,5 +15,6 @@ module.exports = async (req, res) => {
   const st = await P3S.charger(b);
   P3S.finaliser(b, st);
   if (b.fr.includes('III')) { const s4 = await P4S.charger(b); if (s4.dc && !b.fr.includes('IV')) E.debloquer(b, 'IV', null); if (b.fr.includes('IV') && !b.ar.includes('tfinale')) b.ar.push('tfinale'); }   // décryptage coopératif terminé : fragment IV et transmission finale rétablis
+  { const P5 = require('./_lib/phase5'); if (!b.p5v && P5.eligible(b) && await P5.ouvert()) b.p5v = 1; }   // Phase V : ouverture (date ou activation manuelle)
   send(res, 200, { ok: true, parts: S.parts, decoys: S.decoys, ...E.view(b), badge: B.seal(b) });
 };

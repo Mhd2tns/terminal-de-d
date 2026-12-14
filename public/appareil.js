@@ -104,7 +104,7 @@ canvas.nz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .code.sel{cursor:text}input.f{cursor:text!important}input[type=range]{cursor:pointer}
 button *,.dlg *,.oct *{cursor:inherit!important}
 .stat{display:flex;gap:12px;align-items:center;font-size:.72em;letter-spacing:.16em;flex-wrap:wrap;min-height:18px}.stat .r{padding:0 6px;border:1px solid currentColor}.stat .ko{color:#e3c47e}.stat .mods{display:flex;gap:4px;margin-left:auto}.stat .mods i{font-style:normal;padding:0 5px;border:1px solid rgba(143,240,168,.35);opacity:.55}.stat .mods i.on{opacity:1;background:rgba(143,240,168,.12)}.stat .mods i.ok{opacity:1;color:#06140a;background:#8ff0a8}
-.zone{position:relative;min-height:0;overflow:auto;scrollbar-width:thin}
+.zone{position:relative;min-height:0;overflow:hidden}   /* jamais de défilement : le contenu est mis à l'échelle de l'écran (ajuster) */
 .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 14px;border:1px solid #8ff0a8;color:#c9f7d6;font-size:.8em;letter-spacing:.16em;background:rgba(143,240,168,.08);text-shadow:0 0 6px rgba(110,240,150,.5)}
 .btn:hover,.btn:focus-visible{background:rgba(143,240,168,.2)}.btn[disabled]{opacity:.35;cursor:not-allowed}.btn.pl{background:rgba(143,240,168,.22)}.btn.pt{padding:3px 8px;font-size:.68em}
 input.f{all:unset;box-sizing:border-box;border:1px solid rgba(143,240,168,.55);background:rgba(0,20,8,.6);padding:7px 10px;font:inherit;color:#d6ffe0;letter-spacing:.2em;text-transform:uppercase;caret-color:#8ff0a8;width:100%}
@@ -176,7 +176,27 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
 .ovl{position:absolute;inset:0;z-index:6;display:grid;place-items:center;text-align:center;background:rgba(1,10,4,.9);gap:8px;align-content:center}
 .latv{display:grid;place-items:center;height:100%;min-height:0}.latv svg{height:100%;max-height:330px;width:auto;max-width:90%;filter:drop-shadow(0 0 12px rgba(143,240,168,.6));animation:lv 6s ease-in-out infinite}@keyframes lv{50%{filter:drop-shadow(0 0 22px rgba(143,240,168,.9))}}
 .latv .ring{animation:rot 90s linear infinite;transform-origin:110px 110px}
-@media(max-width:760px){.duo,.m1{grid-template-columns:1fr}.cib{grid-template-columns:repeat(3,1fr)}.gch small{display:none}}
+/* Phase V — protocole SUCCESSION */
+.p5t{font-size:1.5em;letter-spacing:.26em;color:#d6ffe0;text-shadow:0 0 14px #8ff0a8;margin:0}
+.p5i p{margin:0;font-size:.82em;letter-spacing:.14em;opacity:.85;line-height:1.7}
+.mx{border-collapse:separate;border-spacing:4px;margin:10px auto;font-variant-numeric:tabular-nums}
+.mx th{font-size:.7em;letter-spacing:.18em;font-weight:400;opacity:.75;padding:2px 6px}
+.mx th.cn{text-align:right;padding-right:10px;font-size:.78em;opacity:.9}
+.mx .cn.frg{text-align:left;padding:2px 6px 2px 0;font-size:.78em;letter-spacing:.18em;font-weight:400;opacity:.9;white-space:nowrap}.mx td.cn.frg span{display:inline-flex;align-items:center;gap:6px}.mx td.cn.frg span::before{content:"";width:1.6em;border-top:1px dotted currentColor;opacity:.6}.mx th.cn.frg{padding-left:calc(1.6em + 6px)}
+.mx td{padding:0}.mx button{all:unset;cursor:pointer;display:block;min-width:3.6em;text-align:center;padding:7px 8px;border:1px solid rgba(143,240,168,.35);background:rgba(0,16,6,.55);font-size:1.05em;letter-spacing:.16em;transition:background .15s,box-shadow .15s}
+.mx button:hover{background:rgba(143,240,168,.12)}.mx button:focus-visible{outline:1px dashed #c9f7d6;outline-offset:2px}
+.mx button.pick{background:rgba(143,240,168,.2);border-color:#8ff0a8;box-shadow:0 0 10px rgba(143,240,168,.35) inset;color:#eafff0}
+.p5ph{margin:6px 0 10px;text-align:center}.p5ph p{margin:2px 0;font-size:.86em;letter-spacing:.12em;font-style:italic;color:#c9f7d6}
+.p5f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;max-width:560px;margin:0 auto}
+.p5f label{grid-column:1/-1;font-size:.7em;letter-spacing:.24em;opacity:.8}
+.p5l{font-size:.86em;letter-spacing:.1em;line-height:1.9;min-height:8em}.p5l .w{color:#ffd54a}
+.p5fin{display:grid;justify-items:center;gap:6px;text-align:center}.p5fin b{letter-spacing:.28em;color:#d6ffe0;text-shadow:0 0 12px #8ff0a8}.p5fin small{letter-spacing:.3em;opacity:.75}
+.latv.fond svg{transition:opacity 2.2s ease,filter 2.2s}.latv.fond.out svg{opacity:0;filter:blur(3px)}
+@media(max-width:760px){.mx button{min-width:0;padding:6px 4px;font-size:.92em;letter-spacing:.04em}.mx{border-spacing:2px}.mx th.cn{padding-right:4px}.mx .cn.frg{letter-spacing:.06em}.mx td.cn.frg span::before{width:.7em}.mx th.cn.frg{padding-left:calc(.7em + 6px)}}
+@media(max-height:560px) and (min-width:700px){.p5g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.p5g>.mx{grid-column:1;grid-row:1}.p5g>.p5b{grid-column:2;grid-row:1}.mx button{min-width:0;padding:5px 4px;letter-spacing:.04em}.mx{border-spacing:2px}.mx th.cn{padding-right:4px}.mx .cn.frg{letter-spacing:.04em}.mx td.cn.frg span::before{width:.6em}.mx th.cn.frg{padding-left:calc(.6em + 6px)}.p5g .mx{margin:4px 0}.p5i{line-height:1.3}.p5i p{display:inline;margin:0 .35em}.p5ph p{margin:0;line-height:1.35}.p5f{gap:4px 8px}.p5i p{line-height:1.35}.p5t{font-size:1.2em}}
+@media(max-width:760px){.duo{grid-template-columns:1fr}.m1{grid-template-columns:1fr 1fr;gap:6px}.dials{gap:3px}.dial .db button{width:16px}.sl3 label{grid-template-columns:3.6em 1fr 3.4em;gap:4px}}
+.zone.col{display:flex;flex-direction:column}.zone.col>.field{flex:1;min-height:150px;height:auto}
+@media(max-width:760px){.cib{grid-template-columns:repeat(3,1fr)}.gch small{display:none}}
 
 @media(max-width:760px){.dev{grid-template-columns:18px minmax(0,1fr) 18px;padding:0 6px}.rail>*{display:none}.scr{grid-template-columns:0 minmax(0,1fr) 0;gap:0 6px}.sl,.sr,.seal{display:none}.fk i:nth-child(n+3){display:none}.handle{width:60%}}
 @media(max-height:560px){.dev{grid-template-rows:18px minmax(0,1fr) 44px}.handle{display:none}.scr{grid-template-rows:30px minmax(0,1fr) 30px}}
@@ -219,6 +239,25 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     $('sl').innerHTML = [...Array(9)].map(() => `<span>${RUNES[Math.floor(Math.random() * RUNES.length)]}</span>`).join('');
     $('pwr').onclick = fermer;
     root.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && window.DAUDIO) window.DAUDIO.son('interface'); });
+    // écran de taille fixe : le contenu central est réduit proportionnellement s'il dépasse (aucun défilement)
+    const m = $('main'), plan = () => { if (!AJ) AJ = requestAnimationFrame(() => { AJ = 0; ajuster(); }); };
+    new MutationObserver(plan).observe(m, { childList: true, subtree: true, characterData: true });
+    new ResizeObserver(plan).observe(m);
+  };
+  let AJ = 0;
+  const ajuster = () => {
+    const m = $('main'); if (!m) return;
+    for (const el of m.children) {
+      if (el.matches('.stat,.tophd,.chat') || !el.clientHeight) continue;
+      // mesure à taille réelle puis réduction itérative (même image : aucun clignotement)
+      let k = 1; el.style.zoom = '';
+      for (let i = 0; i < 5; i++) {
+        const r = Math.min(el.clientHeight / Math.max(1, el.scrollHeight), el.clientWidth / Math.max(1, el.scrollWidth));
+        if (r >= .998) break;
+        k = Math.max(.55, k * r * .99); el.style.zoom = k.toFixed(3);
+        if (k <= .55) break;
+      }
+    }
   };
 
   /* ---------- instrumentation : petites lectures qui vivent sans gêner le contenu ---------- */
@@ -346,7 +385,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     vider(); statut('SYNCHRONISATION'); son('synchro'); CODEC.actif = true;
     const z = el('div', 'centre cine', `<div class="big">SYNCHRONISATION DES SIGNATURES...</div><canvas class="hs" id="hs" width="96" height="30"></canvas><div class="pbar"><i id="hp"></i></div><div id="hl" class="ok3"></div>`);
     main().append(el('div'), z, el('div')); const cv = $('hs'), c = cv.getContext('2d');
-    const sprite = (ox, oy, miroir) => { c.fillStyle = '#8ff0a8'; MAIN_D.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') c.fillRect(miroir ? ox - x : ox + x, oy + y, 1, 1); })); };
+    const sprite = (ox, oy, inv) => { c.fillStyle = "#8ff0a8"; MAIN_D.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") c.fillRect(inv ? ox - x : ox + x, oy + y, 1, 1); })); };
     const t0 = performance.now(), D = reduit() ? 1500 : 5000;
     const etapes = ['VÉRIFICATION DES SIGNATURES', 'AUTHENTIFICATION MUTUELLE', 'SYNCHRONISATION DU CANAL', 'LIAISON ÉTABLIE'];
     let k = 0;
@@ -438,7 +477,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
 
   // construction de l'écran du module (une fois par changement d'étape)
   const construire = (s, flow) => {
-    const z = $('zone'); z.replaceChildren(); z.classList.remove('gele'); const op = s.role === 'OP';
+    const z = $('zone'); z.replaceChildren(); z.classList.remove('gele', 'col'); const op = s.role === 'OP';
     if (s.verrou) {                                                     // délai dépassé : appareil verrouillé sur les deux écrans
       z.append(el('div', 'interf'), el('div', 'centre cine', `<div class="big verr">ACCÈS INTERROMPU</div><p class="verr" style="margin:0;letter-spacing:.18em">DÉLAI DE DÉCRYPTAGE DÉPASSÉ</p><p class="verr" style="margin:0;letter-spacing:.18em">VERROUILLAGE DU NOYAU</p>
 <p style="max-width:520px;font-size:.8em;line-height:1.6;opacity:.85">La liaison est conservée. Une nouvelle tentative reprend au premier module, avec de nouveaux paramètres et un nouveau délai de 120 secondes.</p>
@@ -475,10 +514,10 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
       f.innerHTML = `<div class="junk" aria-hidden="true">${'0x4A9F :: SCEAU ACTIF :: LECTURE REFUSÉE\n0x4AA0 :: 7F 9C E2 10 04 8B [DISSONANCE]\n0x4AA1 :: NOEUD RUNIQUE // ACCÈS REFUSÉ\n0x4AA2 :: 00 FF 3A 91 C4 [VOILE ACTIF] 88 2D\n0x4AA3 :: SIGNATURES MASQUÉES\n0x4AA4 :: A9 11 4E 7C [SOMME RUNIQUE REQUISE]\n'.repeat(3)}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="rl"></svg>` +
         s.m2.runes.map((r, i) => `<button class="rn" type="button" data-i="${i}" style="left:${r.x}%;top:${r.y}%" aria-label="Rune ${r.g}">${r.g}${op ? '' : `<small>${r.o}</small>`}</button>`).join('') + (op ? '' : '<div class="veil"></div><div class="lens"></div>');
       z.append(el('div', 'cine', `<div class="stat" style="margin-bottom:6px"><span>${op ? 'ACTIVEZ LES RUNES DANS L’ORDRE DICTÉ PAR L’ANALYSTE' : 'LENTILLE D’ANALYSE ARCANIQUE — DÉPLACEZ-LA POUR RÉVÉLER L’ORDRE (I → V). CLIQUEZ UNE RUNE POUR LA TRANSMETTRE.'}</span><span id="rp" style="margin-left:auto"></span></div>`), f);
-      f.style.height = 'calc(100% - 30px)';
+      z.classList.add('col');
       if (op) f.onclick = e => { const b = e.target.closest('.rn'); if (b && !b.classList.contains('on')) { b.classList.add('on'); act('rune', { i: +b.dataset.i }); } };
       else {
-        const lentille = e => { const r = f.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; f.style.setProperty('--lx', x + 'px'); f.style.setProperty('--ly', y + 'px'); };
+        const lentille = e => { const r = f.getBoundingClientRect(), k = r.width / f.offsetWidth || 1; const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k; f.style.setProperty('--lx', x + 'px'); f.style.setProperty('--ly', y + 'px'); };
         f.onpointermove = lentille; f.onpointerdown = lentille;
         f.onclick = e => { const b = e.target.closest('.rn'); if (b) { const r = s.m2.runes[+b.dataset.i]; act('msg', { txt: `RUNE ${r.g}` }); } };
       }
@@ -648,6 +687,195 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
   const LATV = () => { const ru = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ'.repeat(2).slice(0, 30); const dots = Array.from({ length: 18 }, (_, j) => { const a = j * 20 * Math.PI / 180, rr = 104 + (j * 7) % 6; return `<circle cx="${(110 + rr * Math.sin(a)).toFixed(1)}" cy="${(110 - rr * Math.cos(a)).toFixed(1)}" r="${1.2 + (j % 3) * .9}" fill="#8ff0a8"/>`; }).join('');
     const pt = ([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#020a05"/><path d="M${x} ${y - 6}L${x + 1.6} ${y - 1.6}L${x + 6} ${y}L${x + 1.6} ${y + 1.6}L${x} ${y + 6}L${x - 1.6} ${y + 1.6}L${x - 6} ${y}L${x - 1.6} ${y - 1.6}Z" fill="#8ff0a8"/>`;
     return `<svg viewBox="-6 -6 232 232" aria-label="Symbole de Latvéria"><g fill="none" stroke="#8ff0a8" stroke-width="3" stroke-linecap="round"><g class="ring"><defs><path id="lsg" d="M110 110m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/></defs><circle cx="110" cy="110" r="96"/><circle cx="110" cy="110" r="74" stroke-width="1.2"/><text font-size="10" letter-spacing="3" fill="#8ff0a8" stroke="none"><textPath href="#lsg">${ru}</textPath></text>${dots}</g><polygon points="110,40 170.6,145 49.4,145"/>${[[110, 40], [170.6, 145], [49.4, 145]].map(pt).join('')}<polygon points="110,180 49.4,75 170.6,75"/><circle cx="110" cy="110" r="58" stroke-dasharray="3 4" stroke-width="1.2"/><circle cx="110" cy="110" r="34" fill="#020a05"/><image href="doom-head-vert.png" x="80" y="80" width="60" height="60" preserveAspectRatio="xMidYMid meet"/></g></svg>`; };
+  /* ======================= PHASE V : PROTOCOLE SUCCESSION ======================= */
+  const appel5 = async (action, extra) => {
+    let r; try { r = await T().api('p5', { action, badge: T().badge(), ...(extra || {}) }); } catch (_) { r = { st: 0 }; }
+    if (r && r.badge) T().saveBadge(r.badge);
+    return r || { st: 0 };
+  };
+  let SEQ = false;
+  // notification « NOUVELLES DONNÉES DÉTECTÉES » : préparée à la découverte de l'énigme, affichée une seule fois,
+  // 3 s après le retour complet au terminal principal (reportée si l'appareil est rouvert entre-temps)
+  const NK = 'd_p5_notif';
+  const notifEtat = () => { try { return localStorage.getItem(NK) || ''; } catch (_) { return ''; } };
+  const notifPoser = v => { try { localStorage.setItem(NK, v); } catch (_) {} };
+  let notifT = 0;
+  const notifPlanifier = () => {
+    clearTimeout(notifT); if (notifEtat() !== 'attente') return;
+    const tenter = () => { if (ouvert || SEQ || notifEtat() !== 'attente' || document.querySelector('.p5notif')) return;
+      if (document.querySelector('.egg,.cert,.alg,.dclm,.recup,.txp')) { notifT = setTimeout(tenter, 2000); return; }   // jamais en même temps qu'une autre fenêtre
+      notifAfficher(); };
+    notifT = setTimeout(tenter, 3000);
+  };
+  const notifAfficher = () => {
+    const o = document.createElement('div'); o.className = 'egg cine p5notif'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Nouvelles données détectées');
+    o.innerHTML = `<div class="bx"><h3>${capAcc('NOUVELLES DONNÉES DÉTECTÉES')}</h3><p>De nouveaux éléments sont apparus dans plusieurs fichiers du terminal.</p><div class="bt"><button type="button">ACCUSER RÉCEPTION</button></div></div>`;
+    document.body.appendChild(o); if (window.DAUDIO) window.DAUDIO.son('interface', { vol: .8 });
+    const b = o.querySelector('button'); b.focus({ preventScroll: true });
+    b.onclick = () => { notifPoser('vu'); appel5('notif'); o.remove(); };
+  };
+  setTimeout(() => { if (!ouvert) notifPlanifier(); }, 1500);   // rechargement de la page : le joueur est déjà sur le terminal
+  const cleAct = () => 'd_p5_act';
+  const p5Activation = async (E, flow) => {
+    // le symbole s'efface, les fréquences s'agitent, quelques interférences, puis les messages système
+    vider(); statut('SIGNAL ENTRANT'); main().append(el('div', 'stat cine', '<span>N/TERM-07 // SYSTÈME OPÉRATIONNEL</span>'), el('div', 'latv fond cine', LATV()), el('div'));
+    await wait(reduit() ? 200 : 1400); if (flow !== FLOW) return false;
+    CODEC.actif = true; CODEC.niveau = 2; root.querySelector('.latv').classList.add('out'); son('glitch', { vol: .55 });
+    const z = root.querySelector('.latv'); z.classList.add('err-fx'); setTimeout(() => z.classList.remove('err-fx'), 520);
+    await wait(reduit() ? 300 : 2300); if (flow !== FLOW) return false;
+    vider(); const box = el('div', 'p5l cine'); main().append(el('div', 'stat cine', '<span>N/TERM-07 // RÉCEPTION</span>'), el('div', 'centre', ''), el('div')); main().children[1].append(box);
+    for (const l of E.activation) {
+      if (flow !== FLOW) return false;
+      const p = el('div', /WARNING/.test(l) ? 'w' : ''); p.textContent = l; box.append(p);
+      son(/WARNING/.test(l) ? 'glitch' : 'interface', { vol: .7 }); if (/WARNING/.test(l)) { const m = main(); m.classList.add('err-fx'); setTimeout(() => m.classList.remove('err-fx'), 520); }
+      await wait(reduit() ? 250 : 1300);
+    }
+    CODEC.actif = false; await wait(reduit() ? 200 : 1400);
+    try { localStorage.setItem(cleAct(), '1'); } catch (_) {}
+    return flow === FLOW;
+  };
+  const p5Enigme = (E, flow, dejaVue) => {
+    if (!dejaVue && !notifEtat()) notifPoser('attente');
+    vider(); statut('PROTOCOLE SUCCESSION'); CODEC.niveau = 3;
+    const top = el('div', 'stat cine', '<span>N/TERM-07 // PROTOCOLE SUCCESSION</span><span style="margin-left:auto"><button class="btn pt" id="baide" type="button">AIDER UN AUTRE JOUEUR</button></span>');
+    const z = el('div', 'zone'); z.id = 'zone';
+    z.innerHTML = `<div class="cine" style="text-align:center"><h3 class="p5t">${esc(E.titre)}</h3><div class="p5i">${E.intro.map(t => `<p>${esc(t)}</p>`).join('')}</div></div>
+<div class="p5g"><table class="mx cine" aria-label="Matrice des canaux"><thead><tr><th class="cn">CANAL</th>${[1, 2, 3, 4, 5, 6].map(n => `<th scope="col">${n}</th>`).join('')}<th class="cn frg" scope="col">FRAGMENT</th></tr></thead><tbody>${E.matrice.map(([c, l]) => `<tr data-c="${esc(c)}"><th class="cn" scope="row">${esc(c)}</th>${l.map((x, i) => `<td><button type="button" data-i="${i}" aria-pressed="false">${esc(x)}</button></td>`).join('')}}<td class="cn frg" aria-label="fragment ${esc(c)}"><span>${esc(c)}</span></td></tr>`).join('')}</tbody></table>
+<div class="p5b"><div class="p5ph cine">${E.phrases.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+<form class="p5f" autocomplete="off"><label class="cine" for="p5c">COMMANDE SOUVERAINE REQUISE</label><input class="f" id="p5c" maxlength="40" spellcheck="false" autocomplete="off"><button class="btn pl" type="submit">EXÉCUTER</button><div class="msg cine" id="p5m" aria-live="polite" style="grid-column:1/-1;text-align:center;min-height:1.6em"></div></form></div></div>`;
+    main().append(top, z, el('div'));
+    $('baide').onclick = () => { FLOW++; liaison(FLOW); };
+    // repères visuels : une case au plus par ligne, sans aucune confirmation
+    z.querySelector('.mx').onclick = e => { const b = e.target.closest('button'); if (!b) return; const tr = b.closest('tr'), on = !b.classList.contains('pick');
+      tr.querySelectorAll('button').forEach(x => { x.classList.remove('pick'); x.setAttribute('aria-pressed', 'false'); }); if (on) { b.classList.add('pick'); b.setAttribute('aria-pressed', 'true'); } };
+    const f = z.querySelector('form'), inp = $('p5c'), m = $('p5m');
+    f.onsubmit = async e => {
+      e.preventDefault(); const v = inp.value.trim(); if (!v || f.dataset.b) return; f.dataset.b = '1'; f.querySelector('button').disabled = true; m.textContent = ''; m.className = 'msg cine';
+      const r = await appel5('commande', { cmd: v }); delete f.dataset.b; f.querySelector('button').disabled = false; if (flow !== FLOW) return;
+      if (r.ok && r.sequence) return p5Accepte(r.sequence, flow);
+      son('codeKo'); son('glitch', { vol: .45 }); const mm = main(); mm.classList.add('err-fx'); setTimeout(() => mm.classList.remove('err-fx'), 520);
+      m.className = 'msg err cine'; m.textContent = r.slow ? 'TROP DE TENTATIVES — PATIENTEZ UN INSTANT' : (r.out || 'COMMANDE REJETÉE');
+    };
+    setTimeout(() => { if (flow === FLOW) inp.focus({ preventScroll: true }); }, 50);
+  };
+  const p5Accepte = async (seq, flow) => {
+    if (notifEtat() === 'attente') { notifPoser('vu'); appel5('notif'); }   // énigme résolue sans quitter l'appareil : la notification n'a plus d'objet
+    // commandes inactives, fréquences stabilisées, indicateurs opérationnels
+    const z = $('zone'); if (z) z.classList.add('gele'); CODEC.actif = false; CODEC.niveau = 5; statut('OPÉRATIONNEL'); son('deverrouillage');
+    const o = el('div', 'ovl cine ok3', seq.accepte.map((t, i) => `<p class="${i === 0 ? 'big' : ''}" style="opacity:0;transition:opacity .9s ease ${i * .9}s">${esc(t)}</p>`).join(''));
+    o.style.zIndex = '9'; main().append(o); requestAnimationFrame(() => requestAnimationFrame(() => o.querySelectorAll('p').forEach(p => { p.style.opacity = '1'; })));
+    await wait(reduit() ? 600 : 3600); if (flow !== FLOW) return;
+    lancerSequence(seq, false);
+  };
+  // séquence finale : CMD (P3), dernière confrontation, déclaration de D., fragment V
+  const lancerSequence = async (seq, rejeu) => {
+    if (SEQ) return; SEQ = true;
+    try {
+      await fermer();
+      try { if (window.P3 && window.P3.succession) await window.P3.succession(seq); } catch (_) {}
+      await declaration(seq);
+      if (!rejeu) {
+        let r = { st: 0 }; for (let k = 0; k < 5 && !r.ok; k++) { r = await appel5('recuperer'); if (!r.ok && r.st === 409) break; if (!r.ok) await wait(1200); }
+        if (r.ok) T().apply(r);
+      }
+    } finally { SEQ = false; }
+  };
+  const ACC = { 'É': ['E', 'a'], 'È': ['E', 'g'], 'Ê': ['E', 'c'], 'À': ['A', 'g'] };
+  const capAcc = t => esc(t).replace(/[ÉÈÊÀ]/g, c => `<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // American Captain n'a pas de lettres accentuées
+  // ascension de D. + dernière déclaration : silhouette (jamais de visage), aura, éclairs, particules, ondes, pic final
+  const SILH = '<svg class="sil" viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06140b"/><stop offset="1" stop-color="#000"/></linearGradient></defs><path d="M100 14c-20 0-33 15-35 36-1 14 3 27 11 35-14 3-27 6-38 12-13 7-17 16-20 28l-6 26 10 4-4 36-14 106h192l-14-106-4-36 10-4-6-26c-3-12-7-21-20-28-11-6-24-9-38-12 8-8 12-21 11-35-2-21-15-36-35-36z" fill="url(#sg)" stroke="#5fe08f" stroke-width="1.4" stroke-opacity=".55"/><path d="M76 56c7-17 41-17 48 0-3 22-45 22-48 0z" fill="#000"/><path d="M30 118c14-4 26-2 34 6M170 118c-14-4-26-2-34 6" fill="none" stroke="#5fe08f" stroke-opacity=".45" stroke-width="2"/><path d="M64 126l36 30 36-30M100 156v140" fill="none" stroke="#5fe08f" stroke-opacity=".3" stroke-width="2"/></svg>';
+  const declaration = seq => new Promise(fin => {
+    const h = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0;z-index:9600'; const sh = h.attachShadow({ mode: 'open' });
+    sh.innerHTML = `<style>
+:host{all:initial}*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+.d{position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1.6s ease;font-family:'Inter D',system-ui,sans-serif;color:#d9f2e0;overflow:hidden}
+.d.on{opacity:1}.d.shk{animation:shk .45s linear}@keyframes shk{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.sc{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);width:min(500px,86vw,60vh);aspect-ratio:1;display:grid;place-items:center}
+.lv{position:absolute;inset:0;opacity:0;transition:opacity 4s ease,filter 4s;filter:drop-shadow(0 0 20px rgba(95,224,143,.7))}.lv svg{width:100%;height:100%}.lv .ring{animation:r 60s linear infinite;transform-origin:110px 110px}@keyframes r{to{transform:rotate(360deg)}}
+.sil{position:relative;width:46%;height:auto;opacity:0;transform:translateY(18px);transition:opacity 3s ease,transform 4s ease;filter:drop-shadow(0 0 calc(var(--p,0)*40px) rgba(95,224,143,calc(.3 + var(--p,0)*.6)))}
+.d.on .sil{opacity:1;transform:none}
+.tx{position:absolute;left:0;right:0;bottom:0;min-height:30vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;padding:6vh 18px 7vh;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82) 35%)}
+p{margin:0;max-width:760px;font-size:clamp(15px,2.1vw,20px);line-height:1.55;opacity:0;transform:translateY(8px);transition:opacity 1.3s ease,transform 1.3s ease;text-shadow:0 2px 6px #000}p.v{opacity:1;transform:none}p.o{opacity:.32}p.x{display:none}
+p.t1{font:400 clamp(30px,4.6vw,44px)/1.1 'American Captain',Impact,sans-serif;letter-spacing:.05em;color:#bff7cf;text-shadow:0 0 18px rgba(143,240,168,.55)}
+p.fin{font-weight:600;color:#eafff0;font-size:clamp(17px,2.4vw,23px);text-shadow:0 0 16px rgba(143,240,168,.6)}
+.fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 37%,#d8ffe6,#5fe08f 40%,#0a3 75%);opacity:0;pointer-events:none}
+.fl.go{animation:fl 1.5s ease-out forwards}@keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.nx{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.4s ease;pointer-events:none}.nx.on{opacity:1}
+button{all:unset;position:fixed;right:18px;bottom:16px;cursor:pointer;font:12px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#9fdcae;border:1px solid #1f5230;padding:6px 10px;opacity:.7;z-index:3}button:hover{opacity:1}
+${'.ac{position:relative;display:inline-block}.ac::before{content:"";position:absolute;left:44%;top:-.2em;width:.09em;height:.21em;background:currentColor;border-radius:1px}.ac-g::before{transform:rotate(-50deg)}.ac-a::before{left:50%;transform:rotate(50deg)}'}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}</style>
+<div class="d" role="dialog" aria-label="Ascension de D."><canvas></canvas><div class="sc"><div class="lv">${LATV()}</div>${SILH}</div>
+<div class="tx">${seq.declaration.map((t, i, a) => `<p class="${i === 0 ? 't1' : i === a.length - 1 ? 'fin' : ''}">${i === 0 ? capAcc(t.toUpperCase()) : esc(t)}</p>`).join('')}</div><div class="fl"></div><div class="nx"></div><button type="button">PASSER ▸▸</button></div>`;
+    document.body.appendChild(h);
+    const A = window.DAUDIO; try { if (A) A.musique('ascension'); } catch (_) {}
+    const d = sh.querySelector('.d'), ps = [...sh.querySelectorAll('p')], cv = sh.querySelector('canvas'), c = cv.getContext('2d'), sil = sh.querySelector('.sil'), lv = sh.querySelector('.lv');
+    let passer = false, fini = false, P = 0, raf = 0, t0 = performance.now();
+    // canvas : aura, éclairs, particules montantes, ondes (résolution modérée pour rester fluide)
+    const rs = () => { const k = Math.min(1.5, devicePixelRatio || 1) * .75; cv.width = innerWidth * k; cv.height = innerHeight * k; }; rs(); addEventListener('resize', rs);
+    const parts = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), v: .0006 + Math.random() * .0016, r: .6 + Math.random() * 1.8 }));
+    let ondes = [], eclairs = [], dO = 0, dE = 0;
+    const dessiner = t => {
+      raf = requestAnimationFrame(dessiner); const W = cv.width, H = cv.height, cx = W / 2, cy = H * .37, R = Math.min(W, H) * .2;
+      c.clearRect(0, 0, W, H);
+      const g = c.createRadialGradient(cx, cy, R * .2, cx, cy, R * (2.2 + P * 1.6)); g.addColorStop(0, `rgba(95,224,143,${.05 + P * .35})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#8ff0b0'; for (const q of parts) { q.y -= q.v * (1 + P * 3); if (q.y < -.02) { q.y = 1.02; q.x = Math.random(); } c.globalAlpha = (.15 + P * .7) * (1 - Math.abs(q.x - .5)); c.beginPath(); c.arc(q.x * W, q.y * H, q.r * (1 + P), 0, 6.283); c.fill(); }
+      c.globalAlpha = 1;
+      if (t - dO > 2600 - P * 1700) { dO = t; ondes.push({ t, k: P }); }
+      ondes = ondes.filter(o => t - o.t < 2400); for (const o of ondes) { const a = (t - o.t) / 2400; c.strokeStyle = `rgba(95,224,143,${(1 - a) * (.25 + o.k * .6)})`; c.lineWidth = 2 + o.k * 4; c.beginPath(); c.ellipse(cx, cy, R * (.8 + a * 3.2), R * (.55 + a * 2.2), 0, 0, 6.283); c.stroke(); }
+      if (t - dE > 520 - P * 380 && P > .08) { dE = t; const n = 1 + Math.floor(P * 3); for (let k = 0; k < n; k++) { const a0 = Math.random() * 6.283, pts = []; let a = a0; for (let s = 0; s < 9; s++) { a += (Math.random() - .3) * .5; const rr = R * (1.05 + Math.random() * .35); pts.push([cx + Math.cos(a) * rr * 1.1, cy + Math.sin(a) * rr * 1.25]); } eclairs.push({ t, pts }); } }
+      eclairs = eclairs.filter(e => t - e.t < 260); for (const e of eclairs) { const a = 1 - (t - e.t) / 260; c.strokeStyle = `rgba(190,255,215,${a})`; c.shadowColor = '#5fe08f'; c.shadowBlur = 14; c.lineWidth = 1.6 + P * 1.6; c.beginPath(); e.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.shadowBlur = 0; }
+      sil.style.setProperty('--p', P.toFixed(3)); lv.style.opacity = Math.min(.9, P * 1.1).toFixed(2);
+    };
+    raf = requestAnimationFrame(dessiner);
+    const secouer = () => { d.classList.remove('shk'); void d.offsetWidth; d.classList.add('shk'); };
+    const terminer = async () => {
+      if (fini) return; fini = true;
+      // pic d'énergie, flash vert, fondu au noir
+      P = 1; secouer(); try { if (A) { A.son('glitch', { vol: .6 }); A.son('p4_impactLourd', { vol: .9 }); } } catch (_) {}
+      await wait(reduit() ? 100 : 700); sh.querySelector('.fl').classList.add('go'); await wait(reduit() ? 100 : 500);
+      sh.querySelector('.nx').classList.add('on'); try { if (A) A.musique(''); } catch (_) {}
+      await wait(reduit() ? 300 : 1800); cancelAnimationFrame(raf); removeEventListener('resize', rs); h.remove(); fin();
+    };
+    sh.querySelector('button').onclick = () => { passer = true; ps.forEach(p => p.classList.add('v')); setTimeout(terminer, 600); };
+    (async () => {
+      requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('on')));
+      // montée progressive de la puissance pendant la déclaration
+      const montee = setInterval(() => { if (!fini) P = Math.min(.92, P + .006); }, 100);
+      await wait(reduit() ? 300 : 2800);
+      for (let i = 0; i < ps.length && !passer; i++) {
+        ps.forEach((p, k) => { if (k < i - 1) p.classList.add('o'); if (k < i - 2 && k > 0) p.classList.add('x'); }); ps[i].classList.add('v');
+        if (i >= ps.length - 2) secouer();
+        await wait(reduit() ? 300 : 1100 + ps[i].textContent.length * 40);
+      }
+      clearInterval(montee); if (passer) return;
+      await wait(reduit() ? 300 : 2600); terminer();
+    })();
+  });
+  const p5Ecran = async (flow) => {
+    const r = await appel5('etat'); if (flow !== FLOW) return true;
+    if (!r.ok || !r.acces) return false;
+    const E = r.enigme;
+    if (r.fini) {                                        // ARG terminé : mention discrète, relecture possible
+      vider(); statut('SUCCESSION TERMINÉE'); CODEC.niveau = 5;
+      main().append(el('div', 'stat cine', '<span>N/TERM-07 // SYSTÈME OPÉRATIONNEL</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn pt" id="brev" type="button">REVOIR LA SÉQUENCE</button><button class="btn pt" id="baide" type="button">AIDER UN AUTRE JOUEUR</button></span>'),
+        el('div', 'latv cine', LATV()), el('div', 'p5fin cine', '<b>PROTOCOLE SUCCESSION — TERMINÉ</b><small>EN ATTENTE DU COURONNEMENT</small>'));
+      $('baide').onclick = () => { FLOW++; liaison(FLOW); }; $('brev').onclick = () => lancerSequence(r.sequence, true);
+      return true;
+    }
+    if (r.valide) {                                      // commande déjà acceptée : la séquence n'a pas été menée à son terme
+      vider(); statut('SÉQUENCE INTERROMPUE'); CODEC.niveau = 4;
+      main().append(el('div', 'stat cine', '<span>N/TERM-07 // PROTOCOLE SUCCESSION</span>'), el('div', 'centre cine', `<div class="big">COMMANDE SOUVERAINE ACCEPTÉE</div><p style="letter-spacing:.16em">SÉQUENCE DE TRANSFERT INTERROMPUE</p><button class="btn pl" id="brep" type="button">REPRENDRE LA SÉQUENCE</button>`), el('div'));
+      $('brep').onclick = () => lancerSequence(r.sequence, false);
+      return true;
+    }
+    let vu = false; try { vu = localStorage.getItem(cleAct()) === '1'; } catch (_) {}
+    if (!vu && !(await p5Activation(E, flow))) return true;
+    if (r.notif && notifEtat() !== 'vu') notifPoser('vu');
+    if (flow === FLOW) p5Enigme(E, flow, !!r.notif);
+    return true;
+  };
+
   const latverie = () => {
     vider(); statut('SYSTÈME OPÉRATIONNEL'); CODEC.niveau = 5;
     main().append(el('div', 'stat cine', '<span>N/TERM-07 // SYSTÈME OPÉRATIONNEL</span><span style="margin-left:auto"><button class="btn pt" id="baide" type="button">AIDER UN AUTRE JOUEUR</button></span>'), el('div', 'latv cine', LATV()), el('div'));
@@ -658,7 +886,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
   let inertes = [];
   const touche = e => { if (ouvert && e.key === 'Escape') { e.preventDefault(); fermer(); } };
   const ouvrir = async () => {
-    if (ouvert) return; monter(); ouvert = true; sonsInit();
+    if (ouvert || SEQ) return; monter(); ouvert = true; sonsInit();
     inertes = [...document.body.children].filter(x => x !== host && !x.inert); inertes.forEach(x => { x.inert = true; });
     root.querySelector('.dev').classList.toggle('rfx', reduit());
     root.querySelectorAll('.seal').forEach(e => { e.style.animation = ''; });
@@ -672,7 +900,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     const r = await appel('etat'); if (flow !== FLOW) return;
     if (!r.ok) { main().append(el('div'), el('div', 'centre cine', '<div class="big">LIAISON AVEC LE TERMINAL INDISPONIBLE</div>'), el('div')); return; }
     if (r.session) return entrerSession(r.session, flow, false);
-    if (r.dc) return latverie();
+    if (r.dc) { if (await p5Ecran(flow)) return; if (flow === FLOW) latverie(); return; }
     if (!r.intro) { await dialogue(INTRO, flow); if (flow !== FLOW) return; appel('intro'); }
     liaison(flow);
   };
@@ -684,6 +912,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     cancelAnimationFrame(raf); document.removeEventListener('keydown', touche, true);
     $('ov').style.display = 'none'; ouvert = false;
     inertes.forEach(x => { x.inert = false; }); inertes = [];
+    notifPlanifier();
   };
   window.APPAREIL = { ouvrir, fermer, estOuvert: () => ouvert };
 })();

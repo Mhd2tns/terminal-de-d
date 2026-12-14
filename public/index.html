@@ -468,6 +468,141 @@ body.txs-actif>*:not(.txs){visibility:hidden}body.txs-actif>*:not(.txs) *{animat
 .dcr .rv.dseal{transform:scale(1.5) rotate(-12deg)}.dcr.on .rv.dseal{transform:none;transition-timing-function:ease,cubic-bezier(.3,1.6,.5,1),ease}
 @media(prefers-reduced-motion:reduce){.dcr{--k:.05}.dec .pp{display:none}.dec h2{animation:none}}
 
+/* ---------- ultime allégeance ---------- */
+.alg{position:fixed;inset:0;z-index:2600;background:#000;display:grid;grid-template-rows:auto 1fr auto;opacity:0;transition:opacity 1s ease;overflow:hidden}
+.alg.on{opacity:1}
+.alg .ah{text-align:center;padding:5vh 16px 1vh}.alg .ah h2{margin:0;font:400 clamp(38px,6.4vw,78px)/1 var(--cap);letter-spacing:.05em;color:#f2f2f2;text-shadow:0 0 22px rgba(255,255,255,.25)}
+.alg .ah p{margin:10px auto 0;max-width:620px;color:#b8c4bc;font:15px/1.6 var(--sans)}
+.alg .cps{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.alg .cp{all:unset;position:relative;cursor:pointer;display:grid;align-content:center;justify-items:center;gap:14px;padding:3vh 4vw;text-align:center;overflow:hidden;transition:filter .6s,opacity .6s,background .6s}
+.alg .cp::before{content:"";position:absolute;inset:0;opacity:.45;transition:opacity .6s}
+.alg .cp.d{color:#bff7cf}.alg .cp.d::before{background:radial-gradient(70% 60% at 50% 45%,rgba(60,230,120,.28),transparent 70%),linear-gradient(90deg,#010a04,#020302)}
+.alg .cp.n{color:#ffc9c0}.alg .cp.n::before{background:radial-gradient(70% 60% at 50% 45%,rgba(255,50,40,.28),transparent 70%),linear-gradient(270deg,#0d0101,#030202)}
+.alg .cp:hover::before,.alg .cp:focus-visible::before{opacity:.8}
+.alg .cp>*{position:relative}
+.alg .cp .sy{width:clamp(110px,17vw,200px);height:clamp(110px,17vw,200px);display:grid;place-items:center;transition:transform .6s,filter .6s}
+.alg .cp.d .sy svg{width:100%;height:100%;filter:drop-shadow(0 0 16px rgba(95,224,143,.6))}.alg .cp.d .sy g{fill:none;stroke:#5fe08f;stroke-width:3}.alg .cp.d .sy text,.alg .cp.d .sy .dt{fill:#5fe08f;stroke:none}
+.alg .cp.n .sy{border-radius:50%;border:2px solid #ff3b2e;box-shadow:0 0 30px rgba(255,40,30,.5),inset 0 0 26px rgba(255,40,30,.35);background:radial-gradient(#2a0605,#0a0101 70%)}.alg .cp.n .sy img{width:74%;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(255,60,50,.6))}
+.alg .cp h3{margin:0;font:400 clamp(30px,4.4vw,52px)/1 var(--cap);letter-spacing:.05em}
+.alg .cp.d h3{color:#8ff0b0;text-shadow:0 0 18px rgba(80,230,130,.5)}.alg .cp.n h3{color:#ff6b5e;text-shadow:0 0 18px rgba(255,60,50,.5)}
+.alg .cp p{margin:0;max-width:34ch;font:15px/1.6 var(--sans);color:inherit;opacity:.9}
+.alg .cp .bt{margin-top:4px;font:600 12px var(--mono);letter-spacing:.2em;padding:10px 16px;border:1px solid currentColor}
+.alg .cp.d .bt{color:#8ff0b0}.alg .cp.n .bt{color:#ff8a7e}
+.alg .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:linear-gradient(#5fe08f,transparent 40%,transparent 60%,#ff3b2e);opacity:.5;pointer-events:none}
+.alg.sel-d .cp.d .sy,.alg.sel-n .cp.n .sy{transform:scale(1.08)}
+.alg.sel-d .cp.d::before,.alg.sel-n .cp.n::before{opacity:1}
+.alg.sel-d .cp.n,.alg.sel-n .cp.d{filter:grayscale(.85) brightness(.35)}
+.alg .pp{position:absolute;inset:0;pointer-events:none;overflow:hidden}.alg .pp i{position:absolute;bottom:-6px;width:2px;height:2px;border-radius:50%;opacity:0;animation:algp linear infinite}
+.alg .pp.d i{background:#8ff0b0;box-shadow:0 0 6px #5fe08f}.alg .pp.n i{background:#ff8a7e;box-shadow:0 0 6px #ff3b2e}
+@keyframes algp{0%{opacity:0;transform:translateY(0)}20%{opacity:.7}100%{opacity:0;transform:translateY(-90vh)}}
+.alg .cf{display:grid;justify-items:center;gap:8px;padding:2vh 16px 4vh;min-height:118px}
+.alg .cf p{margin:0;font:600 12px var(--mono);letter-spacing:.24em;color:#d8d8d8;opacity:0;transition:opacity .5s}.alg .cf.on p{opacity:1}
+.alg .cf button{all:unset;cursor:pointer;font:400 clamp(20px,2.4vw,28px)/1 var(--cap);letter-spacing:.06em;padding:12px 26px;border:1px solid currentColor;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s,background .3s;pointer-events:none}
+.alg .cf.on button{opacity:1;transform:none;pointer-events:auto}
+.alg.sel-d .cf button{color:#8ff0b0;background:rgba(60,230,120,.1)}.alg.sel-n .cf button{color:#ff6b5e;background:rgba(255,50,40,.1)}
+.alg .cf button:hover{filter:brightness(1.3)}
+.alg .rx{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:16px;background:rgba(0,0,0,.9);opacity:0;transition:opacity .8s;pointer-events:none}
+.alg .rx.on{opacity:1;pointer-events:auto}
+.alg .rx .q{display:grid;gap:10px;max-width:720px}.alg .rx .q p{margin:0;font:17px/1.6 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s}.alg .rx .q p.v{opacity:1;transform:none}
+.alg .rx .q p b{display:block;font:600 11px var(--mono);letter-spacing:.24em;margin-bottom:2px}
+.alg .rx.d .q p{color:#8ff0b0;text-shadow:0 0 12px rgba(80,230,130,.35)}.alg .rx.d .q p b{color:#5fe08f}.alg .rx.n .q p{color:#ff8a7e;text-shadow:0 0 12px rgba(255,60,50,.35)}.alg .rx.n .q p b{color:#ff4b3e}
+.alg .rx .tt{margin:10px 0 0;font:400 clamp(34px,5.6vw,64px)/1 var(--cap);letter-spacing:.05em;opacity:0;transition:opacity 1s}.alg .rx .st2{margin:0;font:600 13px var(--mono);letter-spacing:.32em;opacity:0;transition:opacity 1s .4s}
+.alg .rx .tt.v,.alg .rx .st2.v{opacity:1}
+.alg .rx.d .tt{color:#8ff0b0;text-shadow:0 0 24px rgba(80,230,130,.6)}.alg .rx.n .tt{color:#ff5b4a;text-shadow:0 0 24px rgba(255,50,40,.6)}.alg .rx.d .st2{color:#bff7cf}.alg .rx.n .st2{color:#ffb3a8}
+.alg .rx .sy2{width:120px;height:120px;opacity:0;transform:scale(.8);transition:opacity 1.2s,transform 1.6s}.alg .rx .sy2.v{opacity:1;transform:none}
+.alg .rx .sy2 svg{width:100%;height:100%;filter:drop-shadow(0 0 18px rgba(95,224,143,.7))}.alg .rx .sy2 g{fill:none;stroke:#5fe08f;stroke-width:3}.alg .rx .sy2 text,.alg .rx .sy2 .dt{fill:#5fe08f;stroke:none}
+.alg .rx .sy2.nn{border-radius:50%;border:2px solid #ff3b2e;display:grid;place-items:center;background:radial-gradient(#2a0605,#0a0101 70%)}.alg .rx .sy2.nn img{width:72%;image-rendering:pixelated}
+.alg .rouge{position:absolute;left:0;right:0;height:22vh;top:-25vh;background:linear-gradient(transparent,rgba(255,30,20,.55),transparent);mix-blend-mode:screen;pointer-events:none}
+.alg .rouge.go{animation:algr 1.1s cubic-bezier(.4,0,.6,1) 2}@keyframes algr{to{top:110vh}}
+@media(max-width:760px){.alg .cps{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.alg .mid{display:none}.alg .cp{padding:2vh 6vw;gap:8px}.alg .cp p{font-size:13px}.alg .cp .sy{width:84px;height:84px}}
+@media(prefers-reduced-motion:reduce){.alg .pp{display:none}.alg .rouge.go{animation:none}}
+
+/* ---------- certificat de fin : rapport de fin de protocole ---------- */
+.cert{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.9);overflow:auto;padding:4vh 14px;animation:eggbg .6s ease;--c:#5fe08f;--c2:#8ff0b0;--c3:#2f8a4f;--cb:rgba(60,230,120,.08);--cg:rgba(80,230,130,.45);--ink:#02140a}
+.cert.n{--c:#ff4b3e;--c2:#ff8a7e;--c3:#8a2a22;--cb:rgba(255,60,50,.08);--cg:rgba(255,60,50,.45);--ink:#1a0302}
+.cert .cb{position:relative;width:min(680px,100%);margin:0 auto;padding:40px clamp(16px,4.6vw,40px) 30px;color:#d6e2da;background:radial-gradient(120% 60% at 50% 0,var(--cb),transparent 60%),#040706;border:1px solid var(--c3);box-shadow:0 0 0 4px #040706,0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent),0 30px 90px rgba(0,0,0,.7),0 0 60px color-mix(in srgb,var(--c) 18%,transparent);overflow:hidden;animation:certin .9s cubic-bezier(.2,.8,.2,1)}
+.cert .cb::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);z-index:3}
+@keyframes certin{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.cert .cb>*{position:relative;opacity:0;animation:certv .7s ease forwards;animation-delay:calc(var(--i,0)*.16s + .25s)}@keyframes certv{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* coins techniques */
+.cert .crn{position:absolute!important;width:16px;height:16px;border:0 solid var(--c);opacity:.9!important;animation:none!important;pointer-events:none}
+.cert .crn.a{top:8px;left:8px;border-top-width:2px;border-left-width:2px}.cert .crn.b{top:8px;right:8px;border-top-width:2px;border-right-width:2px}.cert .crn.c{bottom:8px;left:8px;border-bottom-width:2px;border-left-width:2px}.cert .crn.d{bottom:8px;right:8px;border-bottom-width:2px;border-right-width:2px}
+/* en-tête */
+.cert .hd{text-align:center}
+.cert .em{width:92px;height:92px;margin:0 auto 10px;display:grid;place-items:center}
+.cert .em svg{width:100%;height:100%;filter:drop-shadow(0 0 12px var(--cg))}.cert .em g{fill:none;stroke:var(--c);stroke-width:3}.cert .em text,.cert .em .dt{fill:var(--c);stroke:none}
+.cert .em.nn{border-radius:50%;border:2px solid var(--c);background:radial-gradient(#2a0605,#0a0101 70%);box-shadow:0 0 22px var(--cg)}.cert .em.nn img{width:72%;image-rendering:pixelated}
+.cert .k{margin:0;font:600 10.5px var(--mono);letter-spacing:.32em;color:var(--c2);opacity:.85}
+.cert h2{margin:8px 0 2px;font:400 clamp(46px,9vw,74px)/1 var(--cap);letter-spacing:.05em;color:#fff;text-shadow:0 0 22px var(--cg)}
+.cert .sub{margin:0;font:600 11px var(--mono);letter-spacing:.26em;color:var(--c2)}
+/* séparateur */
+.cert .sep{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font:600 10px var(--mono);letter-spacing:.3em;color:var(--c2)}
+.cert .sep::before,.cert .sep::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--c3))}.cert .sep::after{background:linear-gradient(270deg,transparent,var(--c3))}
+.cert .sep b{font-weight:600;padding:0 2px}.cert .sep i{font-style:normal;opacity:.6}
+/* panneaux */
+.cert .pnl{position:relative;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);background:linear-gradient(180deg,rgba(255,255,255,.015),rgba(0,0,0,.25));padding:14px 16px;box-shadow:inset 2px 0 0 color-mix(in srgb,var(--c) 70%,transparent)}
+.cert .pnl::before,.cert .pnl::after{content:"";position:absolute;width:8px;height:8px;border:0 solid var(--c);pointer-events:none}
+.cert .pnl::before{top:-1px;right:-1px;border-top-width:1px;border-right-width:1px}.cert .pnl::after{bottom:-1px;right:-1px;border-bottom-width:1px;border-right-width:1px}
+/* bloc 1 : statut */
+.cert .stt{display:grid;gap:0}
+.cert .stt .r{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed color-mix(in srgb,var(--c) 18%,transparent);font:12.5px var(--mono)}
+.cert .stt .r:last-child{border-bottom:0}
+.cert .stt .r span{letter-spacing:.16em;color:#9fb0a6;font-size:11px}
+.cert .stt .r em{font-style:normal;color:#e8f2ec;letter-spacing:.06em;text-align:right;font-weight:600}
+.cert .stt .ok{width:18px;height:18px;display:grid;place-items:center;border:1px solid var(--c);color:var(--c);font-size:11px;line-height:1}
+.cert .seg{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}.cert .seg i{width:14px;height:8px;background:var(--c);box-shadow:0 0 6px var(--cg)}
+/* bloc 2 : matricule */
+.cert .matp{text-align:center;padding:20px 16px 16px;border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:inset 0 0 30px var(--cb),0 0 18px color-mix(in srgb,var(--c) 12%,transparent);background:radial-gradient(80% 120% at 50% 0,var(--cb),transparent),rgba(0,0,0,.45)}
+.cert .matp small{display:block;font:600 10.5px var(--mono);letter-spacing:.34em;color:var(--c2)}
+.cert .matp b{display:block;margin:10px 0 8px;font:700 clamp(34px,8.4vw,56px)/1 var(--mono);letter-spacing:.1em;color:#fff;text-shadow:0 0 18px var(--cg);user-select:all;-webkit-user-select:all}
+.cert .matp .mm{font:11px var(--mono);letter-spacing:.14em;color:#8fa596}
+/* bloc 3 : transmission */
+.cert .tr h4{margin:0 0 10px;font:400 22px/1 var(--cap);letter-spacing:.06em;color:var(--c2)}
+.cert .tr ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:st}
+.cert .tr li{counter-increment:st;display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;font:14px/1.55 var(--sans);color:#d2ddd6}
+.cert .tr li::before{content:counter(st,decimal-leading-zero);font:600 11px/22px var(--mono);text-align:center;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);height:22px}
+.cert .tr li b{color:#fff;font-weight:600}
+.cert details{margin-top:12px;border-top:1px dashed color-mix(in srgb,var(--c) 20%,transparent);padding-top:10px}
+.cert summary{cursor:pointer;font:600 10.5px var(--mono);letter-spacing:.24em;color:var(--c2);list-style:none;opacity:.85}.cert summary::-webkit-details-marker{display:none}
+.cert summary::before{content:"▸ ";}.cert details[open] summary::before{content:"▾ "}
+.cert pre{margin:10px 0 0;padding:10px 12px;text-align:left;white-space:pre-wrap;font:12px/1.6 var(--mono);color:#cfdad3;background:rgba(0,0,0,.55);border-left:2px solid var(--c);user-select:text;-webkit-user-select:text}
+/* bloc 4 : action principale */
+.cert .cta{display:grid;justify-items:center;gap:8px;margin:20px 0 4px}
+.cert .go{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;width:min(440px,100%);padding:17px 22px;font:400 clamp(22px,3.6vw,28px)/1 var(--cap);letter-spacing:.08em;color:var(--ink);background:linear-gradient(180deg,var(--c2),var(--c));clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);filter:drop-shadow(0 0 14px var(--cg));transition:transform .15s ease,filter .25s ease,background .25s ease}
+.cert .go::before{content:"";position:absolute;inset:3px;clip-path:inherit;border:0;background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);pointer-events:none}
+.cert .go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease}
+.cert .go:hover{filter:drop-shadow(0 0 22px var(--cg)) brightness(1.08)}.cert .go:hover::after{transform:translateX(120%)}
+.cert .go:active{transform:scale(.98);filter:drop-shadow(0 0 8px var(--cg)) brightness(.95)}
+.cert .go:focus-visible{outline:2px dashed var(--c2);outline-offset:6px}
+.cert .go svg{width:20px;height:20px;flex:none}
+.cert .go.done{background:linear-gradient(180deg,#fff,var(--c2))}
+.cert .msg{min-height:1.3em;margin:0;font:600 11.5px var(--mono);letter-spacing:.08em;color:var(--c2);text-align:center}
+.cert .msg.bad{color:#ffb35a}
+/* bloc 5 : rappel */
+.cert .rap{margin:14px auto 0;max-width:52ch;text-align:center;font:12px/1.6 var(--mono);color:#8fa596}
+.cert .rap b{color:#ffcf8a;font-weight:600}
+.cert .rap a{color:var(--c2);text-decoration:none;border-bottom:1px dotted currentColor}.cert .rap a:hover{color:#fff}
+.cert .fq{margin:20px 0 0;text-align:center;font:italic 13px var(--sans);color:#8fa596}
+.cert .seal2{position:absolute!important;right:22px;top:118px;width:80px;height:80px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;transform:rotate(-14deg);color:var(--c2);font:700 9.5px/1.25 var(--mono);letter-spacing:.14em;text-align:center;opacity:0;box-shadow:inset 0 0 0 4px #040706,inset 0 0 0 5px color-mix(in srgb,var(--c) 50%,transparent);animation:certseal .6s cubic-bezier(.3,1.6,.5,1) 1.4s forwards!important}
+@keyframes certseal{from{opacity:0;transform:rotate(-14deg) scale(1.6)}to{opacity:.8;transform:rotate(-14deg) scale(1)}}
+.cert .x{all:unset;position:absolute!important;top:16px;right:16px;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c2);opacity:1!important;animation:none!important;z-index:4;transition:background .2s,color .2s}
+.cert .x:hover,.cert .x:focus-visible{background:var(--cb);color:#fff}
+.cert .x svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.6}
+@media(max-width:560px){.cert .seal2{display:none}.cert .stt .r{gap:8px}.cert .stt .r span{font-size:9.5px;letter-spacing:.08em}.cert .stt .r em{font-size:11px;letter-spacing:.02em}.cert .seg i{width:8px}.cert .seg{margin-right:5px}.cert .k{letter-spacing:.16em;font-size:9.5px}.cert .matp .mm{font-size:9.5px;letter-spacing:.08em}}
+@media(prefers-reduced-motion:reduce){.cert .cb>*,.cert .cb{animation:none!important;opacity:1}.cert .go::after{display:none}}
+
+/* ---------- déclassification exceptionnelle ---------- */
+/* dossier de Nass déclassifié */
+.nass.ndcl{border-color:#2f8a4f}.nass.ndcl h2{color:#e8f5ec}
+.ndc{display:grid;gap:14px;text-align:left;margin-top:14px}.ndc section{border:1px solid rgba(120,200,150,.25);padding:12px 14px;background:rgba(0,0,0,.25)}
+.ndc h4{margin:0 0 8px;font:600 11px var(--mono);letter-spacing:.24em;color:#7fd99c}
+.ndc dl{display:grid;grid-template-columns:minmax(140px,auto) 1fr;gap:4px 14px;margin:0}.ndc dt{color:#8fa596;font-size:12.5px}.ndc dd{margin:0;color:#e8f5ec;font-weight:600}
+.ndc ul{margin:0;padding-left:18px}.ndc li{margin:2px 0}
+.ndc .stx{display:flex;gap:10px;flex-wrap:wrap}.ndc .stx b{font:400 22px var(--cap);letter-spacing:.06em;color:#8ff0b0;border:1px solid #2f8a4f;padding:6px 12px}
+.ndc .cz{position:relative;display:inline}.ndc .cz.c::after{content:"";position:absolute;inset:-1px -2px;background:#000;animation:ndcz 1.2s steps(6) forwards;animation-delay:var(--d,0s)}
+@keyframes ndcz{to{opacity:0}}
+.rgs .nv{display:inline-block;margin-left:6px;font:600 9px var(--mono);letter-spacing:.14em;color:#06140a;background:#8ff0b0;padding:1px 5px;border-radius:2px}
+
 /* ---------- Override : reconstitution de l'ordre ---------- */
 .ovs{position:relative}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
@@ -544,6 +679,7 @@ body.fx-dist main{animation:dist 1.6s ease-in-out both}@keyframes dist{20%{filte
 @media(prefers-reduced-motion:reduce){.ach{animation:none}}
 
 /* ---------- récupération d'un fragment ---------- */
+.recup .rc-s{margin:14px 0 0;font:600 13px var(--mono);letter-spacing:.32em;color:#9fdcae;opacity:0;animation:rcs .9s ease 2.4s forwards}@keyframes rcs{to{opacity:1}}
 .recup{position:fixed;inset:0;z-index:1180;display:grid;place-items:center;background:rgba(0,4,2,.88);animation:fadein .45s both;text-align:center;padding:20px}
 .recup.out{animation:fxout .55s both}
 .rc-in{display:grid;justify-items:center;gap:10px}
@@ -915,6 +1051,7 @@ body.tx-on{overflow:hidden}
 .idc dt{font-size:10.5px;letter-spacing:.12em;color:var(--tx3);margin-bottom:3px}.idc dd{font:500 15px/1.3 var(--sans);color:#ecfff2}
 .idc dl div:first-child dd{font:500 15px/1.3 var(--sans);text-transform:none}
 /* annotation de D. */
+.annot.resid{margin-top:12px;border-style:dashed}.annot.resid h5{letter-spacing:.12em}
 .annot{position:relative;border:1px solid #3c8a58;border-left:0;border-radius:var(--r);padding:18px 22px 16px 26px;
  background:radial-gradient(400px 200px at 100% 0,rgba(127,224,160,.14),transparent 70%),linear-gradient(135deg,#0c2e1a,#04120a);box-shadow:0 0 30px rgba(63,180,100,.12),inset 0 0 0 1px rgba(127,224,160,.06)}
 .annot::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:var(--r) 0 0 var(--r);background:linear-gradient(180deg,#a8f5c2,#2f8a4f);box-shadow:0 0 14px rgba(127,224,160,.55)}
@@ -1351,7 +1488,7 @@ document.body.insertAdjacentHTML('beforeend',[['-14vw','12vh','hex',30],['84vw',
  const sc=SCRAPS.map(([k,t])=>`<div class="scrap" style="left:${side().toFixed(1)}%;top:${R(3,88).toFixed(1)}%;transform:rotate(${R(-12,12).toFixed(0)}deg)"><span class="no">#${Math.floor(R(1,17))}</span>${k==='sfx'?`<span class="sfx">${esc(t)}</span>`:`<span class="bub">${esc(t)}</span>`}</div>`).join('');
  $('debris').innerHTML=d+nu+sc}
 
-/* ---------- cendres ---------- */
+/* ---------- particules ---------- */
 {const cv=$('ash'),ctx=cv.getContext('2d');let W,H;
  const rs=()=>{const k=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*k;cv.height=H*k;ctx.setTransform(k,0,0,k,0,0)};rs();addEventListener('resize',rs);
  const M=Math.random,ash=[...Array(innerWidth<700?70:140)].map((_,i)=>({x:M()*W,y:M()*H,s:i<10?2.4+M()*2:.5+M()*1.5,vx:-(.1+M()*.3),vy:(.25+M()*.55)*(i<10?2:1),a:i<10?.12:.15+M()*.4,w:M()*6.28}));
@@ -1388,7 +1525,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const markSeen=id=>{SEEN.add(id);try{localStorage.setItem('d_seen',JSON.stringify([...SEEN]))}catch(e){}};
   // dossiers thématiques (identifiants stables) ; un fichier inconnu va dans FICHIERS SYSTÈME
   const DOSSIERS=[['tx','Transmissions'],['ad','Archives de D.'],['ci','Communications interceptées'],['sy','Fichiers système']];
-  const CLASSE={f1:'tx','a:phase3':'tx','a:trans04':'tx','a:tfinale':'tx',f0:'ad',f2:'ad',f4:'ad','a:domination':'ad','a:comm03':'ci'};
+  const CLASSE={p5idx:'sy',f1:'tx','a:phase3':'tx','a:trans04':'tx','a:tfinale':'tx',f0:'ad',f2:'ad',f4:'ad','a:domination':'ad','a:comm03':'ci'};
   const classe=f=>CLASSE[f.id]||(/^t:|^a:trans|^a:transmission/.test(f.id)||/^transmission/i.test(f.n)?'tx':/^a:comm/.test(f.id)||/communication|interception|rapport/i.test(f.n)?'ci':'sy');
   const CACHES=new Set(['a:tnass']);          // présentés comme objet indépendant (APPAREIL ABANDONNÉ)
   let OUVERTS=new Set();try{OUVERTS=new Set(JSON.parse(sessionStorage.getItem('d_dirs')||'[]'))}catch(e){}
@@ -1587,7 +1724,9 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
     else{box.removeAttribute('role');box.removeAttribute('aria-label');
       box.innerHTML=o.slots.map(x=>`<div class="${x.w?'on':''}${gained.includes(x.n)?' new':''}" data-n="${x.n}">${o.mat?'':`<i>${x.n}</i>`}<b>${x.w?'':'🔒 VERROUILLÉ'}</b></div>`).join('');
       o.slots.forEach(x=>{if(!x.w)return;const b=box.querySelector(`[data-n="${x.n}"] b`);if(gained.includes(x.n))scramble(b,x.w);else b.textContent=x.w})}
-    $('ovfin').hidden=!o.mat};
+    $('ovfin').hidden=!(o.mat||o.allegeance);$('ovfin').textContent=o.mat?'> ouvrir mon certificat de fin':'> l\'ultime allégeance — choix en attente';
+    if(o.mat&&!window.__dclAuto){window.__dclAuto=1;declassNotif()}
+    if(o.allegeance&&!o.mat&&!window.__algAuto){window.__algAuto=1;setTimeout(()=>showAlleg(),1400)}};
   /* glisser-déposer horizontal + clavier */
   {const box=$('ovs');let dr=null;
    const kids=()=>[...box.children];
@@ -1616,38 +1755,99 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
      let r={};try{r=await api('cmd',{badge:BADGE,ordre:kids().map(e=>e.dataset.n)})}catch(_){r={out:['> signal perdu. réessaie.']}}
      bt.disabled=false;if(r.badge)saveBadge(r.badge);
      if(r.ok&&r.valide){box.classList.add('okv');replay(screen,'glitch');replay(document.body,'striking');toast('Transmission authentifiée','> Protocole Override : ordre rétabli');
-       setTimeout(()=>{box.classList.remove('okv');VW=r;REO=null;renderList();renderOvr([]);showFin()},1500)}
+       setTimeout(()=>{box.classList.remove('okv');VW=r;REO=null;renderList();renderOvr([]);if(r.allegeance||(VW.override&&VW.override.allegeance))showAlleg();else showFin(true)},1500)}
      else{er.hidden=false;er.textContent=r.st===429?(r.out&&r.out[0])||'> trop de tentatives.':'ORDRE INCORRECT — TRANSMISSION REJETÉE';
        box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');replay(screen,'glitch')}};}
   const toast=(t,sm)=>{const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=esc(t)+(sm?`<small>${esc(sm)}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),3700)};
-  const showFin=()=>{const o=VW.override;if(!o||!o.mat||document.querySelector('.fin'))return;
-    const f=document.createElement('div');f.className='fin';f.setAttribute('role','dialog');f.setAttribute('aria-label','Recrutement validé');
-    f.innerHTML=`<div class="fbox"><p class="fk">&gt; PROTOCOLE OVERRIDE — 5/5</p><b class="fbig">Recrutement validé</b>
-<p>Vous avez prouvé votre valeur. D. reconnaît désormais votre allégeance.</p>
-<h3>Phrase secrète</h3><p class="fph">${esc(o.phrase.toUpperCase())}</p>
-<h3>Votre matricule unique</h3><p class="fmat">${esc(o.mat)}</p>
-<h3>Dernière étape — transmission</h3>
-<p>Copiez votre dossier de validation à l'aide du bouton ci-dessous et transmettez-le intégralement à @mhd_2tns en message privé sur Discord.</p>
-<p class="fwarn">ATTENTION : toute transmission dépourvue d'un matricule valide sera considérée comme incomplète. Ne modifiez pas le contenu du dossier.</p>
-<button type="button" class="fcopy">Copier mon dossier de validation</button>
-<p class="fmsg" aria-live="polite"></p>
-<pre class="fdos" tabindex="0" aria-label="dossier de validation">${esc(o.dossier)}</pre>
-<a class="fdis" href="https://discord.com/app" target="_blank" rel="noopener">Ouvrir Discord</a>
-<p class="fend">« Le 16 décembre, un nouveau règne commencera. »<br>— D.</p>
-<button type="button" class="xclose fclose" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div>`;
-    document.body.appendChild(f);replay(document.body,'striking');
-    const msg=f.querySelector('.fmsg'),pre=f.querySelector('.fdos');
-    const selectPre=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r)};
-    f.querySelector('.fcopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(o.dossier);ok=true}catch(_){try{selectPre();ok=document.execCommand('copy')}catch(__){}}
-      if(ok){msg.className='fmsg fok';msg.textContent='Dossier copié. Envoyez-le maintenant à @mhd_2tns en message privé sur Discord.'}
-      else{selectPre();msg.className='fmsg fbad';msg.textContent='Copie automatique impossible : le dossier ci-dessous est sélectionné, copie-le manuellement (Ctrl+C ou appui long → Copier).'}};
-    pre.onclick=selectPre;f.querySelector('.fclose').onclick=()=>f.remove()};
-  $('ovfin').onclick=showFin;
+  /* ---------- ultime allégeance, réaction, certificat ---------- */
+  const SND=(n,v)=>{try{const A=window.DAUDIO;if(!A)return;if(/^p4_/.test(n)&&window.P4MIX&&A.enregistrer&&!SND.p4){SND.p4=1;A.enregistrer('p4_','audio/phase4/',window.P4MIX.sons)}A.son(n,v!=null?{vol:v}:undefined)}catch(_){}};
+  const EMB_D=()=>{const ru='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ'.repeat(2).slice(0,30);
+    return `<svg viewBox="-6 -6 232 232" aria-label="Symbole de Latvéria"><defs><path id="ldg" d="M110 110m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/></defs><g><circle cx="110" cy="110" r="96"/><circle cx="110" cy="110" r="74" stroke-width="1.2"/><text font-size="10" letter-spacing="3"><textPath href="#ldg">${ru}</textPath></text><polygon points="110,40 170.6,145 49.4,145"/><polygon points="110,180 49.4,75 170.6,75"/><circle cx="110" cy="110" r="22"/>${[[110,40],[170.6,145],[49.4,145],[110,180],[49.4,75],[170.6,75]].map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="5"/>`).join('')}</g></svg>`};
+  const EMB_N=()=>`<img src="images/phase3/nass_boss.png" alt="Symbole de la résistance de Nass" draggable="false">`;
+  const emb=(c,cls)=>c==='N'?`<div class="${cls} nn">${EMB_N()}</div>`:`<div class="${cls}">${EMB_D()}</div>`;
+  const pluie=(k,n)=>Array.from({length:n},(_,i)=>`<i style="left:${(i*37+11)%100}%;animation-duration:${5+(i*7)%6}s;animation-delay:-${(i*13)%9}s"></i>`).join('');
+  let ALG_EN=false;
+  const showAlleg=()=>{const o=VW.override;if(!o||!o.allegeance||o.mat||ALG_EN||document.querySelector('.alg'))return;ALG_EN=true;
+    const a=document.createElement('div');a.className='alg';a.setAttribute('role','dialog');a.setAttribute('aria-label','L\'ultime allégeance');
+    a.innerHTML=`<header class="ah"><h2>${capAcc("L'ULTIME ALLÉGEANCE")}</h2><p>La phrase est reconstituée. Il ne reste qu'un choix — et il sera sans retour.</p></header>
+<div class="cps"><button type="button" class="cp d" data-c="D" aria-pressed="false"><div class="pp d">${pluie('d',22)}</div>${emb('D','sy')}<h3>${capAcc('RESTER FIDÈLE')}</h3><p>Servir D. jusqu'au bout. Prendre place parmi les fidèles du nouveau souverain.</p><span class="bt">PRÊTER ALLÉGEANCE</span></button>
+<button type="button" class="cp n" data-c="N" aria-pressed="false"><div class="pp n">${pluie('n',22)}</div>${emb('N','sy')}<h3>${capAcc('RENIER D.')}</h3><p>Rompre le serment. Rejoindre Nass et ce qui reste de la résistance du Shaddapland.</p><span class="bt">REJOINDRE NASS</span></button><i class="mid" aria-hidden="true"></i></div>
+<div class="cf" aria-live="polite"><p>VOTRE DÉCISION SERA DÉFINITIVE.</p><button type="button" class="ok">CONFIRMER</button></div><i class="rouge" aria-hidden="true"></i><div class="rx" aria-live="polite"></div>`;
+    document.body.appendChild(a);requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add('on')));
+    let sel=null,envoi=false;const cf=a.querySelector('.cf'),ok=cf.querySelector('.ok');
+    a.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{if(envoi)return;sel=b.dataset.c;a.classList.toggle('sel-d',sel==='D');a.classList.toggle('sel-n',sel==='N');
+      a.querySelectorAll('.cp').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cf.classList.add('on');
+      ok.innerHTML=sel==='D'?'CONFIRMER — PRÊTER ALLÉGEANCE':'CONFIRMER — REJOINDRE NASS';SND('interface',.6)});
+    ok.onclick=async()=>{if(!sel||envoi)return;envoi=true;ok.disabled=true;
+      let r={};for(let k=0;k<3&&!(r&&r.valide);k++){try{r=await api('cmd',{badge:BADGE,allegeance:sel})}catch(_){r={};await new Promise(z=>setTimeout(z,900))}}
+      if(r.badge)saveBadge(r.badge);
+      if(!r.valide){envoi=false;ok.disabled=false;cf.querySelector('p').textContent=(r.out&&r.out[0])||'> signal perdu. réessaie.';return}
+      const camp=r.alg||sel;await reaction(a,camp,r.reaction);
+      try{VW=await api('state',{badge:BADGE});if(VW.badge)saveBadge(VW.badge)}catch(_){}
+      a.classList.remove('on');setTimeout(()=>a.remove(),900);ALG_EN=false;REO=null;renderList();renderOvr([]);showFin(true)}};
+  const reaction=async(a,camp,R)=>{const w=ms=>new Promise(z=>setTimeout(z,reduce?Math.min(ms,150):ms));
+    R=R||{lignes:[],titre:camp==='N'?'ALLÉGEANCE RÉVOQUÉE':'ALLÉGEANCE CONFIRMÉE',sous:camp==='N'?'MEMBRE DE LA RÉSISTANCE':'FIDÈLE DU NOUVEAU SOUVERAIN'};
+    const rx=a.querySelector('.rx');rx.className='rx '+(camp==='N'?'n':'d');
+    if(camp==='N'){a.querySelector('.rouge').classList.add('go');replay(document.body,'striking');SND('glitch',.7);await w(900);SND('p4_appel',.8)}
+    else SND('p4_reussite',.8);
+    rx.innerHTML=`${emb(camp,'sy2')}<div class="q">${R.lignes.map(()=>`<p></p>`).join('')}</div><p class="tt">${capAcc(R.titre)}</p><p class="st2">${esc(R.sous)}</p>`;
+    rx.classList.add('on');await w(500);rx.querySelector('.sy2').classList.add('v');await w(900);
+    // un seul personnage s'adresse au joueur : répliques sans nom, écriture progressive et voix habituelles
+    const ps=[...rx.querySelectorAll('.q p')];
+    for(let i=0;i<ps.length;i++){const p=ps[i],t=R.lignes[i].t;p.classList.add('v');
+      if(window.P3&&P3.ecrire&&!reduce)await P3.ecrire(p,t);else p.textContent=t;await w(900+t.length*18)}
+    rx.querySelector('.tt').classList.add('v');rx.querySelector('.st2').classList.add('v');SND(camp==='N'?'warning':'phase_complete',.7);await w(3200)};
+  const showFin=premier=>{const o=VW.override;if(!o)return;if(!o.mat){if(o.allegeance)showAlleg();return}if(document.querySelector('.cert'))return;
+    const c=o.alg==='N'?'N':'D';
+    const f=document.createElement('div');f.className='cert'+(c==='N'?' n':'');f.setAttribute('role','dialog');f.setAttribute('aria-label','Certificat de fin');
+    const msgFull=o.dossier;const N=c==='N';
+    f.innerHTML=`<div class="cb"><i class="crn a"></i><i class="crn b"></i><i class="crn c"></i><i class="crn d"></i>
+<button type="button" class="x" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+<header class="hd" style="--i:0">${emb(c,'em')}<p class="k">&gt; PROTOCOLE OVERRIDE — RAPPORT DE FIN</p><h2>${capAcc(N?'RÉSISTANCE':'FIDÈLE')}</h2><p class="sub">${N?'MEMBRE DE LA RÉSISTANCE':'FIDÈLE DU NOUVEAU SOUVERAIN'}</p></header>
+<div class="sep" style="--i:1"><b>01</b><i>STATUT</i></div>
+<div class="pnl stt" style="--i:2">
+<div class="r"><span class="ok">✓</span><span>L'AFFAIRE DOOMSDAY</span><em>ARG TERMINÉ</em></div>
+<div class="r"><span class="ok">✓</span><span>PROGRESSION</span><em><span class="seg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>5/5</em></div>
+<div class="r"><span class="ok">✓</span><span>PHRASE FINALE</span><em>VALIDÉE</em></div>
+<div class="r"><span class="ok">✓</span><span>ALLÉGEANCE</span><em>${N?'RÉVOQUÉE — NASS':'CONFIRMÉE — D.'}</em></div></div>
+<div class="sep" style="--i:3"><b>02</b><i>MATRICULE</i></div>
+<div class="pnl matp" style="--i:4"><small>MATRICULE OFFICIEL</small><b class="mv2">${esc(o.mat)}</b><div class="mm">GÉNÉRÉ PAR LE TERMINAL · UNIQUE · NON CESSIBLE</div></div>
+<div class="sep" style="--i:5"><b>03</b><i>TRANSMISSION</i></div>
+<div class="pnl tr" style="--i:6"><h4>${capAcc('TRANSMISSION À MHD')}</h4><ol>
+<li><span>Copiez votre <b>message complet</b> avec le bouton ci-dessous.</span></li>
+<li><span>Envoyez-le <b>tel quel</b> en message privé à <b>@mhd_2tns</b> sur Discord.</span></li></ol>
+<details><summary>APERÇU DU MESSAGE</summary><pre tabindex="0" aria-label="message de validation">${esc(msgFull)}</pre></details></div>
+<div class="cta" style="--i:7"><button type="button" class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12"/><path d="M16 8V4H4v12h4"/></svg><span>${capAcc('COPIER LE MESSAGE COMPLET')}</span></button><p class="msg" aria-live="polite"></p></div>
+<p class="rap" style="--i:8"><b>Le matricule seul ne suffit pas.</b> Seul le message complet, envoyé en MP à MHD sur Discord, valide votre participation. Ne modifiez pas son contenu. · <a href="https://discord.com/app" target="_blank" rel="noopener">Ouvrir Discord</a></p>
+<p class="fq" style="--i:9">${N?'« Le Shaddapland n\'est pas mort. » — Nass':'« Le 16 décembre, un nouveau règne commencera. » — D.'}</p>
+<div class="seal2" aria-hidden="true">${N?'RÉSIS<br>TANCE<br>✕':'SCEAU<br>DE D.<br>◆'}</div></div>`;
+    document.body.appendChild(f);if(premier){replay(document.body,'striking');try{const au=new Audio('achievement.mp3');au.volume=.55;au.play().catch(()=>{})}catch(_){}}
+    const msg=f.querySelector('.msg'),pre=f.querySelector('pre'),go=f.querySelector('.go');
+    const sel=el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)};
+    go.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(msgFull);ok=true}catch(_){try{f.querySelector('details').open=true;sel(pre);ok=document.execCommand('copy')}catch(__){}}
+      if(ok){msg.className='msg';msg.textContent='✓ MESSAGE COPIÉ — envoyez-le maintenant en MP à @mhd_2tns sur Discord.';go.classList.add('done');go.querySelector('span').innerHTML=capAcc('MESSAGE COPIÉ');setTimeout(()=>{go.classList.remove('done');go.querySelector('span').innerHTML=capAcc('COPIER LE MESSAGE COMPLET')},2600)}
+      else{f.querySelector('details').open=true;sel(pre);msg.className='msg bad';msg.textContent='Copie automatique impossible : le message est sélectionné ci-dessus, copiez-le manuellement (Ctrl+C ou appui long → Copier).'}};
+    pre.onclick=()=>sel(pre);
+    f.querySelector('.x').onclick=()=>{f.remove();declassNotif()};
+    f.addEventListener('keydown',e=>{if(e.key==='Escape')f.querySelector('.x').click()})};
+  /* déclassification exceptionnelle : fenêtre centrale, une seule fois par joueur, 3 s après le retour au terminal */
+  let dclT=0;
+  const declassNotif=()=>{clearTimeout(dclT);
+    const vu=()=>{let l=null;try{l=localStorage.getItem('d_dcl_notif')}catch(_){}return l||(VW.p5&&VW.p5.dcl)};
+    const tenter=()=>{if(vu()||!(VW.p5&&VW.p5.fini&&VW.p5.dclTxt)||!(VW.override&&VW.override.mat)||document.querySelector('.dclm'))return;
+      // le joueur doit être revenu au terminal : aucune autre fenêtre ni l'appareil ouverts
+      if(document.querySelector('.egg,.cert,.alg,.p5notif,.recup,.txp')){dclT=setTimeout(tenter,2000);return}
+      const d=document.createElement('div');d.className='egg cine dclm';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Déclassification exceptionnelle');
+      d.innerHTML=`<div class="bx"><h3>${capAcc('DÉCLASSIFICATION EXCEPTIONNELLE')}</h3>${(VW.p5.dclTxt||[]).map(t=>`<p>${esc(t)}</p>`).join('')}<div class="bt"><button type="button">ACCUSER RÉCEPTION</button></div></div>`;
+      document.body.appendChild(d);const b=d.querySelector('button');b.focus({preventScroll:true});
+      b.onclick=()=>{try{localStorage.setItem('d_dcl_notif','1')}catch(_){}if(VW.p5)VW.p5.dcl=true;api('p5',{action:'dcl',badge:BADGE}).then(r=>{if(r&&r.badge)saveBadge(r.badge)}).catch(()=>{});d.remove()}};
+    dclT=setTimeout(tenter,3000)};
+  $('ovfin').onclick=()=>showFin(false);
   /* ---------- réponse du serveur ---------- */
   /* ---------- récupération d'un fragment (vraies énigmes uniquement) ----------
      Réglages par fragment : titre, cercle (type de sceau), son (fichier dans public/, sinon carillon généré), durée. */
   const RECUP_DEF={titre:n=>'Fragment '+n+' récupéré',cercle:'hex',son:'',duree:3900};
-  const RECUP={I:{cercle:'hex'},II:{cercle:'rings'},III:{cercle:'square'},IV:{cercle:'penta'},V:{cercle:'hex'}};
+  const RECUP={I:{cercle:'hex'},II:{cercle:'rings'},III:{cercle:'square'},IV:{cercle:'penta'},V:{cercle:'hex',sous:'5/5 FRAGMENTS RÉCUPÉRÉS'}};
   const chime=src=>{if(src){try{const a=new Audio(src);a.volume=.6;a.play().catch(()=>{});return}catch(_){}}
     try{const A=new(window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[[523.25,0],[659.25,.16],[783.99,.32],[1046.5,.5]].forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;
       g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+1.1);o.connect(g).connect(A.destination);o.start(t+d);o.stop(t+d+1.2)});setTimeout(()=>A.close(),2200)}catch(_){}};
@@ -1655,7 +1855,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
     if(!reduce){replay(screen,'glitch');term.classList.add('fx-gg');setTimeout(()=>term.classList.remove('fx-gg'),700)}
     chime(c.son);
     const o=document.createElement('div');o.className='recup cine';o.setAttribute('role','status');
-    o.innerHTML=`<div class="rc-in"><div class="rc-sig">${sigil(90+ROMI(n),c.cercle,false)}</div><p class="rc-t">${esc(c.titre(n))}</p><p class="rc-w" aria-label="${esc(mot)}"></p></div>`;
+    o.innerHTML=`<div class="rc-in"><div class="rc-sig">${sigil(90+ROMI(n),c.cercle,false)}</div><p class="rc-t">${esc(c.titre(n))}</p><p class="rc-w" aria-label="${esc(mot)}"></p>${c.sous?`<p class="rc-s">${esc(c.sous)}</p>`:''}</div>`;
     document.body.appendChild(o);const w=o.querySelector('.rc-w');
     setTimeout(()=>{if(reduce){w.textContent=mot;return}let k=0;const L=[...mot];const iv=setInterval(()=>{k++;w.textContent=L.map((ch,i)=>i<Math.floor(k/3)||ch===' '?ch:NOISE[(i*5+k*3)%NOISE.length]).join('');if(k>=L.length*3){clearInterval(iv);w.textContent=mot;w.classList.add('ok')}},55)},1100);
     setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();res()},550)},c.duree)});
@@ -1668,7 +1868,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
       VW=r;renderList();renderOvr(g);$('ovr').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
       toast('Fragment '+g.join(', ')+' déverrouillé','> Protocole Override : '+VW.override.count+'/5');
       if(r.ouvrir)setTimeout(()=>openWin(r.ouvrir),1500);
-      if(VW.override.mat)setTimeout(showFin,1600);return}
+      if(VW.override.mat)setTimeout(()=>showFin(true),1600);return}
     if(r.files){VW=r;renderList();renderOvr([]);p2sync()}
     if(r.ouvrir)openWin(r.ouvrir)};
   window.DTERM={api:(u,d)=>api(u,d),badge:()=>BADGE,saveBadge,apply:r=>apply(r),vue:()=>VW,ouvrir:i=>openWin(i),toast:(t,sm)=>toast(t,sm)};
@@ -1851,22 +2051,35 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
   const statNum=(s,k)=>{const v=s.stats&&s.stats[k];return typeof v==='number'?v:-1};
   const vSujets=()=>{const q=norm(P2S.q);let L=P2D.sujets.filter(s=>(!q||norm(s.pseudo).includes(q))&&(!P2S.fn||s.nature===P2S.fn)&&(!P2S.fc||s.classe===P2S.fc)&&(!P2S.fs||s.specialisation===P2S.fs));
     if(P2S.tri!=='pseudo')L=[...L].sort((a,b)=>statNum(b,P2S.tri)-statNum(a,P2S.tri));
-    if(!P2S.sujet)P2S.sujet=(P2D.sujets.find(s=>!s.classifie&&!s.enAttente)||P2D.sujets[0]).id;
-    const all=P2D.sujets.filter(s=>!s.classifie);
+    if(!P2S.sujet)P2S.sujet=(P2D.sujets.find(s=>!s.classifie&&!s.declassifie&&!s.enAttente)||P2D.sujets[0]).id;
+    const all=P2D.sujets.filter(s=>!s.classifie&&!s.declassifie);
     return `<div class="rg"><aside class="rgl"><input type="search" class="in" data-f="q" placeholder="rechercher un pseudo" value="${ea(P2S.q)}" aria-label="rechercher un pseudo">
 <div class="rgf"><select data-f="fn" aria-label="nature">${opts(all.map(s=>s.nature),P2S.fn,'nature')}</select><select data-f="fc" aria-label="classe">${opts(all.map(s=>s.classe),P2S.fc,'classe')}</select><select data-f="fs" aria-label="spécialisation">${opts(all.map(s=>s.specialisation),P2S.fs,'spécialisation')}</select>
 <select data-f="tri" aria-label="trier">${[['pseudo','tri : pseudo'],...STATL.map(([k,l])=>[k,'tri : '+l.toLowerCase()])].map(([k,l])=>`<option value="${k}"${k===P2S.tri?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
-<ul class="rgs">${L.map(s=>`<li><button type="button" data-s="${ea(s.id)}" class="${s.id===P2S.sujet?'on':''}${s.classifie?' red':''}${s.enAttente?' wait':''}${s.compromis?' cmp':''}"><b>${esc(s.pseudo)}</b><small>${s.classifie?'CLASSIFIÉ':esc(s.terre||'')}</small>${P2S.tri!=='pseudo'&&!s.classifie?`<i>${statNum(s,P2S.tri)<0?'—':statNum(s,P2S.tri)}</i>`:''}</button></li>`).join('')||'<li class="mut">aucun sujet</li>'}</ul>
+<ul class="rgs">${L.map(s=>`<li><button type="button" data-s="${ea(s.id)}" class="${s.id===P2S.sujet?'on':''}${s.classifie?' red':''}${s.enAttente?' wait':''}${s.compromis?' cmp':''}"><b>${esc(s.pseudo)}${s.declassifie?nvTag(s.id):''}</b><small>${s.classifie?'CLASSIFIÉ':s.declassifie?'DÉCLASSIFIÉ':esc(s.terre||'')}</small>${P2S.tri!=='pseudo'&&!s.classifie&&!s.declassifie?`<i>${statNum(s,P2S.tri)<0?'—':statNum(s,P2S.tri)}</i>`:''}</button></li>`).join('')||'<li class="mut">aucun sujet</li>'}</ul>
 <p class="mut rgc">${L.length} / ${P2D.sujets.length} sujets</p></aside><section class="dc-main">${dossier(S_(P2S.sujet))}</section></div>`};
   const bar=(lab,v)=>{const sp=typeof v!=='number';const n=sp?0:Math.max(0,Math.min(7,v));const t=sp?(SPEC[norm(v)==='classifie'?'classifié':String(v).toLowerCase()]||String(v).toUpperCase()):String(v);
     const inf=sp&&norm(String(v))==='incommensurable';return `<div class="st${sp?' sp':''}${inf?' inf':''}"><span>${esc(lab)}</span><span class="sg" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i${i<n||inf?' class="f"':''}></i>`).join('')}</span><b>${esc(t)}</b></div>`};
   const sec=(t,arr,cls)=>arr&&arr.length?`<div class="cs${cls?' '+cls:''}"><h5>${t}</h5><ul>${arr.map(x=>`<li>${cens(x)}</li>`).join('')}</ul></div>`:'';
   const annot=t=>`<aside class="annot"><h5><span class="ad">D.</span> Annotation personnelle</h5><blockquote>${cens(t||'')}</blockquote><p class="dsig">— D.</p></aside>`;
+  const DCLV=()=>{try{return JSON.parse(localStorage.getItem('d_dcl_vu')||'[]')}catch(_){return []}};
+  const dclNeuf=id=>!DCLV().includes(id);
+  const dclVu=id=>{const v=DCLV();if(v.includes(id))return;v.push(id);try{localStorage.setItem('d_dcl_vu',JSON.stringify(v))}catch(_){}};
+  const nvTag=id=>dclNeuf(id)?'<span class="nv">NOUVEAU</span>':'';
+  const dosDcl=s=>{const anim=dclNeuf(s.id);let k=0;const cz=t=>`<span class="cz${anim?' c':''}" style="--d:${(0.4+(k++)*0.12).toFixed(2)}s">${esc(t)}</span>`;
+    const out=`<div class="nass ndcl"><p class="k">${esc(s.titre)}</p><h2>${esc(s.pseudo.toUpperCase())}</h2><p class="cl" style="color:#8ff0b0">Classification levée</p>
+<div class="ndc"><section><h4>IDENTIFICATION</h4><dl>${(s.identification||[]).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${cz(b)}</dd>`).join('')}</dl></section>
+<section><h4>CAPACITÉS CONFIRMÉES</h4><ul>${(s.capacites||[]).map(x=>`<li>${cz(x)}</li>`).join('')}</ul></section>
+<section><h4>HISTORIQUE</h4>${String(s.historique||'').split(/\n\n+/).map(x=>`<p>${cz(x)}</p>`).join('')}</section>
+<section><h4>OBSERVATIONS</h4><ul>${(s.observations||[]).map(x=>`<li>${cz(x)}</li>`).join('')}</ul></section>
+<section><h4>STATUT</h4><div class="stx">${(s.statut||[]).map(x=>`<b>${capAcc(x)}</b>`).join('')}</div></section></div></div>`;
+    dclVu(s.id);return out};
   const dossier=s=>{if(!s)return '';
+    if(s.declassifie)return dosDcl(s);
     if(s.classifie)return `<div class="nass"><p class="k">${esc(s.titre)}</p><h2>${esc(s.pseudo.toUpperCase())}</h2><p class="cl">Dossier classifié</p><p class="ins">Accréditation insuffisante.</p>${annot(s.annotation)}</div>`;
     if(s.enAttente)return `<div class="wait-d"><p class="k">Dossier d'identification</p><h2>${esc(s.pseudo)}</h2><p>${esc(s.terre||'')}</p><p class="mut">&gt; dossier en cours de compilation.</p>${s.rapports.length?`<div class="cs"><h5>Rapports d'incidents multiversels</h5><ul class="ln">${s.rapports.map(x=>`<li>${lh(x.id||x)}</li>`).join('')}</ul></div>`:''}</div>`;
     const F=(l,v)=>`<div><dt>${l}</dt><dd>${v?cens(v):'<span class="mut">—</span>'}</dd></div>`;const c=s.capacites||{};
-    return `<article class="dos${s.theme?' th-'+ea(s.theme):''}"><div class="dtop"><section class="idc">${s.portrait?`<img class="por" src="${ea(s.portrait)}" alt="">`:''}<div class="idh"><p class="k">Dossier d'identification · <span class="tid">${esc(s.id)}</span></p><h2 class="pse">${esc(s.pseudo)}</h2><p class="ncode"><span>Nom de code</span><b>${s.nomCode?cens(s.nomCode):'—'}</b><i>${s.terre?cens(s.terre):''}</i></p></div><p class="sts${s.compromis?' cmp':''}"><span>Statut du recrutement</span><b>${s.statut?cens(s.statut):'—'}</b></p><dl>${F('Nature biologique',s.nature)}${F('Classe',s.classe)}${F('Spécialisation',s.specialisation)}${F('Origine des capacités',s.origine)}</dl></section>${annot(s.annotation)}</div>
+    return `<article class="dos${s.theme?' th-'+ea(s.theme):''}"><div class="dtop"><section class="idc">${s.portrait?`<img class="por" src="${ea(s.portrait)}" alt="">`:''}<div class="idh"><p class="k">Dossier d'identification · <span class="tid">${esc(s.id)}</span></p><h2 class="pse">${esc(s.pseudo)}</h2><p class="ncode"><span>Nom de code</span><b>${s.nomCode?cens(s.nomCode):'—'}</b><i>${s.terre?cens(s.terre):''}</i></p></div><p class="sts${s.compromis?' cmp':''}"><span>Statut du recrutement</span><b>${s.statut?cens(s.statut):'—'}</b></p><dl>${F('Nature biologique',s.nature)}${F('Classe',s.classe)}${F('Spécialisation',s.specialisation)}${F('Origine des capacités',s.origine)}</dl></section>${annot(s.annotation)}</div>${s.addendum?`<aside class="annot resid"><h5><span class="ad">⌁</span> Enregistrement résiduel · annotation confidentielle</h5><blockquote>${cens(s.addendum)}</blockquote></aside>`:''}
 <div class="dmid"><section class="ev"><h4>Évaluation des capacités</h4>${STATL.map(([k,l])=>bar(l,s.stats[k])).join('')}</section>
 <section class="cpt"><h4>Capacités recensées</h4><div class="cgrid">${sec(c.secondaires&&c.secondaires.length?'Pouvoirs principaux':'Capacités',c.principaux)}${sec('Capacités secondaires',c.secondaires)}${sec('Technique spéciale',c.techniques)}${sec('Équipements',c.equipements)}${sec('Vulnérabilités identifiées',c.limitations,'vul')}</div></section></div>
 <div class="dbot"><section class="hist"><h4>Historique du sujet</h4><div class="scr">${paras(s.historique)||'<p class="mut">—</p>'}</div></section>
@@ -1877,12 +2090,13 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
     if(!P2S.arch&&P2D.histoires[0])P2S.arch=P2D.histoires[0].id;
     return `<div class="rg"><aside class="rgl"><input type="search" class="in" data-f="aq" placeholder="rechercher un titre" value="${ea(P2S.aq)}" aria-label="rechercher un titre">
 <div class="rgf"><select data-f="ap" aria-label="personnage"><option value="">personnage</option>${P2D.sujets.map(s=>`<option value="${ea(s.id)}"${s.id===P2S.ap?' selected':''}>${esc(s.pseudo)}</option>`).join('')}</select><select data-f="at" aria-label="type">${opts(P2D.histoires.map(h=>h.type),P2S.at,'type')}</select><select data-f="ae" aria-label="Terre">${opts(P2D.histoires.map(h=>h.terre),P2S.ae,'Terre')}</select></div>
-<ul class="rgs">${H.map(h=>`<li><button type="button" data-h="${ea(h.id)}" class="${h.id===P2S.arch?'on':''}"><b>${cens(h.titre)}</b><small>${esc(h.id)} · ${esc(h.type)}</small></button></li>`).join('')||'<li class="mut">aucune archive</li>'}</ul>
+<ul class="rgs">${H.map(h=>`<li><button type="button" data-h="${ea(h.id)}" class="${h.id===P2S.arch?'on':''}"><b>${cens(h.titre)}${h.id==='AM-015'?nvTag('AM-015'):''}</b><small>${esc(h.id)} · ${esc(h.type)}</small></button></li>`).join('')||'<li class="mut">aucune archive</li>'}</ul>
 <p class="mut rgc">${H.length} / ${P2D.histoires.length} archives</p></aside><section class="dc-main">${archive(H_(P2S.arch))}</section></div>`};
   const archive=h=>{if(!h)return '<div class="empty-s"><h4>Archives multiverselles</h4><p class="dcl-wait">Données en cours de déclassification</p></div>';
+    if(h.id==='AM-015')dclVu('AM-015');
     return `<article class="arc"><header><p class="k">Rapport d'incident multiversel · ${esc(h.id)}</p><h3>${cens(h.titre)}</h3><p class="meta"><span class="rt">${esc(h.type)}</span> ${cens(h.terre)}</p>
 <p class="who">${h.personnages.map(id=>{const ro=(h.roles||{})[id];return ro&&ro!=='participant'?`<span class="wrole">${lk(id)}<i>${ro==='secondaire'?'intervenant secondaire':'mentionné'}</i></span>`:lk(id)}).join('')}</p>${h.note?`<p class="anote">${cens(h.note)}</p>`:''}</header>
-<div class="agrid"><div class="acol"><section class="ares"><h4>Résumé</h4>${paras(h.resume)}</section>${annot(h.annotation)}</div>
+<div class="agrid"><div class="acol"><section class="ares"><h4>Résumé</h4>${paras(h.resume)}</section>${h.annotation?annot(h.annotation):''}</div>
 <div class="acol">${h.donnees.length?`<section class="adon"><h4>Données opérationnelles</h4><table>${h.donnees.map(([k,v])=>`<tr><th>${cens(k)}</th><td>${cens(v)}</td></tr>`).join('')}</table></section>`:''}
 ${h.relations.length?`<section class="arel"><h4>Relations établies</h4><ul class="ln">${h.relations.map(r=>r.sens==='groupe'?`<li><span class="rs">⁂</span><span class="rw">${r.groupe.map(x=>lk(x)).join(', ')}</span><span class="rt">${esc(r.type)}</span></li>`:`<li>${lk(r.a)}<span class="rs" title="${r.sens==='reciproque'?'relation réciproque':'relation à sens unique'}">${r.sens==='reciproque'?'↔':'→'}</span>${lk(r.b)}<span class="rt">${esc(r.type)}</span></li>`).join('')}</ul></section>`:''}</div></div>
 ${h.rapport?(P2S.rapport?`<section class="full"><div class="fh"><h4>Rapport intégral · ${esc(h.id)}</h4><button type="button" class="tg" data-rap="0">Refermer le rapport</button></div><div class="scr">${paras(h.rapport)}</div></section>`:`<button type="button" class="tg big" data-rap="1"><span>▸</span> Lire le rapport intégral</button>`):''}</article>`};
