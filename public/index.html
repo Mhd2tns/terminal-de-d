@@ -544,6 +544,7 @@ body.fx-dist main{animation:dist 1.6s ease-in-out both}@keyframes dist{20%{filte
 @media(prefers-reduced-motion:reduce){.ach{animation:none}}
 
 /* ---------- récupération d'un fragment ---------- */
+.recup .rc-s{margin:14px 0 0;font:600 13px var(--mono);letter-spacing:.32em;color:#9fdcae;opacity:0;animation:rcs .9s ease 2.4s forwards}@keyframes rcs{to{opacity:1}}
 .recup{position:fixed;inset:0;z-index:1180;display:grid;place-items:center;background:rgba(0,4,2,.88);animation:fadein .45s both;text-align:center;padding:20px}
 .recup.out{animation:fxout .55s both}
 .rc-in{display:grid;justify-items:center;gap:10px}
@@ -915,6 +916,7 @@ body.tx-on{overflow:hidden}
 .idc dt{font-size:10.5px;letter-spacing:.12em;color:var(--tx3);margin-bottom:3px}.idc dd{font:500 15px/1.3 var(--sans);color:#ecfff2}
 .idc dl div:first-child dd{font:500 15px/1.3 var(--sans);text-transform:none}
 /* annotation de D. */
+.annot.resid{margin-top:12px;border-style:dashed}.annot.resid h5{letter-spacing:.12em}
 .annot{position:relative;border:1px solid #3c8a58;border-left:0;border-radius:var(--r);padding:18px 22px 16px 26px;
  background:radial-gradient(400px 200px at 100% 0,rgba(127,224,160,.14),transparent 70%),linear-gradient(135deg,#0c2e1a,#04120a);box-shadow:0 0 30px rgba(63,180,100,.12),inset 0 0 0 1px rgba(127,224,160,.06)}
 .annot::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:var(--r) 0 0 var(--r);background:linear-gradient(180deg,#a8f5c2,#2f8a4f);box-shadow:0 0 14px rgba(127,224,160,.55)}
@@ -1351,7 +1353,7 @@ document.body.insertAdjacentHTML('beforeend',[['-14vw','12vh','hex',30],['84vw',
  const sc=SCRAPS.map(([k,t])=>`<div class="scrap" style="left:${side().toFixed(1)}%;top:${R(3,88).toFixed(1)}%;transform:rotate(${R(-12,12).toFixed(0)}deg)"><span class="no">#${Math.floor(R(1,17))}</span>${k==='sfx'?`<span class="sfx">${esc(t)}</span>`:`<span class="bub">${esc(t)}</span>`}</div>`).join('');
  $('debris').innerHTML=d+nu+sc}
 
-/* ---------- cendres ---------- */
+/* ---------- particules ---------- */
 {const cv=$('ash'),ctx=cv.getContext('2d');let W,H;
  const rs=()=>{const k=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*k;cv.height=H*k;ctx.setTransform(k,0,0,k,0,0)};rs();addEventListener('resize',rs);
  const M=Math.random,ash=[...Array(innerWidth<700?70:140)].map((_,i)=>({x:M()*W,y:M()*H,s:i<10?2.4+M()*2:.5+M()*1.5,vx:-(.1+M()*.3),vy:(.25+M()*.55)*(i<10?2:1),a:i<10?.12:.15+M()*.4,w:M()*6.28}));
@@ -1388,7 +1390,7 @@ const openGranted=async V=>{done=true;try{if(!V||!Array.isArray(V.files))throw 0
   const markSeen=id=>{SEEN.add(id);try{localStorage.setItem('d_seen',JSON.stringify([...SEEN]))}catch(e){}};
   // dossiers thématiques (identifiants stables) ; un fichier inconnu va dans FICHIERS SYSTÈME
   const DOSSIERS=[['tx','Transmissions'],['ad','Archives de D.'],['ci','Communications interceptées'],['sy','Fichiers système']];
-  const CLASSE={f1:'tx','a:phase3':'tx','a:trans04':'tx','a:tfinale':'tx',f0:'ad',f2:'ad',f4:'ad','a:domination':'ad','a:comm03':'ci'};
+  const CLASSE={p5idx:'sy',f1:'tx','a:phase3':'tx','a:trans04':'tx','a:tfinale':'tx',f0:'ad',f2:'ad',f4:'ad','a:domination':'ad','a:comm03':'ci'};
   const classe=f=>CLASSE[f.id]||(/^t:|^a:trans|^a:transmission/.test(f.id)||/^transmission/i.test(f.n)?'tx':/^a:comm/.test(f.id)||/communication|interception|rapport/i.test(f.n)?'ci':'sy');
   const CACHES=new Set(['a:tnass']);          // présentés comme objet indépendant (APPAREIL ABANDONNÉ)
   let OUVERTS=new Set();try{OUVERTS=new Set(JSON.parse(sessionStorage.getItem('d_dirs')||'[]'))}catch(e){}
@@ -1647,7 +1649,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
   /* ---------- récupération d'un fragment (vraies énigmes uniquement) ----------
      Réglages par fragment : titre, cercle (type de sceau), son (fichier dans public/, sinon carillon généré), durée. */
   const RECUP_DEF={titre:n=>'Fragment '+n+' récupéré',cercle:'hex',son:'',duree:3900};
-  const RECUP={I:{cercle:'hex'},II:{cercle:'rings'},III:{cercle:'square'},IV:{cercle:'penta'},V:{cercle:'hex'}};
+  const RECUP={I:{cercle:'hex'},II:{cercle:'rings'},III:{cercle:'square'},IV:{cercle:'penta'},V:{cercle:'hex',sous:'5/5 FRAGMENTS RÉCUPÉRÉS'}};
   const chime=src=>{if(src){try{const a=new Audio(src);a.volume=.6;a.play().catch(()=>{});return}catch(_){}}
     try{const A=new(window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[[523.25,0],[659.25,.16],[783.99,.32],[1046.5,.5]].forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;
       g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+1.1);o.connect(g).connect(A.destination);o.start(t+d);o.stop(t+d+1.2)});setTimeout(()=>A.close(),2200)}catch(_){}};
@@ -1655,7 +1657,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
     if(!reduce){replay(screen,'glitch');term.classList.add('fx-gg');setTimeout(()=>term.classList.remove('fx-gg'),700)}
     chime(c.son);
     const o=document.createElement('div');o.className='recup cine';o.setAttribute('role','status');
-    o.innerHTML=`<div class="rc-in"><div class="rc-sig">${sigil(90+ROMI(n),c.cercle,false)}</div><p class="rc-t">${esc(c.titre(n))}</p><p class="rc-w" aria-label="${esc(mot)}"></p></div>`;
+    o.innerHTML=`<div class="rc-in"><div class="rc-sig">${sigil(90+ROMI(n),c.cercle,false)}</div><p class="rc-t">${esc(c.titre(n))}</p><p class="rc-w" aria-label="${esc(mot)}"></p>${c.sous?`<p class="rc-s">${esc(c.sous)}</p>`:''}</div>`;
     document.body.appendChild(o);const w=o.querySelector('.rc-w');
     setTimeout(()=>{if(reduce){w.textContent=mot;return}let k=0;const L=[...mot];const iv=setInterval(()=>{k++;w.textContent=L.map((ch,i)=>i<Math.floor(k/3)||ch===' '?ch:NOISE[(i*5+k*3)%NOISE.length]).join('');if(k>=L.length*3){clearInterval(iv);w.textContent=mot;w.classList.add('ok')}},55)},1100);
     setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();res()},550)},c.duree)});
@@ -1866,7 +1868,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
     if(s.classifie)return `<div class="nass"><p class="k">${esc(s.titre)}</p><h2>${esc(s.pseudo.toUpperCase())}</h2><p class="cl">Dossier classifié</p><p class="ins">Accréditation insuffisante.</p>${annot(s.annotation)}</div>`;
     if(s.enAttente)return `<div class="wait-d"><p class="k">Dossier d'identification</p><h2>${esc(s.pseudo)}</h2><p>${esc(s.terre||'')}</p><p class="mut">&gt; dossier en cours de compilation.</p>${s.rapports.length?`<div class="cs"><h5>Rapports d'incidents multiversels</h5><ul class="ln">${s.rapports.map(x=>`<li>${lh(x.id||x)}</li>`).join('')}</ul></div>`:''}</div>`;
     const F=(l,v)=>`<div><dt>${l}</dt><dd>${v?cens(v):'<span class="mut">—</span>'}</dd></div>`;const c=s.capacites||{};
-    return `<article class="dos${s.theme?' th-'+ea(s.theme):''}"><div class="dtop"><section class="idc">${s.portrait?`<img class="por" src="${ea(s.portrait)}" alt="">`:''}<div class="idh"><p class="k">Dossier d'identification · <span class="tid">${esc(s.id)}</span></p><h2 class="pse">${esc(s.pseudo)}</h2><p class="ncode"><span>Nom de code</span><b>${s.nomCode?cens(s.nomCode):'—'}</b><i>${s.terre?cens(s.terre):''}</i></p></div><p class="sts${s.compromis?' cmp':''}"><span>Statut du recrutement</span><b>${s.statut?cens(s.statut):'—'}</b></p><dl>${F('Nature biologique',s.nature)}${F('Classe',s.classe)}${F('Spécialisation',s.specialisation)}${F('Origine des capacités',s.origine)}</dl></section>${annot(s.annotation)}</div>
+    return `<article class="dos${s.theme?' th-'+ea(s.theme):''}"><div class="dtop"><section class="idc">${s.portrait?`<img class="por" src="${ea(s.portrait)}" alt="">`:''}<div class="idh"><p class="k">Dossier d'identification · <span class="tid">${esc(s.id)}</span></p><h2 class="pse">${esc(s.pseudo)}</h2><p class="ncode"><span>Nom de code</span><b>${s.nomCode?cens(s.nomCode):'—'}</b><i>${s.terre?cens(s.terre):''}</i></p></div><p class="sts${s.compromis?' cmp':''}"><span>Statut du recrutement</span><b>${s.statut?cens(s.statut):'—'}</b></p><dl>${F('Nature biologique',s.nature)}${F('Classe',s.classe)}${F('Spécialisation',s.specialisation)}${F('Origine des capacités',s.origine)}</dl></section>${annot(s.annotation)}</div>${s.addendum?`<aside class="annot resid"><h5><span class="ad">⌁</span> Enregistrement résiduel · annotation confidentielle</h5><blockquote>${cens(s.addendum)}</blockquote></aside>`:''}
 <div class="dmid"><section class="ev"><h4>Évaluation des capacités</h4>${STATL.map(([k,l])=>bar(l,s.stats[k])).join('')}</section>
 <section class="cpt"><h4>Capacités recensées</h4><div class="cgrid">${sec(c.secondaires&&c.secondaires.length?'Pouvoirs principaux':'Capacités',c.principaux)}${sec('Capacités secondaires',c.secondaires)}${sec('Technique spéciale',c.techniques)}${sec('Équipements',c.equipements)}${sec('Vulnérabilités identifiées',c.limitations,'vul')}</div></section></div>
 <div class="dbot"><section class="hist"><h4>Historique du sujet</h4><div class="scr">${paras(s.historique)||'<p class="mut">—</p>'}</div></section>
@@ -1882,7 +1884,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
   const archive=h=>{if(!h)return '<div class="empty-s"><h4>Archives multiverselles</h4><p class="dcl-wait">Données en cours de déclassification</p></div>';
     return `<article class="arc"><header><p class="k">Rapport d'incident multiversel · ${esc(h.id)}</p><h3>${cens(h.titre)}</h3><p class="meta"><span class="rt">${esc(h.type)}</span> ${cens(h.terre)}</p>
 <p class="who">${h.personnages.map(id=>{const ro=(h.roles||{})[id];return ro&&ro!=='participant'?`<span class="wrole">${lk(id)}<i>${ro==='secondaire'?'intervenant secondaire':'mentionné'}</i></span>`:lk(id)}).join('')}</p>${h.note?`<p class="anote">${cens(h.note)}</p>`:''}</header>
-<div class="agrid"><div class="acol"><section class="ares"><h4>Résumé</h4>${paras(h.resume)}</section>${annot(h.annotation)}</div>
+<div class="agrid"><div class="acol"><section class="ares"><h4>Résumé</h4>${paras(h.resume)}</section>${h.annotation?annot(h.annotation):''}</div>
 <div class="acol">${h.donnees.length?`<section class="adon"><h4>Données opérationnelles</h4><table>${h.donnees.map(([k,v])=>`<tr><th>${cens(k)}</th><td>${cens(v)}</td></tr>`).join('')}</table></section>`:''}
 ${h.relations.length?`<section class="arel"><h4>Relations établies</h4><ul class="ln">${h.relations.map(r=>r.sens==='groupe'?`<li><span class="rs">⁂</span><span class="rw">${r.groupe.map(x=>lk(x)).join(', ')}</span><span class="rt">${esc(r.type)}</span></li>`:`<li>${lk(r.a)}<span class="rs" title="${r.sens==='reciproque'?'relation réciproque':'relation à sens unique'}">${r.sens==='reciproque'?'↔':'→'}</span>${lk(r.b)}<span class="rt">${esc(r.type)}</span></li>`).join('')}</ul></section>`:''}</div></div>
 ${h.rapport?(P2S.rapport?`<section class="full"><div class="fh"><h4>Rapport intégral · ${esc(h.id)}</h4><button type="button" class="tg" data-rap="0">Refermer le rapport</button></div><div class="scr">${paras(h.rapport)}</div></section>`:`<button type="button" class="tg big" data-rap="1"><span>▸</span> Lire le rapport intégral</button>`):''}</article>`};

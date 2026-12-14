@@ -69,6 +69,12 @@ th{color:var(--dim);font-weight:400}
     </form>
 
     <div class="box">
+      <b style="color:var(--hi)">Phase V — Protocole SUCCESSION</b>
+      <p class="note" style="margin:6px 0 8px" id="p5s">—</p>
+      <div class="row"><button type="button" id="p5on">Activer maintenant</button><button type="button" id="p5off">Retirer l'activation manuelle</button></div>
+      <p class="note" style="margin:6px 0 0">Un joueur qui a déjà eu accès le garde (son accès est enregistré dans sa sauvegarde).</p>
+    </div>
+    <div class="box">
       <b style="color:var(--hi)">Transmission secrète (sceau) — visionnages complets : <span id="neg">0</span></b>
       <p class="note" style="margin:6px 0 8px">Code attendu en message privé : celui affiché à la fin de la vidéo secrète. Récompense attribuée manuellement.</p>
       <div style="overflow:auto"><table><thead><tr><th>Sceau découvert le</th><th>Vidéo vue le</th><th>Matricule (si obtenu)</th></tr></thead><tbody id="eggs"></tbody></table></div>
@@ -99,6 +105,7 @@ const out401=r=>{if(r.st===401){T='';try{sessionStorage.removeItem('g_t')}catch(
 const load=async()=>{const r=await api({action:'liste'});if(out401(r))return;
   $('nostore').hidden=r.persistent!==false;
   const l=(r.liste||[]).sort((a,b)=>a.cree<b.cree?1:-1);$('n').textContent=l.length;
+  if(r.p5)$('p5s').textContent=r.p5.ouverteDate?'Ouverte (date atteinte : '+r.p5.date+').':(r.p5.force?'Ouverte manuellement — ouverture prévue : '+r.p5.date+'.':'Fermée — ouverture prévue : '+r.p5.date+' (heure de Paris).');
   const eg=(r.oeufs||[]).sort((a,b)=>a.vu<b.vu?1:-1);$('neg').textContent=eg.length;$('eggs').innerHTML=eg.map(x=>`<tr><td>${fmt(x.decouvert)}</td><td>${fmt(x.vu)}</td><td>${esc(x.m)||'—'}</td></tr>`).join('');
   $('list').innerHTML=l.map(x=>`<tr><td><b>${esc(x.m)}</b></td><td>${fmt(x.cree)}</td><td class="st-${x.statut}">${x.statut==='valide'?'validé':'non utilisé'}</td><td>${esc(x.pseudo)||'—'}</td><td>${fmt(x.valide)}</td><td>${x.vu||''}</td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--dim)">Aucun matricule pour l\'instant.</td></tr>'};
 const enter=()=>{$('login').hidden=true;$('app').hidden=false;load()};
@@ -125,6 +132,8 @@ $('refresh').onclick=load;
 const P3N={NOT_STARTED:'non commencée (terminal libre)',ANCHOR_INITIALIZATION:'initialisation',NASS_INTRUSION:'intrusion',COMMUNICATION:'canal de communication',AUXILIARY_CHANNEL:'canal de secours',VICTORY_SEQUENCE:'séquence de victoire',COMPLETED:'terminée'};
 const p3show=r=>{const o=$('p3o');o.hidden=false;if(!r.ok){o.className='verdict v-bad';o.textContent='✖ '+(r.err||'Erreur.');return}
   o.className='verdict v-ok';o.innerHTML='Étape : <b>'+esc(P3N[r.etat]||r.etat.replace('BOSS_PHASE_','combat, phase '))+'</b><br>Phases validées : '+r.cp+'/5<br>Depuis : '+fmt(r.depuis)+(r.admin?'<br>Dernière intervention : '+fmt(r.admin):'')};
+const p5set=async on=>{if(!confirm(on?'Ouvrir la Phase V à tous les joueurs éligibles maintenant ?':'Retirer l\'activation manuelle ?'))return;const r=await api({action:'p5',on});if(out401(r))return;load()};
+$('p5on').onclick=()=>p5set(true);$('p5off').onclick=()=>p5set(false);
 $('p3f').onsubmit=async e=>{e.preventDefault();const r=await api({action:'p3voir',code:$('p3c').value});if(out401(r))return;p3show(r)};
 $('p3f').querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{if(!$('p3c').value.trim())return;
   const lib={combat:'renvoyer ce joueur au combat (checkpoints conservés)',liberer:'rendre le terminal à ce joueur (il pourra relancer la commande)',terminer:'terminer la phase III pour ce joueur et lui donner le fragment III'}[b.dataset.op];

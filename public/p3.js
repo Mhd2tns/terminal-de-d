@@ -67,6 +67,8 @@ button{font-family:inherit}
 @keyframes p3shake{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% - 5px),calc(-50% + 2px))}40%{transform:translate(calc(-50% + 4px),calc(-50% - 2px))}60%{transform:translate(calc(-50% - 3px),-50%)}80%{transform:translate(calc(-50% + 2px),calc(-50% + 1px))}}
 .p3cmd .big{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:14px;background:rgba(20,0,0,.55);pointer-events:none}
 .p3cmd .big b{font:400 clamp(48px,8vw,120px)/.9 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.04em;color:#ff3b2e;text-shadow:0 0 30px rgba(255,40,30,.6),3px 0 rgba(0,255,200,.25),-3px 0 rgba(255,0,80,.35)}
+.ac{position:relative;display:inline-block}.ac::before{content:"";position:absolute;left:44%;top:-.2em;width:.09em;height:.21em;background:currentColor;border-radius:1px}.ac-g::before{transform:rotate(-50deg)}.ac-a::before{left:50%;transform:rotate(50deg)}
+.p3cmd .big.ok{background:rgba(0,14,6,.62)}.p3cmd .big.ok b{color:#8ff0b0;text-shadow:0 0 30px rgba(80,230,130,.6),3px 0 rgba(0,255,200,.2),-3px 0 rgba(255,255,255,.12);font-size:clamp(40px,6.4vw,96px)}
 .p3cmd .big small{font:600 clamp(14px,1.6vw,22px) "IBM Plex Mono",monospace;letter-spacing:.3em;color:#ffb3a8}
 .p3cmd .act{position:absolute;left:50%;bottom:64px;transform:translateX(-50%)}
 .p3btn{all:unset;cursor:pointer;box-sizing:border-box;padding:14px 26px;border-radius:5px;font:400 22px/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.07em;color:#010302;background:linear-gradient(180deg,#8ff0b0,#3faa6a);box-shadow:0 0 26px rgba(80,220,120,.35);text-align:center}
@@ -1317,6 +1319,55 @@ button{font-family:inherit}
     } finally { if (boot) boot.stop(400); fermerCmd(); }
     return true;
   };
+  /* ======================= PHASE V : SUCCESSION_PROTOCOL.exe ======================= */
+  // Même fenêtre CMD et même canal de communication que les protocoles ANCRAGE / liaison tactique.
+  // Les lignes et le dialogue viennent du serveur (après validation de la commande souveraine).
+  const ACC = { 'É': ['E', 'a'], 'È': ['E', 'g'], 'Ê': ['E', 'c'], 'À': ['A', 'g'] };
+  const capAcc = t => esc(t).replace(/[ÉÈÊÀ]/g, c => `<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // American Captain n'a pas de lettres accentuées
+  const succession = async S => {
+    if (CMD) fermerCmd();
+    const w = ouvrirCmd().w;
+    w.setAttribute('aria-label', 'SUCCESSION_PROTOCOL.exe');
+    w.querySelector('.tb b').nextSibling.textContent = ' — PROTOCOLE SUCCESSION';
+    w.querySelector('.pg span').textContent = 'SUCCESSION';
+    progres(0); musique('', 1200);
+    const CL = { ok: 'g', w: 'w', e: 'e', c: 'c' };
+    await Promise.race([charger('boot'), wait(1500)]);
+    let boot = son('boot', { fondu: 0.15 });
+    try {
+      // avalanche de lignes système : les lignes importantes réparties dans le flot
+      const L = S.cmd || [], total = 180; let ui = 0;
+      for (let n = 0; n < total; n++) {
+        const imp = ui < L.length && n >= Math.floor(ui * (total - 4) / L.length);
+        if (imp) { const [c, t] = L[ui++]; ligne(t, CL[c] || ''); } else ligne(deco(), Math.random() < .25 ? 'm' : '');
+        progres(Math.min(88, (n + 1) / total * 88));
+        if (n % 4 === 0) await wait(reduce ? 30 : 190);
+      }
+      while (ui < L.length) { const [c, t] = L[ui++]; ligne(t, CL[c] || ''); }
+      await wait(900);
+      // brève interruption rouge : Nass tente une dernière fois d'intervenir
+      if (boot) { boot.stop(700); boot = null; }
+      son('warning'); rouge(true); w.classList.add('rouge'); glitchSon('moyen', ['cmd', 'fond']); secoue();
+      ligne('[CRITICAL] TRANSFER INTERRUPTED — FOREIGN SIGNATURE EARTH-001', 'c');
+      ligne('[WARNING] Unauthorised channel opened by previous authority', 'w');
+      await wait(1400);
+      await canal(S.dialogue || [], { titre: 'CANAL DE COMMUNICATION — DERNIÈRE INTERVENTION', z: 9400 });
+      // les perturbations rouges s'effacent, l'exécution reprend
+      rouge(false); w.classList.remove('rouge');
+      await wait(1600);
+      ligne('[SYS] Foreign connection terminated. Resuming execution...', '');
+      for (const [c, t] of S.fin || []) { await wait(reduce ? 80 : 650); ligne(t, CL[c] || ''); progres(Math.min(100, (CMD ? parseFloat(CMD.pg.style.width) : 88) + 4)); }
+      progres(100); await wait(700);
+      const big = el('div', 'big ok', `<b>${capAcc(String(S.transfert || '').toUpperCase())}</b>`); w.appendChild(big);
+      await wait(3600);
+      if (!reduce) { w.style.transition = 'transform .32s ease-in,filter .32s,opacity .32s .2s'; w.style.transform = 'translate(-50%,-50%) scaleY(.004)'; w.style.filter = 'brightness(3)'; w.style.opacity = '0'; CMD.dim.style.transition = 'opacity .5s'; CMD.dim.style.opacity = '0'; await wait(600); }
+    } finally {
+      if (boot) boot.stop(400); fermerCmd(); arreterBoucles();
+      document.documentElement.classList.remove('p3-rouge', 'p3-vert');
+      if (AMB.gyro) { AMB.gyro.remove(); AMB.halo.remove(); AMB.gyro = AMB.halo = null; } clearInterval(AMB.timer); AMB.timer = 0;
+    }
+  };
+
   // gestionnaire audio central, partagé avec la Phase IV (une seule musique à la fois pour tout le site)
   window.DAUDIO = {
     son, musique, arreterSon, etouffer, ducker, charger, reveil,
@@ -1421,6 +1472,6 @@ button{font-family:inherit}
   }
   // diagnostic (console) : état du mixage en cours
   const audioEtat = () => ({ contexte: AUD.ctx && AUD.ctx.state, musique: AUD.musicNom, joue: !!AUD.music, etouffe: !!AUD.etouffe, niveauMusique: AUD.music && AUD.music.niv, enCours: { ...AUD.actifs }, charges: Object.keys(AUD.pret), reglages: { ...AUD.v } });
-  window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat, programmeTactique };
+  window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat, programmeTactique, succession };
   if (window.P3_ATTENTE) { const v = window.P3_ATTENTE; window.P3_ATTENTE = null; reprendre(v); }
 })();

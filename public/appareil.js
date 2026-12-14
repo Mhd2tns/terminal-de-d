@@ -176,6 +176,22 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
 .ovl{position:absolute;inset:0;z-index:6;display:grid;place-items:center;text-align:center;background:rgba(1,10,4,.9);gap:8px;align-content:center}
 .latv{display:grid;place-items:center;height:100%;min-height:0}.latv svg{height:100%;max-height:330px;width:auto;max-width:90%;filter:drop-shadow(0 0 12px rgba(143,240,168,.6));animation:lv 6s ease-in-out infinite}@keyframes lv{50%{filter:drop-shadow(0 0 22px rgba(143,240,168,.9))}}
 .latv .ring{animation:rot 90s linear infinite;transform-origin:110px 110px}
+/* Phase V — protocole SUCCESSION */
+.p5t{font-size:1.5em;letter-spacing:.26em;color:#d6ffe0;text-shadow:0 0 14px #8ff0a8;margin:0}
+.p5i p{margin:0;font-size:.82em;letter-spacing:.14em;opacity:.85;line-height:1.7}
+.mx{border-collapse:separate;border-spacing:4px;margin:10px auto;font-variant-numeric:tabular-nums}
+.mx th{font-size:.7em;letter-spacing:.18em;font-weight:400;opacity:.75;padding:2px 6px}
+.mx th.cn{text-align:right;padding-right:10px;font-size:.78em;opacity:.9}
+.mx td{padding:0}.mx button{all:unset;cursor:pointer;display:block;min-width:3.6em;text-align:center;padding:7px 8px;border:1px solid rgba(143,240,168,.35);background:rgba(0,16,6,.55);font-size:1.05em;letter-spacing:.16em;transition:background .15s,box-shadow .15s}
+.mx button:hover{background:rgba(143,240,168,.12)}.mx button:focus-visible{outline:1px dashed #c9f7d6;outline-offset:2px}
+.mx button.pick{background:rgba(143,240,168,.2);border-color:#8ff0a8;box-shadow:0 0 10px rgba(143,240,168,.35) inset;color:#eafff0}
+.p5ph{margin:6px 0 10px;text-align:center}.p5ph p{margin:2px 0;font-size:.86em;letter-spacing:.12em;font-style:italic;color:#c9f7d6}
+.p5f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;max-width:560px;margin:0 auto}
+.p5f label{grid-column:1/-1;font-size:.7em;letter-spacing:.24em;opacity:.8}
+.p5l{font-size:.86em;letter-spacing:.1em;line-height:1.9;min-height:8em}.p5l .w{color:#ffd54a}
+.p5fin{display:grid;justify-items:center;gap:6px;text-align:center}.p5fin b{letter-spacing:.28em;color:#d6ffe0;text-shadow:0 0 12px #8ff0a8}.p5fin small{letter-spacing:.3em;opacity:.75}
+.latv.fond svg{transition:opacity 2.2s ease,filter 2.2s}.latv.fond.out svg{opacity:0;filter:blur(3px)}
+@media(max-width:760px){.mx button{min-width:2.9em;padding:6px 4px;font-size:.92em;letter-spacing:.08em}.mx{border-spacing:2px}}
 @media(max-width:760px){.duo,.m1{grid-template-columns:1fr}.cib{grid-template-columns:repeat(3,1fr)}.gch small{display:none}}
 
 @media(max-width:760px){.dev{grid-template-columns:18px minmax(0,1fr) 18px;padding:0 6px}.rail>*{display:none}.scr{grid-template-columns:0 minmax(0,1fr) 0;gap:0 6px}.sl,.sr,.seal{display:none}.fk i:nth-child(n+3){display:none}.handle{width:60%}}
@@ -346,7 +362,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     vider(); statut('SYNCHRONISATION'); son('synchro'); CODEC.actif = true;
     const z = el('div', 'centre cine', `<div class="big">SYNCHRONISATION DES SIGNATURES...</div><canvas class="hs" id="hs" width="96" height="30"></canvas><div class="pbar"><i id="hp"></i></div><div id="hl" class="ok3"></div>`);
     main().append(el('div'), z, el('div')); const cv = $('hs'), c = cv.getContext('2d');
-    const sprite = (ox, oy, miroir) => { c.fillStyle = '#8ff0a8'; MAIN_D.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') c.fillRect(miroir ? ox - x : ox + x, oy + y, 1, 1); })); };
+    const sprite = (ox, oy, inv) => { c.fillStyle = "#8ff0a8"; MAIN_D.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") c.fillRect(inv ? ox - x : ox + x, oy + y, 1, 1); })); };
     const t0 = performance.now(), D = reduit() ? 1500 : 5000;
     const etapes = ['VÉRIFICATION DES SIGNATURES', 'AUTHENTIFICATION MUTUELLE', 'SYNCHRONISATION DU CANAL', 'LIAISON ÉTABLIE'];
     let k = 0;
@@ -648,6 +664,128 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
   const LATV = () => { const ru = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ'.repeat(2).slice(0, 30); const dots = Array.from({ length: 18 }, (_, j) => { const a = j * 20 * Math.PI / 180, rr = 104 + (j * 7) % 6; return `<circle cx="${(110 + rr * Math.sin(a)).toFixed(1)}" cy="${(110 - rr * Math.cos(a)).toFixed(1)}" r="${1.2 + (j % 3) * .9}" fill="#8ff0a8"/>`; }).join('');
     const pt = ([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#020a05"/><path d="M${x} ${y - 6}L${x + 1.6} ${y - 1.6}L${x + 6} ${y}L${x + 1.6} ${y + 1.6}L${x} ${y + 6}L${x - 1.6} ${y + 1.6}L${x - 6} ${y}L${x - 1.6} ${y - 1.6}Z" fill="#8ff0a8"/>`;
     return `<svg viewBox="-6 -6 232 232" aria-label="Symbole de Latvéria"><g fill="none" stroke="#8ff0a8" stroke-width="3" stroke-linecap="round"><g class="ring"><defs><path id="lsg" d="M110 110m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/></defs><circle cx="110" cy="110" r="96"/><circle cx="110" cy="110" r="74" stroke-width="1.2"/><text font-size="10" letter-spacing="3" fill="#8ff0a8" stroke="none"><textPath href="#lsg">${ru}</textPath></text>${dots}</g><polygon points="110,40 170.6,145 49.4,145"/>${[[110, 40], [170.6, 145], [49.4, 145]].map(pt).join('')}<polygon points="110,180 49.4,75 170.6,75"/><circle cx="110" cy="110" r="58" stroke-dasharray="3 4" stroke-width="1.2"/><circle cx="110" cy="110" r="34" fill="#020a05"/><image href="doom-head-vert.png" x="80" y="80" width="60" height="60" preserveAspectRatio="xMidYMid meet"/></g></svg>`; };
+  /* ======================= PHASE V : PROTOCOLE SUCCESSION ======================= */
+  const appel5 = async (action, extra) => {
+    let r; try { r = await T().api('p5', { action, badge: T().badge(), ...(extra || {}) }); } catch (_) { r = { st: 0 }; }
+    if (r && r.badge) T().saveBadge(r.badge);
+    return r || { st: 0 };
+  };
+  let SEQ = false;
+  const cleAct = () => 'd_p5_act';
+  const p5Activation = async (E, flow) => {
+    // le symbole s'efface, les fréquences s'agitent, quelques interférences, puis les messages système
+    vider(); statut('SIGNAL ENTRANT'); main().append(el('div', 'stat cine', '<span>N/TERM-07 // SYSTÈME OPÉRATIONNEL</span>'), el('div', 'latv fond cine', LATV()), el('div'));
+    await wait(reduit() ? 200 : 1400); if (flow !== FLOW) return false;
+    CODEC.actif = true; CODEC.niveau = 2; root.querySelector('.latv').classList.add('out'); son('glitch', { vol: .55 });
+    const z = root.querySelector('.latv'); z.classList.add('err-fx'); setTimeout(() => z.classList.remove('err-fx'), 520);
+    await wait(reduit() ? 300 : 2300); if (flow !== FLOW) return false;
+    vider(); const box = el('div', 'p5l cine'); main().append(el('div', 'stat cine', '<span>N/TERM-07 // RÉCEPTION</span>'), el('div', 'centre', ''), el('div')); main().children[1].append(box);
+    for (const l of E.activation) {
+      if (flow !== FLOW) return false;
+      const p = el('div', /WARNING/.test(l) ? 'w' : ''); p.textContent = l; box.append(p);
+      son(/WARNING/.test(l) ? 'glitch' : 'interface', { vol: .7 }); if (/WARNING/.test(l)) { const m = main(); m.classList.add('err-fx'); setTimeout(() => m.classList.remove('err-fx'), 520); }
+      await wait(reduit() ? 250 : 1300);
+    }
+    CODEC.actif = false; await wait(reduit() ? 200 : 1400);
+    try { localStorage.setItem(cleAct(), '1'); } catch (_) {}
+    return flow === FLOW;
+  };
+  const p5Enigme = (E, flow) => {
+    vider(); statut('PROTOCOLE SUCCESSION'); CODEC.niveau = 3;
+    const top = el('div', 'stat cine', '<span>N/TERM-07 // PROTOCOLE SUCCESSION</span><span style="margin-left:auto"><button class="btn pt" id="baide" type="button">AIDER UN AUTRE JOUEUR</button></span>');
+    const z = el('div', 'zone'); z.id = 'zone';
+    z.innerHTML = `<div class="cine" style="text-align:center"><h3 class="p5t">${esc(E.titre)}</h3><div class="p5i">${E.intro.map(t => `<p>${esc(t)}</p>`).join('')}</div></div>
+<table class="mx cine" aria-label="Matrice des canaux"><thead><tr><th class="cn">CANAL</th>${[1, 2, 3, 4, 5, 6].map(n => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${E.matrice.map(([c, l]) => `<tr data-c="${esc(c)}"><th class="cn" scope="row">${esc(c)}</th>${l.map((x, i) => `<td><button type="button" data-i="${i}" aria-pressed="false">${esc(x)}</button></td>`).join('')}</tr>`).join('')}</tbody></table>
+<div class="p5ph cine">${E.phrases.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+<form class="p5f" autocomplete="off"><label class="cine" for="p5c">COMMANDE SOUVERAINE REQUISE</label><input class="f" id="p5c" maxlength="40" spellcheck="false" autocomplete="off"><button class="btn pl" type="submit">EXÉCUTER</button><div class="msg cine" id="p5m" aria-live="polite" style="grid-column:1/-1;text-align:center;min-height:1.6em"></div></form>`;
+    main().append(top, z, el('div'));
+    $('baide').onclick = () => { FLOW++; liaison(FLOW); };
+    // repères visuels : une case au plus par ligne, sans aucune confirmation
+    z.querySelector('.mx').onclick = e => { const b = e.target.closest('button'); if (!b) return; const tr = b.closest('tr'), on = !b.classList.contains('pick');
+      tr.querySelectorAll('button').forEach(x => { x.classList.remove('pick'); x.setAttribute('aria-pressed', 'false'); }); if (on) { b.classList.add('pick'); b.setAttribute('aria-pressed', 'true'); } };
+    const f = z.querySelector('form'), inp = $('p5c'), m = $('p5m');
+    f.onsubmit = async e => {
+      e.preventDefault(); const v = inp.value.trim(); if (!v || f.dataset.b) return; f.dataset.b = '1'; f.querySelector('button').disabled = true; m.textContent = ''; m.className = 'msg cine';
+      const r = await appel5('commande', { cmd: v }); delete f.dataset.b; f.querySelector('button').disabled = false; if (flow !== FLOW) return;
+      if (r.ok && r.sequence) return p5Accepte(r.sequence, flow);
+      son('codeKo'); son('glitch', { vol: .45 }); const mm = main(); mm.classList.add('err-fx'); setTimeout(() => mm.classList.remove('err-fx'), 520);
+      m.className = 'msg err cine'; m.textContent = r.slow ? 'TROP DE TENTATIVES — PATIENTEZ UN INSTANT' : (r.out || 'COMMANDE REJETÉE');
+    };
+    setTimeout(() => { if (flow === FLOW) inp.focus({ preventScroll: true }); }, 50);
+  };
+  const p5Accepte = async (seq, flow) => {
+    // commandes inactives, fréquences stabilisées, indicateurs opérationnels
+    const z = $('zone'); if (z) z.classList.add('gele'); CODEC.actif = false; CODEC.niveau = 5; statut('OPÉRATIONNEL'); son('deverrouillage');
+    const o = el('div', 'ovl cine ok3', seq.accepte.map((t, i) => `<p class="${i === 0 ? 'big' : ''}" style="opacity:0;transition:opacity .9s ease ${i * .9}s">${esc(t)}</p>`).join(''));
+    o.style.zIndex = '9'; main().append(o); requestAnimationFrame(() => requestAnimationFrame(() => o.querySelectorAll('p').forEach(p => { p.style.opacity = '1'; })));
+    await wait(reduit() ? 600 : 3600); if (flow !== FLOW) return;
+    lancerSequence(seq, false);
+  };
+  // séquence finale : CMD (P3), dernière confrontation, déclaration de D., fragment V
+  const lancerSequence = async (seq, rejeu) => {
+    if (SEQ) return; SEQ = true;
+    try {
+      await fermer();
+      try { if (window.P3 && window.P3.succession) await window.P3.succession(seq); } catch (_) {}
+      await declaration(seq);
+      if (!rejeu) {
+        let r = { st: 0 }; for (let k = 0; k < 5 && !r.ok; k++) { r = await appel5('recuperer'); if (!r.ok && r.st === 409) break; if (!r.ok) await wait(1200); }
+        if (r.ok) T().apply(r);
+      }
+    } finally { SEQ = false; }
+  };
+  const ACC = { 'É': ['E', 'a'], 'È': ['E', 'g'], 'Ê': ['E', 'c'], 'À': ['A', 'g'] };
+  const capAcc = t => esc(t).replace(/[ÉÈÊÀ]/g, c => `<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // American Captain n'a pas de lettres accentuées
+  const declaration = seq => new Promise(fin => {
+    const h = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0;z-index:9600'; const sh = h.attachShadow({ mode: 'open' });
+    sh.innerHTML = `<style>
+:host{all:initial}*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+.d{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#05170c,#000 70%);display:grid;place-items:center;opacity:0;transition:opacity 1.6s ease;font-family:'Inter D',system-ui,sans-serif;color:#d9f2e0;overflow:auto;padding:4vh 16px}
+.d.on{opacity:1}.w{max-width:720px;text-align:center;display:grid;justify-items:center;gap:14px}
+svg{width:min(230px,42vw);height:auto;opacity:0;transform:scale(.94);transition:opacity 2.4s ease,transform 3s ease;filter:drop-shadow(0 0 18px rgba(143,240,168,.55))}.d.on svg{opacity:1;transform:none}
+svg .ring{animation:r 90s linear infinite;transform-origin:110px 110px}@keyframes r{to{transform:rotate(360deg)}}
+p{margin:0;font-size:clamp(16px,2.3vw,21px);line-height:1.6;opacity:0;transform:translateY(8px);transition:opacity 1.4s ease,transform 1.4s ease}p.v{opacity:1;transform:none}
+p:first-of-type{font:400 clamp(30px,5vw,46px)/1.1 'American Captain',Impact,sans-serif;letter-spacing:.05em;color:#bff7cf;text-shadow:0 0 18px rgba(143,240,168,.45)}
+p:last-of-type{font-weight:600;color:#eafff0;text-shadow:0 0 14px rgba(143,240,168,.4)}
+.ac{position:relative;display:inline-block}.ac::before{content:"";position:absolute;left:44%;top:-.2em;width:.09em;height:.21em;background:currentColor;border-radius:1px}.ac-g::before{transform:rotate(-50deg)}.ac-a::before{left:50%;transform:rotate(50deg)}
+button{all:unset;position:fixed;right:18px;bottom:16px;cursor:pointer;font:12px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#9fdcae;border:1px solid #1f5230;padding:6px 10px;opacity:.7}button:hover{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}</style>
+<div class="d" role="dialog" aria-label="Déclaration de D."><div class="w">${LATV()}${seq.declaration.map((t, i) => `<p>${i === 0 ? capAcc(t.toUpperCase()) : esc(t)}</p>`).join('')}</div><button type="button">PASSER ▸▸</button></div>`;
+    document.body.appendChild(h);
+    const A = window.DAUDIO; try { if (A) A.musique('victory', 1800, 1, true); } catch (_) {}
+    const d = sh.querySelector('.d'), ps = [...sh.querySelectorAll('p')]; let passer = false, fini = false;
+    const terminer = async () => { if (fini) return; fini = true; d.style.transition = 'opacity 1.4s ease'; d.classList.remove('on'); try { if (A) A.musique('', 2600); } catch (_) {} await wait(1500); h.remove(); fin(); };
+    sh.querySelector('button').onclick = () => { passer = true; ps.forEach(p => p.classList.add('v')); setTimeout(terminer, 1200); };
+    (async () => {
+      requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('on')));
+      await wait(reduit() ? 300 : 2600);
+      for (const p of ps) { if (passer) return; p.classList.add('v'); await wait(reduit() ? 300 : 900 + p.textContent.length * 38); }
+      if (passer) return; await wait(reduit() ? 600 : 3800); terminer();
+    })();
+  });
+  const p5Ecran = async (flow) => {
+    const r = await appel5('etat'); if (flow !== FLOW) return true;
+    if (!r.ok || !r.acces) return false;
+    const E = r.enigme;
+    if (r.fini) {                                        // ARG terminé : mention discrète, relecture possible
+      vider(); statut('SUCCESSION TERMINÉE'); CODEC.niveau = 5;
+      main().append(el('div', 'stat cine', '<span>N/TERM-07 // SYSTÈME OPÉRATIONNEL</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn pt" id="brev" type="button">REVOIR LA SÉQUENCE</button><button class="btn pt" id="baide" type="button">AIDER UN AUTRE JOUEUR</button></span>'),
+        el('div', 'latv cine', LATV()), el('div', 'p5fin cine', '<b>PROTOCOLE SUCCESSION — TERMINÉ</b><small>EN ATTENTE DU COURONNEMENT</small>'));
+      $('baide').onclick = () => { FLOW++; liaison(FLOW); }; $('brev').onclick = () => lancerSequence(r.sequence, true);
+      return true;
+    }
+    if (r.valide) {                                      // commande déjà acceptée : la séquence n'a pas été menée à son terme
+      vider(); statut('SÉQUENCE INTERROMPUE'); CODEC.niveau = 4;
+      main().append(el('div', 'stat cine', '<span>N/TERM-07 // PROTOCOLE SUCCESSION</span>'), el('div', 'centre cine', `<div class="big">COMMANDE SOUVERAINE ACCEPTÉE</div><p style="letter-spacing:.16em">SÉQUENCE DE TRANSFERT INTERROMPUE</p><button class="btn pl" id="brep" type="button">REPRENDRE LA SÉQUENCE</button>`), el('div'));
+      $('brep').onclick = () => lancerSequence(r.sequence, false);
+      return true;
+    }
+    let vu = false; try { vu = localStorage.getItem(cleAct()) === '1'; } catch (_) {}
+    if (!vu && !(await p5Activation(E, flow))) return true;
+    if (flow === FLOW) p5Enigme(E, flow);
+    return true;
+  };
+
   const latverie = () => {
     vider(); statut('SYSTÈME OPÉRATIONNEL'); CODEC.niveau = 5;
     main().append(el('div', 'stat cine', '<span>N/TERM-07 // SYSTÈME OPÉRATIONNEL</span><span style="margin-left:auto"><button class="btn pt" id="baide" type="button">AIDER UN AUTRE JOUEUR</button></span>'), el('div', 'latv cine', LATV()), el('div'));
@@ -658,7 +796,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
   let inertes = [];
   const touche = e => { if (ouvert && e.key === 'Escape') { e.preventDefault(); fermer(); } };
   const ouvrir = async () => {
-    if (ouvert) return; monter(); ouvert = true; sonsInit();
+    if (ouvert || SEQ) return; monter(); ouvert = true; sonsInit();
     inertes = [...document.body.children].filter(x => x !== host && !x.inert); inertes.forEach(x => { x.inert = true; });
     root.querySelector('.dev').classList.toggle('rfx', reduit());
     root.querySelectorAll('.seal').forEach(e => { e.style.animation = ''; });
@@ -672,7 +810,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     const r = await appel('etat'); if (flow !== FLOW) return;
     if (!r.ok) { main().append(el('div'), el('div', 'centre cine', '<div class="big">LIAISON AVEC LE TERMINAL INDISPONIBLE</div>'), el('div')); return; }
     if (r.session) return entrerSession(r.session, flow, false);
-    if (r.dc) return latverie();
+    if (r.dc) { if (await p5Ecran(flow)) return; if (flow === FLOW) latverie(); return; }
     if (!r.intro) { await dialogue(INTRO, flow); if (flow !== FLOW) return; appel('intro'); }
     liaison(flow);
   };

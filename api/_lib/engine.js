@@ -54,11 +54,15 @@ const finish = async () => {}; // le matricule n'est plus donné automatiquement
 const p4texte = (b, c) => { const P4 = require('./phase4/etat'); return P4.ouverte() && b.q4 && b.q4.e === 'HACK_PENDING' ? { t: c.t + P4.SC.TRANSMISSION_FIN } : c || {}; };
 const doc = (id, n, c) => ({ id, n, ...(c.list ? { list: c.list } : { t: c.t || '' }), ...(c.decret ? { decret: c.decret } : {}) });
 const view = b => {
+  const P5 = require('./phase5'), v5 = P5.acces(b);
+  // Phase V : addenda ajoutés aux documents existants (jamais à la place de leur contenu) + indexation_residuelle.txt
   const files = S.files.map((f, i) => ({ id: f.id || 'f' + i, ...f }))
-    .concat(live(C.transmissions).map(x => doc('t:' + x.id, x.nom, x)));
+    .map(f => v5 && f.n === 'journal_de_D.txt' ? { ...f, t: (f.t || '') + P5.ADD_JOURNAL } : f)
+    .concat(live(C.transmissions).map(x => doc('t:' + x.id, x.nom, x)))
+    .concat(v5 ? [{ ...P5.INDEXATION }] : []);
   const archives = live(C.archives)
     .filter(a => !a.cache || b.ar.includes(a.id))
-    .map(a => b.ar.includes(a.id) ? { ...doc('a:' + a.id, a.nom, a.id === 'trans04' ? p4texte(b, a.contenu) : a.contenu || {}), arc: 1 } : { id: 'a:' + a.id, n: a.nom, arc: 1, lock: 1, code: !!a.code });
+    .map(a => b.ar.includes(a.id) ? { ...doc('a:' + a.id, a.nom, a.id === 'trans04' ? p4texte(b, a.contenu) : a.id === 'comm03' && v5 ? { t: ((a.contenu || {}).t || '') + P5.ADD_COMM } : a.contenu || {}), arc: 1 } : { id: 'a:' + a.id, n: a.nom, arc: 1, lock: 1, code: !!a.code });
   const o = C.override;
   const done = all5(b) && b.m;
   const st = b._p3, verrou = !!st && st.e !== 'NOT_STARTED' && st.e !== 'COMPLETED';
@@ -68,6 +72,7 @@ const view = b => {
     files: verrou ? masque(files) : files, archives: verrou ? masque(archives) : archives,
     p2: P2.cfg.actif ? P2.statut(b) : { tx: false, dc: false },
     p4: require('./phase4/etat').resume(b),
+    p5: v5 ? { acces: true, valide: !!b.p5ok, fini: b.fr.includes('V') } : null,
     p3: b.fr.includes('II') ? (st ? require('./phase3/etat').publique(b, st) : { cp: b.p3 || 0, fini: b.fr.includes('III') }) : null,
     override: {
       slots: (done ? o.ordre : ROM).map(n => ({ n, w: b.fr.includes(n) ? o.fragments[n] : null })),

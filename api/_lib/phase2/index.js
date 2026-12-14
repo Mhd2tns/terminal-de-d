@@ -70,6 +70,12 @@ const donnees = b => {
   });
   const histoires = HISTOIRES.map(h => ({ id: h.id, titre: h.titre, personnages: h.personnages, roles: h.roles || {}, note: h.note || '', terre: h.terre || '', type: h.type || '', resume: h.resume || '', donnees: (h.donnees || []).map(x => Array.isArray(x) ? x : [x.cle, x.valeur]), relations: h.relations || [], rapport: h.rapport || '', annotation: h.annotation || '' }));
   const operations = OPS.map(o => ({ id: o.id, nom: o.nom, titre: o.titre || '', type: o.type || '', mission: o.mission || '', annotation: o.annotation || '', taille: o.taille, criteres: (o.criteres || []).map(c => c.texte) }));
+  // Phase V : enregistrements résiduels sur quatre dossiers + archive AM-014 (uniquement une fois la phase accessible au joueur)
+  const P5 = require('../phase5');
+  if (P5.acces(b)) {
+    sujets.forEach(x => { if (P5.INDICES[x.id] && !x.classifie && !x.enAttente) { x.addendum = P5.INDICES[x.id]; if (x.rapports) x.rapports = [...x.rapports, { id: P5.ARCHIVE_014.id, role: 'participant' }]; } });
+    histoires.push({ ...P5.ARCHIVE_014 });
+  }
   return { sujets, histoires, operations, interdits: [NASS], escouades: { actif: cfg.escouades.actif, faites: b.fr.includes(cfg.escouades.fragment) }, src: cfg.transmission.src || '', compte: compte() };
 };
 
