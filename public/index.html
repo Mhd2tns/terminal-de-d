@@ -518,39 +518,79 @@ body:has(.alg) #test-p5,body:has(.alg) #test-p3,body:has(.cert) #test-p5,body:ha
 @media(max-width:760px){.alg .cps{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.alg .mid{display:none}.alg .cp{padding:2vh 6vw;gap:8px}.alg .cp p{font-size:13px}.alg .cp .sy{width:84px;height:84px}}
 @media(prefers-reduced-motion:reduce){.alg .pp{display:none}.alg .rouge.go{animation:none}}
 
-/* ---------- certificat de fin ---------- */
-.cert{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.92);overflow:auto;padding:4vh 14px;animation:eggbg .6s ease;--c:#5fe08f;--c2:#8ff0b0;--cb:rgba(60,230,120,.12)}
-.cert.n{--c:#ff3b2e;--c2:#ff8a7e;--cb:rgba(255,50,40,.12)}
-.cert .cb{position:relative;width:min(700px,100%);margin:0 auto;padding:44px clamp(18px,5vw,48px) 34px;text-align:center;color:#d9e4dc;background:linear-gradient(var(--cb),transparent 40%),#050807;border:1px solid var(--c);box-shadow:0 0 0 4px #050807,0 0 0 5px color-mix(in srgb,var(--c) 40%,transparent),0 0 50px color-mix(in srgb,var(--c) 30%,transparent);overflow:hidden;animation:certin .9s cubic-bezier(.2,.8,.2,1)}
-.cert .cb::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
-.cert .cb::after{content:"";position:absolute;inset:10px;border:1px dashed color-mix(in srgb,var(--c) 35%,transparent);pointer-events:none}
-@keyframes certin{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-.cert .cb>*{position:relative;opacity:0;animation:certv .8s ease forwards;animation-delay:calc(var(--i,0)*.18s + .3s)}@keyframes certv{to{opacity:1}}
-.cert .em{width:110px;height:110px;margin:0 auto 6px;display:grid;place-items:center}
-.cert .em svg{width:100%;height:100%;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 70%,transparent))}.cert .em g{fill:none;stroke:var(--c);stroke-width:3}.cert .em text,.cert .em .dt{fill:var(--c);stroke:none}
-.cert .em.nn{border-radius:50%;border:2px solid var(--c);background:radial-gradient(#2a0605,#0a0101 70%)}.cert .em.nn img{width:72%;image-rendering:pixelated}
-.cert .k{margin:0;font:600 11px var(--mono);letter-spacing:.3em;color:var(--c2)}
-.cert h2{margin:6px 0 4px;font:400 clamp(44px,8vw,72px)/1 var(--cap);letter-spacing:.05em;color:#fff;text-shadow:0 0 22px color-mix(in srgb,var(--c) 60%,transparent)}
-.cert .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 6px;text-align:left}
-.cert .grid div{border:1px solid color-mix(in srgb,var(--c) 35%,transparent);padding:9px 12px;background:rgba(0,0,0,.35)}
-.cert .grid small{display:block;font:600 10px var(--mono);letter-spacing:.22em;color:var(--c2);opacity:.85}
-.cert .grid b{display:block;margin-top:3px;font:600 14px var(--mono);color:#fff;letter-spacing:.06em}
-.cert .mat{margin:18px auto 6px;padding:14px 10px;border:1px solid var(--c);background:rgba(0,0,0,.5)}
-.cert .mat small{display:block;font:600 11px var(--mono);letter-spacing:.3em;color:var(--c2)}
-.cert .mat b{display:block;margin-top:6px;font:700 clamp(32px,7vw,52px)/1 var(--mono);letter-spacing:.08em;color:#fff;text-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent);user-select:all;-webkit-user-select:all}
-.cert .bts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
-.cert .bts button,.cert .bts a{all:unset;cursor:pointer;font:600 12px var(--mono);letter-spacing:.16em;color:var(--c2);border:1px solid var(--c);padding:10px 14px;background:var(--cb)}
-.cert .bts button:hover,.cert .bts a:hover{color:#fff}
-.cert .ins{margin:10px auto 0;max-width:54ch;font:14px/1.6 var(--sans);color:#c6d0c9}
-.cert .warn{margin:8px auto 0;max-width:56ch;font:12.5px/1.5 var(--mono);color:#ffb35a}
-.cert .msg{min-height:1.4em;margin:6px 0 0;font:12px var(--mono);color:var(--c2)}
-.cert pre{margin:12px 0 0;padding:10px 12px;text-align:left;white-space:pre-wrap;font:12px/1.55 var(--mono);color:#cfd8d2;background:rgba(0,0,0,.55);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);user-select:text;-webkit-user-select:text}
-.cert .seal2{position:absolute!important;right:16px;bottom:18px;width:84px;height:84px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;transform:rotate(-14deg);color:var(--c2);font:700 10px/1.25 var(--mono);letter-spacing:.14em;text-align:center;opacity:0;box-shadow:inset 0 0 0 4px #050807,inset 0 0 0 5px color-mix(in srgb,var(--c) 50%,transparent);animation:certseal .6s cubic-bezier(.3,1.6,.5,1) 1.6s forwards!important}
-@keyframes certseal{from{opacity:0;transform:rotate(-14deg) scale(1.6)}to{opacity:.85;transform:rotate(-14deg) scale(1)}}
-.cert .x{all:unset;position:absolute!important;top:14px;right:14px;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--c2);opacity:1!important;animation:none!important;z-index:2}
+/* ---------- certificat de fin : rapport de fin de protocole ---------- */
+.cert{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.9);overflow:auto;padding:4vh 14px;animation:eggbg .6s ease;--c:#5fe08f;--c2:#8ff0b0;--c3:#2f8a4f;--cb:rgba(60,230,120,.08);--cg:rgba(80,230,130,.45);--ink:#02140a}
+.cert.n{--c:#ff4b3e;--c2:#ff8a7e;--c3:#8a2a22;--cb:rgba(255,60,50,.08);--cg:rgba(255,60,50,.45);--ink:#1a0302}
+.cert .cb{position:relative;width:min(680px,100%);margin:0 auto;padding:40px clamp(16px,4.6vw,40px) 30px;color:#d6e2da;background:radial-gradient(120% 60% at 50% 0,var(--cb),transparent 60%),#040706;border:1px solid var(--c3);box-shadow:0 0 0 4px #040706,0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent),0 30px 90px rgba(0,0,0,.7),0 0 60px color-mix(in srgb,var(--c) 18%,transparent);overflow:hidden;animation:certin .9s cubic-bezier(.2,.8,.2,1)}
+.cert .cb::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);z-index:3}
+@keyframes certin{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.cert .cb>*{position:relative;opacity:0;animation:certv .7s ease forwards;animation-delay:calc(var(--i,0)*.16s + .25s)}@keyframes certv{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* coins techniques */
+.cert .crn{position:absolute!important;width:16px;height:16px;border:0 solid var(--c);opacity:.9!important;animation:none!important;pointer-events:none}
+.cert .crn.a{top:8px;left:8px;border-top-width:2px;border-left-width:2px}.cert .crn.b{top:8px;right:8px;border-top-width:2px;border-right-width:2px}.cert .crn.c{bottom:8px;left:8px;border-bottom-width:2px;border-left-width:2px}.cert .crn.d{bottom:8px;right:8px;border-bottom-width:2px;border-right-width:2px}
+/* en-tête */
+.cert .hd{text-align:center}
+.cert .em{width:92px;height:92px;margin:0 auto 10px;display:grid;place-items:center}
+.cert .em svg{width:100%;height:100%;filter:drop-shadow(0 0 12px var(--cg))}.cert .em g{fill:none;stroke:var(--c);stroke-width:3}.cert .em text,.cert .em .dt{fill:var(--c);stroke:none}
+.cert .em.nn{border-radius:50%;border:2px solid var(--c);background:radial-gradient(#2a0605,#0a0101 70%);box-shadow:0 0 22px var(--cg)}.cert .em.nn img{width:72%;image-rendering:pixelated}
+.cert .k{margin:0;font:600 10.5px var(--mono);letter-spacing:.32em;color:var(--c2);opacity:.85}
+.cert h2{margin:8px 0 2px;font:400 clamp(46px,9vw,74px)/1 var(--cap);letter-spacing:.05em;color:#fff;text-shadow:0 0 22px var(--cg)}
+.cert .sub{margin:0;font:600 11px var(--mono);letter-spacing:.26em;color:var(--c2)}
+/* séparateur */
+.cert .sep{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font:600 10px var(--mono);letter-spacing:.3em;color:var(--c2)}
+.cert .sep::before,.cert .sep::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--c3))}.cert .sep::after{background:linear-gradient(270deg,transparent,var(--c3))}
+.cert .sep b{font-weight:600;padding:0 2px}.cert .sep i{font-style:normal;opacity:.6}
+/* panneaux */
+.cert .pnl{position:relative;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);background:linear-gradient(180deg,rgba(255,255,255,.015),rgba(0,0,0,.25));padding:14px 16px;box-shadow:inset 2px 0 0 color-mix(in srgb,var(--c) 70%,transparent)}
+.cert .pnl::before,.cert .pnl::after{content:"";position:absolute;width:8px;height:8px;border:0 solid var(--c);pointer-events:none}
+.cert .pnl::before{top:-1px;right:-1px;border-top-width:1px;border-right-width:1px}.cert .pnl::after{bottom:-1px;right:-1px;border-bottom-width:1px;border-right-width:1px}
+/* bloc 1 : statut */
+.cert .stt{display:grid;gap:0}
+.cert .stt .r{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed color-mix(in srgb,var(--c) 18%,transparent);font:12.5px var(--mono)}
+.cert .stt .r:last-child{border-bottom:0}
+.cert .stt .r span{letter-spacing:.16em;color:#9fb0a6;font-size:11px}
+.cert .stt .r em{font-style:normal;color:#e8f2ec;letter-spacing:.06em;text-align:right;font-weight:600}
+.cert .stt .ok{width:18px;height:18px;display:grid;place-items:center;border:1px solid var(--c);color:var(--c);font-size:11px;line-height:1}
+.cert .seg{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}.cert .seg i{width:14px;height:8px;background:var(--c);box-shadow:0 0 6px var(--cg)}
+/* bloc 2 : matricule */
+.cert .matp{text-align:center;padding:20px 16px 16px;border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:inset 0 0 30px var(--cb),0 0 18px color-mix(in srgb,var(--c) 12%,transparent);background:radial-gradient(80% 120% at 50% 0,var(--cb),transparent),rgba(0,0,0,.45)}
+.cert .matp small{display:block;font:600 10.5px var(--mono);letter-spacing:.34em;color:var(--c2)}
+.cert .matp b{display:block;margin:10px 0 8px;font:700 clamp(34px,8.4vw,56px)/1 var(--mono);letter-spacing:.1em;color:#fff;text-shadow:0 0 18px var(--cg);user-select:all;-webkit-user-select:all}
+.cert .matp .mm{font:11px var(--mono);letter-spacing:.14em;color:#8fa596}
+/* bloc 3 : transmission */
+.cert .tr h4{margin:0 0 10px;font:400 22px/1 var(--cap);letter-spacing:.06em;color:var(--c2)}
+.cert .tr ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:st}
+.cert .tr li{counter-increment:st;display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;font:14px/1.55 var(--sans);color:#d2ddd6}
+.cert .tr li::before{content:counter(st,decimal-leading-zero);font:600 11px/22px var(--mono);text-align:center;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);height:22px}
+.cert .tr li b{color:#fff;font-weight:600}
+.cert details{margin-top:12px;border-top:1px dashed color-mix(in srgb,var(--c) 20%,transparent);padding-top:10px}
+.cert summary{cursor:pointer;font:600 10.5px var(--mono);letter-spacing:.24em;color:var(--c2);list-style:none;opacity:.85}.cert summary::-webkit-details-marker{display:none}
+.cert summary::before{content:"▸ ";}.cert details[open] summary::before{content:"▾ "}
+.cert pre{margin:10px 0 0;padding:10px 12px;text-align:left;white-space:pre-wrap;font:12px/1.6 var(--mono);color:#cfdad3;background:rgba(0,0,0,.55);border-left:2px solid var(--c);user-select:text;-webkit-user-select:text}
+/* bloc 4 : action principale */
+.cert .cta{display:grid;justify-items:center;gap:8px;margin:20px 0 4px}
+.cert .go{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;width:min(440px,100%);padding:17px 22px;font:400 clamp(22px,3.6vw,28px)/1 var(--cap);letter-spacing:.08em;color:var(--ink);background:linear-gradient(180deg,var(--c2),var(--c));clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);filter:drop-shadow(0 0 14px var(--cg));transition:transform .15s ease,filter .25s ease,background .25s ease}
+.cert .go::before{content:"";position:absolute;inset:3px;clip-path:inherit;border:0;background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);pointer-events:none}
+.cert .go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease}
+.cert .go:hover{filter:drop-shadow(0 0 22px var(--cg)) brightness(1.08)}.cert .go:hover::after{transform:translateX(120%)}
+.cert .go:active{transform:scale(.98);filter:drop-shadow(0 0 8px var(--cg)) brightness(.95)}
+.cert .go:focus-visible{outline:2px dashed var(--c2);outline-offset:6px}
+.cert .go svg{width:20px;height:20px;flex:none}
+.cert .go.done{background:linear-gradient(180deg,#fff,var(--c2))}
+.cert .msg{min-height:1.3em;margin:0;font:600 11.5px var(--mono);letter-spacing:.08em;color:var(--c2);text-align:center}
+.cert .msg.bad{color:#ffb35a}
+/* bloc 5 : rappel */
+.cert .rap{margin:14px auto 0;max-width:52ch;text-align:center;font:12px/1.6 var(--mono);color:#8fa596}
+.cert .rap b{color:#ffcf8a;font-weight:600}
+.cert .rap a{color:var(--c2);text-decoration:none;border-bottom:1px dotted currentColor}.cert .rap a:hover{color:#fff}
+.cert .fq{margin:20px 0 0;text-align:center;font:italic 13px var(--sans);color:#8fa596}
+.cert .seal2{position:absolute!important;right:22px;top:118px;width:80px;height:80px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;transform:rotate(-14deg);color:var(--c2);font:700 9.5px/1.25 var(--mono);letter-spacing:.14em;text-align:center;opacity:0;box-shadow:inset 0 0 0 4px #040706,inset 0 0 0 5px color-mix(in srgb,var(--c) 50%,transparent);animation:certseal .6s cubic-bezier(.3,1.6,.5,1) 1.4s forwards!important}
+@keyframes certseal{from{opacity:0;transform:rotate(-14deg) scale(1.6)}to{opacity:.8;transform:rotate(-14deg) scale(1)}}
+.cert .x{all:unset;position:absolute!important;top:16px;right:16px;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c2);opacity:1!important;animation:none!important;z-index:4;transition:background .2s,color .2s}
+.cert .x:hover,.cert .x:focus-visible{background:var(--cb);color:#fff}
 .cert .x svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.6}
-.cert .fq{margin:16px 0 0;font:italic 13px var(--sans);color:#9fb0a6}
-@media(max-width:560px){.cert .grid{grid-template-columns:1fr}.cert .seal2{display:none}}
+@media(max-width:560px){.cert .seal2{display:none}.cert .stt .r{gap:8px}.cert .stt .r span{font-size:9.5px;letter-spacing:.08em}.cert .stt .r em{font-size:11px;letter-spacing:.02em}.cert .seg i{width:8px}.cert .seg{margin-right:5px}.cert .k{letter-spacing:.16em;font-size:9.5px}.cert .matp .mm{font-size:9.5px;letter-spacing:.08em}}
+@media(prefers-reduced-motion:reduce){.cert .cb>*,.cert .cb{animation:none!important;opacity:1}.cert .go::after{display:none}}
 
 /* ---------- déclassification exceptionnelle ---------- */
 /* dossier de Nass déclassifié */
@@ -1761,28 +1801,33 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
   const showFin=premier=>{const o=VW.override;if(!o)return;if(!o.mat){if(o.allegeance)showAlleg();return}if(document.querySelector('.cert'))return;
     const c=o.alg==='N'?'N':'D';
     const f=document.createElement('div');f.className='cert'+(c==='N'?' n':'');f.setAttribute('role','dialog');f.setAttribute('aria-label','Certificat de fin');
-    const msgFull=o.dossier;
-    f.innerHTML=`<div class="cb"><button type="button" class="x" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
-<div style="--i:0">${emb(c,'em')}</div>
-<p class="k" style="--i:1">&gt; L'AFFAIRE DOOMSDAY — ARG TERMINÉ</p>
-<h2 style="--i:2">${capAcc(c==='N'?'RÉSISTANCE':'FIDÈLE')}</h2>
-<div class="grid" style="--i:3"><div><small>FRAGMENTS</small><b>5/5 RÉCUPÉRÉS</b></div><div><small>PHRASE FINALE</small><b>VALIDÉE</b></div><div><small>ALLÉGEANCE</small><b>${c==='N'?'NASS — RÉSISTANCE':'D. — FIDÈLE'}</b></div><div><small>STATUT</small><b>${c==='N'?'ALLÉGEANCE RÉVOQUÉE':'ALLÉGEANCE CONFIRMÉE'}</b></div></div>
-<p class="k" style="--i:4;margin-top:10px">PHRASE SECRÈTE</p><p style="--i:4;margin:4px 0 0;font:600 15px var(--mono);letter-spacing:.08em;color:#fff">${esc(o.phrase.toUpperCase())}</p>
-<div class="mat" style="--i:5"><small>MATRICULE UNIQUE</small><b class="mv2">${esc(o.mat)}</b></div>
-<div class="bts" style="--i:6"><button type="button" class="cm">COPIER LE MATRICULE</button><button type="button" class="cd">COPIER LE MESSAGE COMPLET</button><a href="https://discord.com/app" target="_blank" rel="noopener">OUVRIR DISCORD</a></div>
-<p class="msg" aria-live="polite" style="--i:6"></p>
-<p class="ins" style="--i:7">Dernière étape : copiez le message complet et transmettez-le intégralement à @mhd_2tns en message privé sur Discord.</p>
-<p class="warn" style="--i:7">Toute transmission dépourvue d'un matricule valide sera considérée comme incomplète. Ne modifiez pas le contenu du message.</p>
-<pre tabindex="0" aria-label="message de validation" style="--i:8">${esc(msgFull)}</pre>
-<p class="fq" style="--i:9">${c==='N'?'« Le Shaddapland n\'est pas mort. » — Nass':'« Le 16 décembre, un nouveau règne commencera. » — D.'}</p>
-<div class="seal2" aria-hidden="true">${c==='N'?'RÉSIS<br>TANCE<br>✕':'SCEAU<br>DE D.<br>◆'}</div></div>`;
+    const msgFull=o.dossier;const N=c==='N';
+    f.innerHTML=`<div class="cb"><i class="crn a"></i><i class="crn b"></i><i class="crn c"></i><i class="crn d"></i>
+<button type="button" class="x" aria-label="fermer"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+<header class="hd" style="--i:0">${emb(c,'em')}<p class="k">&gt; PROTOCOLE OVERRIDE — RAPPORT DE FIN</p><h2>${capAcc(N?'RÉSISTANCE':'FIDÈLE')}</h2><p class="sub">${N?'MEMBRE DE LA RÉSISTANCE':'FIDÈLE DU NOUVEAU SOUVERAIN'}</p></header>
+<div class="sep" style="--i:1"><b>01</b><i>STATUT</i></div>
+<div class="pnl stt" style="--i:2">
+<div class="r"><span class="ok">✓</span><span>L'AFFAIRE DOOMSDAY</span><em>ARG TERMINÉ</em></div>
+<div class="r"><span class="ok">✓</span><span>PROGRESSION</span><em><span class="seg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>5/5</em></div>
+<div class="r"><span class="ok">✓</span><span>PHRASE FINALE</span><em>VALIDÉE</em></div>
+<div class="r"><span class="ok">✓</span><span>ALLÉGEANCE</span><em>${N?'RÉVOQUÉE — NASS':'CONFIRMÉE — D.'}</em></div></div>
+<div class="sep" style="--i:3"><b>02</b><i>MATRICULE</i></div>
+<div class="pnl matp" style="--i:4"><small>MATRICULE OFFICIEL</small><b class="mv2">${esc(o.mat)}</b><div class="mm">GÉNÉRÉ PAR LE TERMINAL · UNIQUE · NON CESSIBLE</div></div>
+<div class="sep" style="--i:5"><b>03</b><i>TRANSMISSION</i></div>
+<div class="pnl tr" style="--i:6"><h4>${capAcc('TRANSMISSION À MHD')}</h4><ol>
+<li><span>Copiez votre <b>message complet</b> avec le bouton ci-dessous.</span></li>
+<li><span>Envoyez-le <b>tel quel</b> en message privé à <b>@mhd_2tns</b> sur Discord.</span></li></ol>
+<details><summary>APERÇU DU MESSAGE</summary><pre tabindex="0" aria-label="message de validation">${esc(msgFull)}</pre></details></div>
+<div class="cta" style="--i:7"><button type="button" class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12"/><path d="M16 8V4H4v12h4"/></svg><span>${capAcc('COPIER LE MESSAGE COMPLET')}</span></button><p class="msg" aria-live="polite"></p></div>
+<p class="rap" style="--i:8"><b>Le matricule seul ne suffit pas.</b> Seul le message complet, envoyé en MP à MHD sur Discord, valide votre participation. Ne modifiez pas son contenu. · <a href="https://discord.com/app" target="_blank" rel="noopener">Ouvrir Discord</a></p>
+<p class="fq" style="--i:9">${N?'« Le Shaddapland n\'est pas mort. » — Nass':'« Le 16 décembre, un nouveau règne commencera. » — D.'}</p>
+<div class="seal2" aria-hidden="true">${N?'RÉSIS<br>TANCE<br>✕':'SCEAU<br>DE D.<br>◆'}</div></div>`;
     document.body.appendChild(f);if(premier)replay(document.body,'striking');
-    const msg=f.querySelector('.msg'),pre=f.querySelector('pre');
+    const msg=f.querySelector('.msg'),pre=f.querySelector('pre'),go=f.querySelector('.go');
     const sel=el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)};
-    const cp=async(txt,el,okT)=>{let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(_){try{sel(el);ok=document.execCommand('copy')}catch(__){}}
-      if(ok){msg.style.color='';msg.textContent=okT}else{sel(el);msg.style.color='#ffb35a';msg.textContent='Copie automatique impossible : le texte est sélectionné, copiez-le manuellement (Ctrl+C ou appui long → Copier).'}};
-    f.querySelector('.cm').onclick=()=>cp(o.mat,f.querySelector('.mv2'),'Matricule copié.');
-    f.querySelector('.cd').onclick=()=>cp(msgFull,pre,'Message copié. Envoyez-le maintenant à @mhd_2tns en message privé sur Discord.');
+    go.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(msgFull);ok=true}catch(_){try{f.querySelector('details').open=true;sel(pre);ok=document.execCommand('copy')}catch(__){}}
+      if(ok){msg.className='msg';msg.textContent='✓ MESSAGE COPIÉ — envoyez-le maintenant en MP à @mhd_2tns sur Discord.';go.classList.add('done');go.querySelector('span').innerHTML=capAcc('MESSAGE COPIÉ');setTimeout(()=>{go.classList.remove('done');go.querySelector('span').innerHTML=capAcc('COPIER LE MESSAGE COMPLET')},2600)}
+      else{f.querySelector('details').open=true;sel(pre);msg.className='msg bad';msg.textContent='Copie automatique impossible : le message est sélectionné ci-dessus, copiez-le manuellement (Ctrl+C ou appui long → Copier).'}};
     pre.onclick=()=>sel(pre);
     f.querySelector('.x').onclick=()=>{f.remove();declassNotif()};
     f.addEventListener('keydown',e=>{if(e.key==='Escape')f.querySelector('.x').click()})};
