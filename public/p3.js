@@ -358,7 +358,8 @@ button{font-family:inherit}
     if (AUD.musicNom === n && (AUD.music || !n)) { if (AUD.music && AUD.music.niv !== niveau) { AUD.music.niv = niveau; AUD.music.g.gain.setTargetAtTime(AUD.music.cible * niveau, c.currentTime, ms / 3000); } return; }
     if (croise) return enchainer(n, ms, niveau);
     const old = AUD.music; AUD.music = null; AUD.musicNom = n;
-    const sortie = old ? Math.min(ms, 900) : 0;
+    // fondu de sortie : réglage propre à la musique sortante s'il existe (mixage.js), sinon comportement habituel
+    const sortie = old ? (old.sortie ?? Math.min(ms, 900)) : 0;
     if (old) { old.g.gain.cancelScheduledValues(c.currentTime); old.g.gain.setValueAtTime(old.g.gain.value, c.currentTime); old.g.gain.linearRampToValueAtTime(0, c.currentTime + sortie / 1000); try { old.src.stop(c.currentTime + sortie / 1000 + 0.02); } catch (_) {} }
     const S = reglage(n); if (!n || !S || !S.fichier) return;
     const jeton = (AUD.jetonMusique = (AUD.jetonMusique || 0) + 1);
@@ -367,9 +368,12 @@ button{font-family:inherit}
       const src = c.createBufferSource(); src.buffer = buf; src.loop = S.boucle !== false;
       const g = c.createGain(); g.gain.value = 0; src.connect(g).connect(AUD.busM);
       const cible = (S.volume ?? 1) * dB(correction(n));
-      const m = AUD.music = { src, g, cible, niv: niveau };
+      const m = AUD.music = { src, g, cible, niv: niveau, sortie: S.fonduSortie != null ? S.fonduSortie * 1000 : undefined };
       src.onended = () => { if (AUD.music === m) AUD.music = null; };
-      src.start(); g.gain.setTargetAtTime(cible * niveau, c.currentTime, Math.max(0.01, ms / 3000));
+      const entree = S.fonduEntree != null ? S.fonduEntree * 1000 : ms;   // fondu d'entrée propre à la musique (mixage.js)
+      src.start();
+      if (S.fonduEntree != null) { g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(cible * niveau, c.currentTime + entree / 1000); }   // montée progressive, sans attaque
+      else g.gain.setTargetAtTime(cible * niveau, c.currentTime, Math.max(0.01, entree / 3000));
     });
   };
   const enchainer = (n, ms, niveau) => {
