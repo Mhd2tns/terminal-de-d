@@ -1665,7 +1665,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
   // TEMPORAIRE — outils du site de test (le serveur les refuse en production) : passer la Phase III, recommencer la Phase V
   const OUTILS=[
     {id:'test-p3',txt:'TEST · PASSER LA PHASE III',voir:()=>VW.p3&&!VW.p3.fini,q:'Site de test : passer toute la Phase III (fragment III attribué) ?',go:()=>api('p3',{action:'testSauter',badge:BADGE})},
-    {id:'test-p5',txt:'TEST · RECOMMENCER LA PHASE V',voir:()=>VW.p5&&(VW.p5.valide||VW.p5.fini),q:'Site de test : revenir au début de la Phase V (fragment V, commande et matricule retirés) ?',go:()=>{try{localStorage.removeItem('d_p5_act')}catch(_){}return api('p5',{action:'testReset',badge:BADGE})}}];
+    {id:'test-p5',txt:'TEST · RECOMMENCER LA PHASE V',voir:()=>VW.p5&&(VW.p5.valide||VW.p5.fini),q:'Site de test : revenir au début de la Phase V (fragment V, commande et matricule retirés) ?',go:()=>{try{localStorage.removeItem('d_p5_act');localStorage.removeItem('d_p5_notif')}catch(_){}return api('p5',{action:'testReset',badge:BADGE})}}];
   let outilsIv=0;
   const outilTest=()=>{let n=0;for(const o of OUTILS){let b=document.getElementById(o.id);const voir=!!(VW&&VW.test&&o.voir());
       if(!voir){if(b)b.remove();continue}

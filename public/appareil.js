@@ -104,7 +104,7 @@ canvas.nz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .code.sel{cursor:text}input.f{cursor:text!important}input[type=range]{cursor:pointer}
 button *,.dlg *,.oct *{cursor:inherit!important}
 .stat{display:flex;gap:12px;align-items:center;font-size:.72em;letter-spacing:.16em;flex-wrap:wrap;min-height:18px}.stat .r{padding:0 6px;border:1px solid currentColor}.stat .ko{color:#e3c47e}.stat .mods{display:flex;gap:4px;margin-left:auto}.stat .mods i{font-style:normal;padding:0 5px;border:1px solid rgba(143,240,168,.35);opacity:.55}.stat .mods i.on{opacity:1;background:rgba(143,240,168,.12)}.stat .mods i.ok{opacity:1;color:#06140a;background:#8ff0a8}
-.zone{position:relative;min-height:0;overflow:auto;scrollbar-width:thin}
+.zone{position:relative;min-height:0;overflow:hidden}   /* jamais de défilement : le contenu est mis à l'échelle de l'écran (ajuster) */
 .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 14px;border:1px solid #8ff0a8;color:#c9f7d6;font-size:.8em;letter-spacing:.16em;background:rgba(143,240,168,.08);text-shadow:0 0 6px rgba(110,240,150,.5)}
 .btn:hover,.btn:focus-visible{background:rgba(143,240,168,.2)}.btn[disabled]{opacity:.35;cursor:not-allowed}.btn.pl{background:rgba(143,240,168,.22)}.btn.pt{padding:3px 8px;font-size:.68em}
 input.f{all:unset;box-sizing:border-box;border:1px solid rgba(143,240,168,.55);background:rgba(0,20,8,.6);padding:7px 10px;font:inherit;color:#d6ffe0;letter-spacing:.2em;text-transform:uppercase;caret-color:#8ff0a8;width:100%}
@@ -191,8 +191,11 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
 .p5l{font-size:.86em;letter-spacing:.1em;line-height:1.9;min-height:8em}.p5l .w{color:#ffd54a}
 .p5fin{display:grid;justify-items:center;gap:6px;text-align:center}.p5fin b{letter-spacing:.28em;color:#d6ffe0;text-shadow:0 0 12px #8ff0a8}.p5fin small{letter-spacing:.3em;opacity:.75}
 .latv.fond svg{transition:opacity 2.2s ease,filter 2.2s}.latv.fond.out svg{opacity:0;filter:blur(3px)}
-@media(max-width:760px){.mx button{min-width:2.9em;padding:6px 4px;font-size:.92em;letter-spacing:.08em}.mx{border-spacing:2px}}
-@media(max-width:760px){.duo,.m1{grid-template-columns:1fr}.cib{grid-template-columns:repeat(3,1fr)}.gch small{display:none}}
+@media(max-width:760px){.mx button{min-width:0;padding:6px 4px;font-size:.92em;letter-spacing:.04em}.mx{border-spacing:2px}.mx th.cn{padding-right:4px}}
+@media(max-height:560px) and (min-width:700px){.p5g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.p5g .mx{margin:4px 0}.p5i p{line-height:1.35}.p5t{font-size:1.2em}}
+@media(max-width:760px){.duo{grid-template-columns:1fr}.m1{grid-template-columns:1fr 1fr;gap:6px}.dials{gap:3px}.dial .db button{width:16px}.sl3 label{grid-template-columns:3.6em 1fr 3.4em;gap:4px}}
+.zone.col{display:flex;flex-direction:column}.zone.col>.field{flex:1;min-height:150px;height:auto}
+@media(max-width:760px){.cib{grid-template-columns:repeat(3,1fr)}.gch small{display:none}}
 
 @media(max-width:760px){.dev{grid-template-columns:18px minmax(0,1fr) 18px;padding:0 6px}.rail>*{display:none}.scr{grid-template-columns:0 minmax(0,1fr) 0;gap:0 6px}.sl,.sr,.seal{display:none}.fk i:nth-child(n+3){display:none}.handle{width:60%}}
 @media(max-height:560px){.dev{grid-template-rows:18px minmax(0,1fr) 44px}.handle{display:none}.scr{grid-template-rows:30px minmax(0,1fr) 30px}}
@@ -235,6 +238,25 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     $('sl').innerHTML = [...Array(9)].map(() => `<span>${RUNES[Math.floor(Math.random() * RUNES.length)]}</span>`).join('');
     $('pwr').onclick = fermer;
     root.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && window.DAUDIO) window.DAUDIO.son('interface'); });
+    // écran de taille fixe : le contenu central est réduit proportionnellement s'il dépasse (aucun défilement)
+    const m = $('main'), plan = () => { if (!AJ) AJ = requestAnimationFrame(() => { AJ = 0; ajuster(); }); };
+    new MutationObserver(plan).observe(m, { childList: true, subtree: true, characterData: true });
+    new ResizeObserver(plan).observe(m);
+  };
+  let AJ = 0;
+  const ajuster = () => {
+    const m = $('main'); if (!m) return;
+    for (const el of m.children) {
+      if (el.matches('.stat,.tophd,.chat') || !el.clientHeight) continue;
+      // mesure à taille réelle puis réduction itérative (même image : aucun clignotement)
+      let k = 1; el.style.zoom = '';
+      for (let i = 0; i < 5; i++) {
+        const r = Math.min(el.clientHeight / Math.max(1, el.scrollHeight), el.clientWidth / Math.max(1, el.scrollWidth));
+        if (r >= .998) break;
+        k = Math.max(.55, k * r * .99); el.style.zoom = k.toFixed(3);
+        if (k <= .55) break;
+      }
+    }
   };
 
   /* ---------- instrumentation : petites lectures qui vivent sans gêner le contenu ---------- */
@@ -454,7 +476,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
 
   // construction de l'écran du module (une fois par changement d'étape)
   const construire = (s, flow) => {
-    const z = $('zone'); z.replaceChildren(); z.classList.remove('gele'); const op = s.role === 'OP';
+    const z = $('zone'); z.replaceChildren(); z.classList.remove('gele', 'col'); const op = s.role === 'OP';
     if (s.verrou) {                                                     // délai dépassé : appareil verrouillé sur les deux écrans
       z.append(el('div', 'interf'), el('div', 'centre cine', `<div class="big verr">ACCÈS INTERROMPU</div><p class="verr" style="margin:0;letter-spacing:.18em">DÉLAI DE DÉCRYPTAGE DÉPASSÉ</p><p class="verr" style="margin:0;letter-spacing:.18em">VERROUILLAGE DU NOYAU</p>
 <p style="max-width:520px;font-size:.8em;line-height:1.6;opacity:.85">La liaison est conservée. Une nouvelle tentative reprend au premier module, avec de nouveaux paramètres et un nouveau délai de 120 secondes.</p>
@@ -491,10 +513,10 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
       f.innerHTML = `<div class="junk" aria-hidden="true">${'0x4A9F :: SCEAU ACTIF :: LECTURE REFUSÉE\n0x4AA0 :: 7F 9C E2 10 04 8B [DISSONANCE]\n0x4AA1 :: NOEUD RUNIQUE // ACCÈS REFUSÉ\n0x4AA2 :: 00 FF 3A 91 C4 [VOILE ACTIF] 88 2D\n0x4AA3 :: SIGNATURES MASQUÉES\n0x4AA4 :: A9 11 4E 7C [SOMME RUNIQUE REQUISE]\n'.repeat(3)}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="rl"></svg>` +
         s.m2.runes.map((r, i) => `<button class="rn" type="button" data-i="${i}" style="left:${r.x}%;top:${r.y}%" aria-label="Rune ${r.g}">${r.g}${op ? '' : `<small>${r.o}</small>`}</button>`).join('') + (op ? '' : '<div class="veil"></div><div class="lens"></div>');
       z.append(el('div', 'cine', `<div class="stat" style="margin-bottom:6px"><span>${op ? 'ACTIVEZ LES RUNES DANS L’ORDRE DICTÉ PAR L’ANALYSTE' : 'LENTILLE D’ANALYSE ARCANIQUE — DÉPLACEZ-LA POUR RÉVÉLER L’ORDRE (I → V). CLIQUEZ UNE RUNE POUR LA TRANSMETTRE.'}</span><span id="rp" style="margin-left:auto"></span></div>`), f);
-      f.style.height = 'calc(100% - 30px)';
+      z.classList.add('col');
       if (op) f.onclick = e => { const b = e.target.closest('.rn'); if (b && !b.classList.contains('on')) { b.classList.add('on'); act('rune', { i: +b.dataset.i }); } };
       else {
-        const lentille = e => { const r = f.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; f.style.setProperty('--lx', x + 'px'); f.style.setProperty('--ly', y + 'px'); };
+        const lentille = e => { const r = f.getBoundingClientRect(), k = r.width / f.offsetWidth || 1; const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k; f.style.setProperty('--lx', x + 'px'); f.style.setProperty('--ly', y + 'px'); };
         f.onpointermove = lentille; f.onpointerdown = lentille;
         f.onclick = e => { const b = e.target.closest('.rn'); if (b) { const r = s.m2.runes[+b.dataset.i]; act('msg', { txt: `RUNE ${r.g}` }); } };
       }
@@ -671,6 +693,24 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     return r || { st: 0 };
   };
   let SEQ = false;
+  // notification « NOUVELLES DONNÉES DÉTECTÉES » : préparée à la découverte de l'énigme, affichée une seule fois,
+  // 3 s après le retour complet au terminal principal (reportée si l'appareil est rouvert entre-temps)
+  const NK = 'd_p5_notif';
+  const notifEtat = () => { try { return localStorage.getItem(NK) || ''; } catch (_) { return ''; } };
+  const notifPoser = v => { try { localStorage.setItem(NK, v); } catch (_) {} };
+  let notifT = 0;
+  const notifPlanifier = () => {
+    clearTimeout(notifT); if (notifEtat() !== 'attente') return;
+    notifT = setTimeout(() => { if (!ouvert && !SEQ && notifEtat() === 'attente' && !document.querySelector('.p5notif')) notifAfficher(); }, 3000);
+  };
+  const notifAfficher = () => {
+    const o = document.createElement('div'); o.className = 'egg cine p5notif'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Nouvelles données détectées');
+    o.innerHTML = `<div class="bx"><h3>${capAcc('NOUVELLES DONNÉES DÉTECTÉES')}</h3><p>Des données supplémentaires sont apparues dans certains fichiers du terminal.</p><p>La consultation des archives existantes est recommandée.</p><div class="bt"><button type="button">ACCUSER RÉCEPTION</button></div></div>`;
+    document.body.appendChild(o); if (window.DAUDIO) window.DAUDIO.son('interface', { vol: .8 });
+    const b = o.querySelector('button'); b.focus({ preventScroll: true });
+    b.onclick = () => { notifPoser('vu'); appel5('notif'); o.remove(); };
+  };
+  setTimeout(() => { if (!ouvert) notifPlanifier(); }, 1500);   // rechargement de la page : le joueur est déjà sur le terminal
   const cleAct = () => 'd_p5_act';
   const p5Activation = async (E, flow) => {
     // le symbole s'efface, les fréquences s'agitent, quelques interférences, puis les messages système
@@ -690,14 +730,15 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     try { localStorage.setItem(cleAct(), '1'); } catch (_) {}
     return flow === FLOW;
   };
-  const p5Enigme = (E, flow) => {
+  const p5Enigme = (E, flow, dejaVue) => {
+    if (!dejaVue && !notifEtat()) notifPoser('attente');
     vider(); statut('PROTOCOLE SUCCESSION'); CODEC.niveau = 3;
     const top = el('div', 'stat cine', '<span>N/TERM-07 // PROTOCOLE SUCCESSION</span><span style="margin-left:auto"><button class="btn pt" id="baide" type="button">AIDER UN AUTRE JOUEUR</button></span>');
     const z = el('div', 'zone'); z.id = 'zone';
     z.innerHTML = `<div class="cine" style="text-align:center"><h3 class="p5t">${esc(E.titre)}</h3><div class="p5i">${E.intro.map(t => `<p>${esc(t)}</p>`).join('')}</div></div>
-<table class="mx cine" aria-label="Matrice des canaux"><thead><tr><th class="cn">CANAL</th>${[1, 2, 3, 4, 5, 6].map(n => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${E.matrice.map(([c, l]) => `<tr data-c="${esc(c)}"><th class="cn" scope="row">${esc(c)}</th>${l.map((x, i) => `<td><button type="button" data-i="${i}" aria-pressed="false">${esc(x)}</button></td>`).join('')}</tr>`).join('')}</tbody></table>
-<div class="p5ph cine">${E.phrases.map(t => `<p>${esc(t)}</p>`).join('')}</div>
-<form class="p5f" autocomplete="off"><label class="cine" for="p5c">COMMANDE SOUVERAINE REQUISE</label><input class="f" id="p5c" maxlength="40" spellcheck="false" autocomplete="off"><button class="btn pl" type="submit">EXÉCUTER</button><div class="msg cine" id="p5m" aria-live="polite" style="grid-column:1/-1;text-align:center;min-height:1.6em"></div></form>`;
+<div class="p5g"><table class="mx cine" aria-label="Matrice des canaux"><thead><tr><th class="cn">CANAL</th>${[1, 2, 3, 4, 5, 6].map(n => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${E.matrice.map(([c, l]) => `<tr data-c="${esc(c)}"><th class="cn" scope="row">${esc(c)}</th>${l.map((x, i) => `<td><button type="button" data-i="${i}" aria-pressed="false">${esc(x)}</button></td>`).join('')}</tr>`).join('')}</tbody></table>
+<div class="p5b"><div class="p5ph cine">${E.phrases.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+<form class="p5f" autocomplete="off"><label class="cine" for="p5c">COMMANDE SOUVERAINE REQUISE</label><input class="f" id="p5c" maxlength="40" spellcheck="false" autocomplete="off"><button class="btn pl" type="submit">EXÉCUTER</button><div class="msg cine" id="p5m" aria-live="polite" style="grid-column:1/-1;text-align:center;min-height:1.6em"></div></form></div></div>`;
     main().append(top, z, el('div'));
     $('baide').onclick = () => { FLOW++; liaison(FLOW); };
     // repères visuels : une case au plus par ligne, sans aucune confirmation
@@ -714,6 +755,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     setTimeout(() => { if (flow === FLOW) inp.focus({ preventScroll: true }); }, 50);
   };
   const p5Accepte = async (seq, flow) => {
+    if (notifEtat() === 'attente') { notifPoser('vu'); appel5('notif'); }   // énigme résolue sans quitter l'appareil : la notification n'a plus d'objet
     // commandes inactives, fréquences stabilisées, indicateurs opérationnels
     const z = $('zone'); if (z) z.classList.add('gele'); CODEC.actif = false; CODEC.niveau = 5; statut('OPÉRATIONNEL'); son('deverrouillage');
     const o = el('div', 'ovl cine ok3', seq.accepte.map((t, i) => `<p class="${i === 0 ? 'big' : ''}" style="opacity:0;transition:opacity .9s ease ${i * .9}s">${esc(t)}</p>`).join(''));
@@ -782,7 +824,8 @@ button{all:unset;position:fixed;right:18px;bottom:16px;cursor:pointer;font:12px 
     }
     let vu = false; try { vu = localStorage.getItem(cleAct()) === '1'; } catch (_) {}
     if (!vu && !(await p5Activation(E, flow))) return true;
-    if (flow === FLOW) p5Enigme(E, flow);
+    if (r.notif && notifEtat() !== 'vu') notifPoser('vu');
+    if (flow === FLOW) p5Enigme(E, flow, !!r.notif);
     return true;
   };
 
@@ -822,6 +865,7 @@ button{all:unset;position:fixed;right:18px;bottom:16px;cursor:pointer;font:12px 
     cancelAnimationFrame(raf); document.removeEventListener('keydown', touche, true);
     $('ov').style.display = 'none'; ouvert = false;
     inertes.forEach(x => { x.inert = false; }); inertes = [];
+    notifPlanifier();
   };
   window.APPAREIL = { ouvrir, fermer, estOuvert: () => ouvert };
 })();

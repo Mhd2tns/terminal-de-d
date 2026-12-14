@@ -18,12 +18,14 @@ module.exports = async (req, res) => {
   // TEMPORAIRE — site de test uniquement : revenir au début de la Phase V (fragment V, commande et matricule retirés)
   if (q.action === 'testReset') {
     if (process.env.VERCEL_ENV === 'production') return send(res, 404, { ok: false });
-    b.fr = b.fr.filter(f => f !== 'V'); delete b.p5ok; delete b.m; delete b.mt;
+    b.fr = b.fr.filter(f => f !== 'V'); delete b.p5ok; delete b.p5n; delete b.m; delete b.mt;
     return send(res, 200, { ok: true, ...E.view(b), badge: B.seal(b) });
   }
 
+  if (q.action === 'notif') { b.p5n = 1; return send(res, 200, { ok: true, badge: B.seal(b) }); }   // notification « nouvelles données » consultée
+
   if (q.action === 'etat') {
-    return send(res, 200, { ok: true, acces: true, valide: !!b.p5ok, fini, enigme: P5.ENIGME, ...(b.p5ok ? { sequence: P5.SEQUENCE } : {}), badge: B.seal(b) });
+    return send(res, 200, { ok: true, acces: true, valide: !!b.p5ok, fini, notif: !!b.p5n, enigme: P5.ENIGME, ...(b.p5ok ? { sequence: P5.SEQUENCE } : {}), badge: B.seal(b) });
   }
 
   if (q.action === 'commande') {
