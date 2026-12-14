@@ -77,9 +77,14 @@ module.exports = async (req, res) => {
     if (st.e === 'COMPLETED') return non(200, { fini: true });
     if (st.e !== 'BOSS_PHASE' || st.cp >= NB) return non(409, { raison: 'ordre' });
     const ph = st.cp + 1;
+    // échecs consécutifs : chaque nouvelle tentative sans victoire entre-temps en compte un de plus
+    const pertes = st.ess ? st.ess | 0 : 0;
+    st.ess = pertes + 1;
+    if (q.facile && pertes >= P3.CFG.facile.apresEchecs) st.facile = true;   // mode allégé : choix du joueur, gardé jusqu'à la fin du combat
+    await P3S.sauver(b, st);
     const seed = crypto.randomBytes(4).readUInt32BE(0);
-    const jeton = signer({ s: b.sid, p: ph, g: seed, t: Date.now(), n: crypto.randomBytes(6).toString('base64url') });
-    return ok({ phase: ph, seed, jeton });
+    const jeton = signer({ s: b.sid, p: ph, g: seed, f: st.facile ? 1 : 0, t: Date.now(), n: crypto.randomBytes(6).toString('base64url') });
+    return ok({ phase: ph, seed, jeton, facile: !!st.facile, pertes });
   }
 
   if (q.action === 'fin') {                                                // phase gagnée côté page : on vérifie
@@ -94,9 +99,9 @@ module.exports = async (req, res) => {
     // la partie ne peut pas avoir été jouée plus vite que le temps réel (marge de 10 %)
     const testLocal = process.env.P3_SANS_DUREE === '1' && !process.env.VERCEL_ENV;   // tests automatisés en local uniquement
     if (!testLocal && Date.now() - t.t < fin / TPS * 900) return non(200, { raison: 'duree' });
-    const s = P3.rejouer(t.p, t.g, j, fin);
+    const s = P3.rejouer(t.p, t.g, j, fin, !!t.f);
     if (s.etat !== 'gagne' || s.t !== fin) return non(200, { raison: 'rejeu' });
-    st.cp = t.p;
+    st.cp = t.p; st.ess = 0;
     if (st.cp >= NB) P3S.entrer(st, 'VICTORY_SEQUENCE', { cm: false });
     await P3S.sauver(b, st);
     return ok({ phase: t.p, pv: s.j.pv });

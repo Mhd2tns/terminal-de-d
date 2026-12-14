@@ -43,6 +43,13 @@
       fenetre: [0.2, 0.85],  // période d'apparition dans la salve (fraction de sa durée)
       essais: 14,            // emplacements candidats : on garde celui dont le chemin croise le moins de projectiles
     },
+    // mode allégé, proposé après une série d'échecs consécutifs (choix du joueur, validé par le serveur)
+    facile: {
+      apresEchecs: 10,       // proposé après … échecs d'affilée
+      densite: 0.7,          // moins de projectiles dans chaque vague
+      vitesse: 0.92,         // projectiles un peu plus lents
+      combo: 0.5,            // vagues combinées moins fréquentes
+    },
     rampe: 0.5,              // seconde salve d'une phase : vitesse et densité à mi-chemin du palier suivant
     bouclier: {
       duree: 1.5,            // s de protection (touche E)
@@ -76,8 +83,9 @@
       { n: 3, nom: 'FALSIFICATION', controle: [60, 40], salve: 22, vitesse: 1.2, densite: 1.5, combo: 0.25,
         familles: ['pluie', 'horizontal', 'visee', 'circulaire', 'mur', 'laser', 'spirale'], nouveau: ['spirale'] },
       { n: 4, nom: "CONFLIT D'AUTORITÉ", controle: [40, 20], salve: 24, vitesse: 1.3, densite: 1.75, combo: 0.45,
+        suivant: { vitesse: 1.45, densite: 2.0 },   // rampe de sa seconde salve inchangée malgré l'allègement de la phase V
         familles: ['pluie', 'horizontal', 'visee', 'circulaire', 'mur', 'laser', 'spirale'], nouveau: [] },
-      { n: 5, nom: 'DERNIÈRE CONTRE-ATTAQUE', controle: [20, 0], salve: 26, vitesse: 1.45, densite: 2.0, combo: 0.6,
+      { n: 5, nom: 'DERNIÈRE CONTRE-ATTAQUE', controle: [20, 0], salve: 24, vitesse: 1.3, densite: 1.7, combo: 0.45,   // allégée (avant : salve 26, vitesse 1.45, densité 2.0, combo 0.6)
         familles: ['pluie', 'horizontal', 'visee', 'circulaire', 'mur', 'laser', 'spirale'], nouveau: [] },
     ],
     // seules combinaisons autorisées (lisibles, toujours une esquive possible)
@@ -103,7 +111,7 @@
   /* ---------------- création d'une tentative ---------------- */
   const BIT = { haut: 1, bas: 2, gauche: 4, droite: 8, attaque: 16, bouclier: 32, suite: 64 };
 
-  function creer(numPhase, seed) {
+  function creer(numPhase, seed, facile) {
     const ph = CFG.phases[numPhase - 1];
     if (!ph) throw new Error('phase inconnue');
     const A = CFG.arene, Bx = CFG.boite, T = CFG.tps;
@@ -119,7 +127,7 @@
       q: [],      // apparitions programmées { at, f }
       ctl: ph.controle[0] * 10, fin: ph.controle[1] * 10,   // contrôle de Nass en dixièmes de %
       mode: 'parole', debut: 0, tour: 1, blocage: 0, salveDebut: 0,
-      salveFin: 0, prochaine: 0, vit: ph.vitesse, dens: ph.densite,
+      salveFin: 0, prochaine: 0, vit: ph.vitesse, dens: ph.densite, facile: !!facile,
       o: [],      // bulles de soin { x, y, fin }
       soins: [],  // apparitions prévues [salve, fraction]
       derniere: '', nouveau: ph.nouveau.slice(),
@@ -143,10 +151,11 @@
   }
   // vitesse et densité d'une salve : palier de la phase, puis rampe vers le palier suivant
   function multiplicateurs(s) {
-    const ph = s.ph, suiv = CFG.phases[s.n] || { vitesse: ph.vitesse * 1.08, densite: ph.densite * 1.1 };
+    const ph = s.ph, suiv = ph.suivant || CFG.phases[s.n] || { vitesse: ph.vitesse * 1.08, densite: ph.densite * 1.1 };
     const r = s.tour > 1 ? CFG.rampe : 0;
     s.vit = ph.vitesse + (suiv.vitesse - ph.vitesse) * r;
     s.dens = ph.densite + (suiv.densite - ph.densite) * r;
+    if (s.facile) { s.vit = s.vit * CFG.facile.vitesse; s.dens = s.dens * CFG.facile.densite; }
   }
   function debutSalve(s) {
     const T = CFG.tps;
@@ -307,7 +316,7 @@
     },
     // projectiles visant la position du joueur au moment du lancement
     visee(s, k) {
-      const R = s.R, n = nb(s, 6, k), pas = 0.4 / s.vit, v = vit(s, 190), eventail = s.dens >= 1.5;
+      const R = s.R, n = nb(s, 6, k), pas = 0.4 / s.vit, v = vit(s, 190), eventail = s.dens >= 1.5 && !s.facile;   // tirs en cône supprimés en mode allégé
       for (let i = 0; i < n; i++) plus(s, i * pas, () => {
         const c = Math.floor(R() * 4), f = R();
         const x = c === 0 ? s.x0 - 12 : c === 1 ? s.x1 + 12 : s.x0 + f * (s.x1 - s.x0);
@@ -323,7 +332,7 @@
   function vague(s) {
     const ph = s.ph, R = s.R;
     let d;
-    if (!s.nouveau.length && ph.combo && R() < ph.combo) {
+    if (!s.nouveau.length && ph.combo && R() < (s.facile ? ph.combo * CFG.facile.combo : ph.combo)) {
       const dispo = CFG.combos.filter(c => ph.familles.includes(c[0]) && ph.familles.includes(c[1]) && c[0] !== s.derniere);
       const c = dispo[Math.floor(R() * dispo.length)];
       const d1 = ATQ[c[0]](s, 0.7), d2 = ATQ[c[1]](s, 0.6);
@@ -423,8 +432,8 @@
   /* ---------------- re-simulation d'un journal (serveur) ----------------
      journal = [[tick, masque], ...] : changements d'entrées, ticks croissants.
      Renvoie l'état final après exactement `fin` ticks (ou plus tôt si la partie s'arrête). */
-  function rejouer(numPhase, seed, journal, fin) {
-    const s = creer(numPhase, seed);
+  function rejouer(numPhase, seed, journal, fin, facile) {
+    const s = creer(numPhase, seed, facile);
     let k = 0, m = 0;
     const max = Math.min(fin, CFG.maxSecondes * CFG.tps);
     while (s.t < max && s.etat === 'jeu') {
