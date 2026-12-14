@@ -1579,7 +1579,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
   let shown=null;
   const scramble=(el,t)=>{if(reduce){el.textContent=t;return}let s=0;const iv=setInterval(()=>{s++;const k=Math.floor(s/14*t.length);el.textContent=[...t].map((c,i)=>i<k||c===' '?c:NOISE[(i*5+s*3)%NOISE.length]).join('');if(s>=14)clearInterval(iv)},45)};
   let REO=null;
-  const renderOvr=gained=>{const o=VW.override;if(!o)return;$('ovc').textContent=o.count+'/5';$('ovp').style.width=(o.count*20)+'%';const box=$('ovs');
+  const renderOvr=gained=>{outilTest();const o=VW.override;if(!o)return;$('ovc').textContent=o.count+'/5';$('ovp').style.width=(o.count*20)+'%';const box=$('ovs');
     const reo=!!o.reordonner;box.classList.toggle('reo',reo);$('ovre').hidden=!reo;
     if(reo){const ids=o.slots.map(x=>x.n);if(!REO||REO.length!==5||!REO.every(n=>ids.includes(n)))REO=ids;
       const W=Object.fromEntries(o.slots.map(x=>[x.n,x.w]));
@@ -1662,6 +1662,20 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
     setTimeout(()=>{if(reduce){w.textContent=mot;return}let k=0;const L=[...mot];const iv=setInterval(()=>{k++;w.textContent=L.map((ch,i)=>i<Math.floor(k/3)||ch===' '?ch:NOISE[(i*5+k*3)%NOISE.length]).join('');if(k>=L.length*3){clearInterval(iv);w.textContent=mot;w.classList.add('ok')}},55)},1100);
     setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();res()},550)},c.duree)});
   const ROMI=n=>['I','II','III','IV','V'].indexOf(n)+1;
+  // TEMPORAIRE — outils du site de test (le serveur les refuse en production) : passer la Phase III, recommencer la Phase V
+  const OUTILS=[
+    {id:'test-p3',txt:'TEST · PASSER LA PHASE III',voir:()=>VW.p3&&!VW.p3.fini,q:'Site de test : passer toute la Phase III (fragment III attribué) ?',go:()=>api('p3',{action:'testSauter',badge:BADGE})},
+    {id:'test-p5',txt:'TEST · RECOMMENCER LA PHASE V',voir:()=>VW.p5&&(VW.p5.valide||VW.p5.fini),q:'Site de test : revenir au début de la Phase V (fragment V, commande et matricule retirés) ?',go:()=>{try{localStorage.removeItem('d_p5_act')}catch(_){}return api('p5',{action:'testReset',badge:BADGE})}}];
+  let outilsIv=0;
+  const outilTest=()=>{let n=0;for(const o of OUTILS){let b=document.getElementById(o.id);const voir=!!(VW&&VW.test&&o.voir());
+      if(!voir){if(b)b.remove();continue}
+      if(!b){b=document.createElement('button');b.id=o.id;b.type='button';b.textContent=o.txt;
+        b.onclick=async()=>{if(!confirm(o.q))return;b.disabled=true;let r={};try{r=await o.go()}catch(_){}
+          if(!r||!r.ok){alert('Refusé (production ou erreur).');b.disabled=false;return}if(r.badge)saveBadge(r.badge);location.reload()};
+        document.body.appendChild(b)}
+      b.style.cssText=`position:fixed;left:10px;bottom:${10+n*36}px;z-index:2147483000;font:600 11px monospace;letter-spacing:.1em;padding:7px 10px;background:#3a2a00;color:#ffd54a;border:1px dashed #ffd54a;cursor:pointer;opacity:.9`;n++}
+    // toujours cliquable, même quand une phase verrouille le terminal
+    if(n&&!outilsIv)outilsIv=setInterval(()=>{for(const o of OUTILS){const b=document.getElementById(o.id);if(!b)continue;if(b.inert)b.inert=false;if(document.body.lastElementChild!==b&&![...document.querySelectorAll('[id^=test-]')].includes(document.body.lastElementChild))document.body.appendChild(b)}},400)};
   const apply=async r=>{if(r.badge)saveBadge(r.badge);
     if(r.effet==='glitch')replay(screen,'glitch');else if(r.effet==='secousse')replay(term,'shake');else if(r.effet==='flash')replay(document.body,'striking');
     const g=r.gained||[];if(g.includes('III'))P2D=null; // registre des sujets à recharger après la Phase III

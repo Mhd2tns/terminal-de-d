@@ -15,6 +15,13 @@ module.exports = async (req, res) => {
   if (!b.p5v) { if (!(await P5.ouvert())) return send(res, 200, { ok: true, acces: false }); b.p5v = 1; }   // ouverture acquise pour ce joueur
   const fini = b.fr.includes('V');
 
+  // TEMPORAIRE — site de test uniquement : revenir au début de la Phase V (fragment V, commande et matricule retirés)
+  if (q.action === 'testReset') {
+    if (process.env.VERCEL_ENV === 'production') return send(res, 404, { ok: false });
+    b.fr = b.fr.filter(f => f !== 'V'); delete b.p5ok; delete b.m; delete b.mt;
+    return send(res, 200, { ok: true, ...E.view(b), badge: B.seal(b) });
+  }
+
   if (q.action === 'etat') {
     return send(res, 200, { ok: true, acces: true, valide: !!b.p5ok, fini, enigme: P5.ENIGME, ...(b.p5ok ? { sequence: P5.SEQUENCE } : {}), badge: B.seal(b) });
   }
