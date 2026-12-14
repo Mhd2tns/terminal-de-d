@@ -1790,11 +1790,11 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
   let dclT=0;
   const declassNotif=()=>{clearTimeout(dclT);
     const vu=()=>{let l=null;try{l=localStorage.getItem('d_dcl_notif')}catch(_){}return l||(VW.p5&&VW.p5.dcl)};
-    const tenter=()=>{if(vu()||!(VW.p5&&VW.p5.fini)||!(VW.override&&VW.override.mat)||document.querySelector('.dclm'))return;
+    const tenter=()=>{if(vu()||!(VW.p5&&VW.p5.fini&&VW.p5.dclTxt)||!(VW.override&&VW.override.mat)||document.querySelector('.dclm'))return;
       // le joueur doit être revenu au terminal : aucune autre fenêtre ni l'appareil ouverts
       if(document.querySelector('.egg,.cert,.alg,.p5notif,.recup,.txp')){dclT=setTimeout(tenter,2000);return}
       const d=document.createElement('div');d.className='egg cine dclm';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Déclassification exceptionnelle');
-      d.innerHTML=`<div class="bx"><h3>${capAcc('DÉCLASSIFICATION EXCEPTIONNELLE')}</h3><p>De nouvelles informations concernant les deux souverains sont désormais accessibles.</p><p>Le registre des sujets a été actualisé et une nouvelle archive multiverselle est disponible.</p><div class="bt"><button type="button">ACCUSER RÉCEPTION</button></div></div>`;
+      d.innerHTML=`<div class="bx"><h3>${capAcc('DÉCLASSIFICATION EXCEPTIONNELLE')}</h3>${(VW.p5.dclTxt||[]).map(t=>`<p>${esc(t)}</p>`).join('')}<div class="bt"><button type="button">ACCUSER RÉCEPTION</button></div></div>`;
       document.body.appendChild(d);const b=d.querySelector('button');b.focus({preventScroll:true});
       b.onclick=()=>{try{localStorage.setItem('d_dcl_notif','1')}catch(_){}if(VW.p5)VW.p5.dcl=true;api('p5',{action:'dcl',badge:BADGE}).then(r=>{if(r&&r.badge)saveBadge(r.badge)}).catch(()=>{});d.remove()}};
     dclT=setTimeout(tenter,3000)};
