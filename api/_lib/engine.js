@@ -75,7 +75,6 @@ const view = b => {
     files: verrou ? masque(files) : files, archives: verrou ? masque(archives) : archives,
     p2: P2.cfg.actif ? P2.statut(b) : { tx: false, dc: false },
     p4: require('./phase4/etat').resume(b),
-    ...(process.env.VERCEL_ENV !== 'production' ? { test: true } : {}),   // TEMPORAIRE : outils du site de test
     p5: v5 ? { acces: true, valide: !!b.p5ok, fini: b.fr.includes('V'), dcl: !!b.p5d, ...(b.fr.includes('V') && b.m ? { dclTxt: ['De nouvelles informations concernant les deux souverains sont désormais accessibles.', 'Le registre des sujets a été actualisé et une nouvelle archive multiverselle est disponible.'] } : {}) } : null,
     p3: b.fr.includes('II') ? (st ? require('./phase3/etat').publique(b, st) : { cp: b.p3 || 0, fini: b.fr.includes('III') }) : null,
     override: {

@@ -34,15 +34,6 @@ module.exports = async (req, res) => {
   const ok = (extra, vue) => send(res, 200, { ok: true, p3: pub(), ...(extra || {}), ...(vue ? E.view(b) : {}), badge: B.seal(b) });
   const non = (code, extra) => send(res, code, { ok: false, p3: pub(), ...(extra || {}) });
 
-  // TEMPORAIRE — site de test uniquement : passer toute la Phase III (désactivé en production, à retirer après les tests)
-  if (q.action === 'testSauter') {
-    if (process.env.VERCEL_ENV === 'production') return non(404);
-    if (st.e !== 'COMPLETED') { st.lu = true; st.cp = NB; P3S.entrer(st, 'COMPLETED', { i: 0 }); }
-    const r = P3S.finaliser(b, st) || { gained: [] };
-    await P3S.sauver(b, st);
-    return ok(r, true);
-  }
-
   if (q.action === 'etat') { const r = P3S.finaliser(b, st); return ok(r ? { ...r, rendu: true } : {}, true); }
 
   // bouton INITIALISER ANCRAGE (fin de transmission_03.txt) : l'étape est enregistrée AVANT toute animation
