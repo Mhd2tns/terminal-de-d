@@ -76,6 +76,12 @@ const donnees = b => {
     sujets.forEach(x => { if (P5.INDICES[x.id] && !x.classifie && !x.enAttente) { x.addendum = P5.INDICES[x.id]; if (x.rapports) x.rapports = [...x.rapports, { id: P5.ARCHIVE_014.id, role: 'participant' }]; } });
     histoires.push({ ...P5.ARCHIVE_014 });
   }
+  // après la révélation (protocole SUCCESSION terminé) : dossier de Nass déclassifié (même entrée) + archive AM-015
+  if (P5.revele(b)) {
+    const i = sujets.findIndex(x => x.id === NASS);
+    if (i >= 0) sujets[i] = { id: NASS, pseudo: sujets[i].pseudo, ...P5.DOSSIER_NASS_DECLASSE };
+    histoires.push({ ...P5.ARCHIVE_015 });
+  }
   return { sujets, histoires, operations, interdits: [NASS], escouades: { actif: cfg.escouades.actif, faites: b.fr.includes(cfg.escouades.fragment) }, src: cfg.transmission.src || '', compte: compte() };
 };
 

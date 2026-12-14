@@ -19,26 +19,27 @@ const check = digits => {
   const h = crypto.createHmac('sha256', S.matKey).update(digits).digest();
   return String.fromCharCode(65 + h[0] % 26, 65 + h[1] % 26);
 };
-const makeMat = () => { const d = String(crypto.randomInt(0, 1e6)).padStart(6, '0'); return 'D-' + d + check(d); };
-const matFormat = m => { const x = /^D-?(\d{6})([A-Z]{2})$/.exec(String(m || '').toUpperCase().replace(/\s/g, '')); return x ? 'D-' + x[1] + x[2] : null; };
+// préfixe : D (fidèle de D.) ou N (résistance de Nass) ; le reste du format est inchangé
+const makeMat = (p = 'D') => { const d = String(crypto.randomInt(0, 1e6)).padStart(6, '0'); return p + '-' + d + check(d); };
+const matFormat = m => { const x = /^([DN])-?(\d{6})([A-Z]{2})$/.exec(String(m || '').toUpperCase().replace(/\s/g, '')); return x ? x[1] + '-' + x[2] + x[3] : null; };
 const matSigned = m => { const f = matFormat(m); return !!f && check(f.slice(2, 8)) === f.slice(8); };
 
-const issue = async b => {
+const issue = async (b, camp = 'D') => {
   if (b.m) return;
   const now = new Date().toISOString();
   try {
     const prev = await store.get('sid:' + b.sid);
-    if (prev) { b.m = prev; b.mt = now; return; }
+    if (prev) { b.m = prev; b.mt = now; return; }                  // matricule déjà attribué à cette progression : jamais remplacé
     for (let i = 0; i < 12; i++) {
-      const m = makeMat();
-      const rec = { m, cree: now, statut: 'libre', pseudo: '', valide: '', vu: 0 };
+      const m = makeMat(camp);
+      const rec = { m, cree: now, statut: 'libre', pseudo: '', valide: '', vu: 0, alg: camp, sid: b.sid, reussite: now };
       if (await store.setnx('mat:' + m, JSON.stringify(rec))) {
         await store.push('mats', m); await store.set('sid:' + b.sid, m);
         b.m = m; b.mt = now; return;
       }
     }
   } catch (e) { console.error('matricule', e.message); }
-  b.m = makeMat(); b.mt = now; // stockage indisponible : matricule signé quand même
+  b.m = makeMat(camp); b.mt = now; // stockage indisponible : matricule signé quand même
 };
 
 // ---------- fragments ----------
@@ -65,6 +66,8 @@ const view = b => {
     .map(a => b.ar.includes(a.id) ? { ...doc('a:' + a.id, a.nom, a.id === 'trans04' ? p4texte(b, a.contenu) : a.id === 'comm03' && v5 ? { t: ((a.contenu || {}).t || '') + P5.ADD_COMM } : a.contenu || {}), arc: 1 } : { id: 'a:' + a.id, n: a.nom, arc: 1, lock: 1, code: !!a.code });
   const o = C.override;
   const done = all5(b) && b.m;
+  const alg = done ? (b.alg || b.m[0]) : null;                        // anciens matricules (avant le choix) : préfixe D conservé
+  const choix = all5(b) && !b.m && !!b.phr;                            // phrase validée : ultime allégeance à choisir
   const st = b._p3, verrou = !!st && st.e !== 'NOT_STARTED' && st.e !== 'COMPLETED';
   // Phase III en cours : le terminal est pris en otage, les documents ne sont plus servis
   const masque = l => l.map(f => ({ id: f.id, n: f.n, ...(f.arc ? { arc: 1 } : {}), ...(f.lock ? { lock: 1 } : { t: '' }) }));
@@ -76,10 +79,11 @@ const view = b => {
     p5: v5 ? { acces: true, valide: !!b.p5ok, fini: b.fr.includes('V') } : null,
     p3: b.fr.includes('II') ? (st ? require('./phase3/etat').publique(b, st) : { cp: b.p3 || 0, fini: b.fr.includes('III') }) : null,
     override: {
-      slots: (done ? o.ordre : ROM).map(n => ({ n, w: b.fr.includes(n) ? o.fragments[n] : null })),
+      slots: (done || choix ? o.ordre : ROM).map(n => ({ n, w: b.fr.includes(n) ? o.fragments[n] : null })),
       count: ROM.filter(r => b.fr.includes(r)).length,
-      ...(all5(b) && !b.m ? { reordonner: true } : {}),
-      ...(done ? { mat: b.m, phrase: o.phrase, dossier: `Adresse : ${o.adresse}\nMot de passe : ${o.motDePasse}\nPhrase secrète : ${o.phrase}\nMatricule : ${b.m}` } : {}),
+      ...(all5(b) && !b.m && !b.phr ? { reordonner: true } : {}),
+      ...(choix ? { allegeance: true } : {}),
+      ...(done ? { mat: b.m, alg, phrase: o.phrase, dossier: `Adresse : ${o.adresse}\nMot de passe : ${o.motDePasse}\nPhrase secrète : ${o.phrase}\nAllégeance : ${alg === 'N' ? 'NASS — Résistance' : 'D. — Fidèle'}\nMatricule : ${b.m}` } : {}),
     },
   };
 };
@@ -130,10 +134,22 @@ const act = async (b, q) => {
   } else if (q.ordre != null) {
     const ok = Array.isArray(q.ordre) && q.ordre.length === 5 && q.ordre.every((n, i) => n === C.override.ordre[i]);
     if (!all5(b)) { r.out = ['> fragments incomplets.']; r.bad = 1; }
-    else if (b.m) r.valide = 1;
+    else if (b.m || b.phr) { r.valide = 1; if (!b.m) r.allegeance = 1; }
     else if (closed()) { r.out = ['> le protocole est clos.']; r.bad = 1; }
-    else if (ok) { await issue(b); r.valide = 1; }
+    else if (ok) { b.phr = Date.now(); r.valide = 1; r.allegeance = 1; }   // le matricule n'est généré qu'après l'ultime allégeance
     else { r.out = ['ORDRE INCORRECT — TRANSMISSION REJETÉE']; r.bad = 1; }
+  } else if (q.allegeance != null) {
+    // choix définitif : atomique (réservation alg:<sid>) et idempotent ; le préfixe ne dépend que du serveur
+    const voulu = q.allegeance === 'N' ? 'N' : q.allegeance === 'D' ? 'D' : null;
+    if (!all5(b) || (!b.phr && !b.m)) { r.out = ['> phrase finale non validée.']; r.bad = 1; }
+    else if (b.m) { r.valide = 1; r.alg = b.alg || b.m[0]; }
+    else if (!voulu) { r.out = ['> choix invalide.']; r.bad = 1; }
+    else if (closed()) { r.out = ['> le protocole est clos.']; r.bad = 1; }
+    else {
+      let camp = voulu;
+      try { if (!(await store.setnx('alg:' + b.sid, voulu))) camp = (await store.get('alg:' + b.sid)) || voulu; } catch (_) {}
+      b.alg = camp; await issue(b, camp); r.valide = 1; r.alg = camp; r.nouveau = 1; r.reaction = require('./phase5').REACTION[camp];
+    }
   } else if (q.enigme != null) {
     const e = live(C.enigmes).find(x => x.id === q.enigme);
     if (e && norm(q.reponse) && (e.reponses || []).some(x => norm(x) === norm(q.reponse))) grant(b, e.debloque, r.gained);

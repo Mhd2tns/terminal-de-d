@@ -68,6 +68,27 @@ button{font-family:inherit}
 .p3cmd .big{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:14px;background:rgba(20,0,0,.55);pointer-events:none}
 .p3cmd .big b{font:400 clamp(48px,8vw,120px)/.9 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.04em;color:#ff3b2e;text-shadow:0 0 30px rgba(255,40,30,.6),3px 0 rgba(0,255,200,.25),-3px 0 rgba(255,0,80,.35)}
 .ac{position:relative;display:inline-block}.ac::before{content:"";position:absolute;left:44%;top:-.2em;width:.09em;height:.21em;background:currentColor;border-radius:1px}.ac-g::before{transform:rotate(-50deg)}.ac-a::before{left:50%;transform:rotate(50deg)}
+.p3rev{z-index:9300;left:50%;top:50%;width:min(980px,94vw);max-height:92vh;transform:translate(-50%,-50%) scale(.97);opacity:0;transition:opacity .7s,transform .7s;display:flex;flex-direction:column;background:#020403;border:1px solid #3a3a3a;border-radius:6px;box-shadow:0 30px 90px rgba(0,0,0,.85);overflow:auto;font-family:"IBM Plex Mono",monospace}
+.p3rev.on{opacity:1;transform:translate(-50%,-50%)}
+.p3rev .tb{display:flex;justify-content:space-between;padding:8px 14px;background:#0d0d0d;border-bottom:1px solid #2a2a2a;color:#d8d8d8;font-size:12px;letter-spacing:.18em}.p3rev .tb span{opacity:.55}
+.p3rev .dx{display:grid;grid-template-columns:1fr 2px 1fr;min-height:0}
+.p3rev section{padding:clamp(16px,3vw,34px) clamp(14px,2.6vw,30px);display:grid;align-content:start;gap:10px}
+.p3rev .g{background:linear-gradient(180deg,rgba(255,40,30,.12),rgba(40,0,0,.25));color:#ffb3a8}.p3rev .d{background:linear-gradient(180deg,rgba(60,230,120,.1),rgba(0,30,10,.25));color:#a8f0c0}
+.p3rev .sep{background:linear-gradient(#ff3b2e,#5fe08f);box-shadow:0 0 14px rgba(255,255,255,.25)}
+.p3rev .sj{font:400 clamp(26px,3.4vw,40px)/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.06em;margin:0}.p3rev .g .sj{color:#ff4b3e}.p3rev .d .sj{color:#5fe08f}
+.p3rev .ch{margin:0;font-size:clamp(12px,1.3vw,15px);letter-spacing:.12em}.p3rev .ch b{color:#fff;font-weight:600}
+.p3rev .og{margin-top:12px;opacity:.85}
+.p3rev .nm{margin:0;font:400 clamp(34px,5.4vw,64px)/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.04em;color:#fff}
+.p3rev .g .nm{text-shadow:0 0 26px rgba(255,50,40,.85)}.p3rev .d .nm{text-shadow:0 0 26px rgba(70,240,130,.85)}
+.p3rev .sj,.p3rev .ch,.p3rev .nm,.p3rev .ap span,.p3rev .cr,.p3rev .p3btn{opacity:0;transform:translateY(6px);transition:opacity .8s,transform .8s}
+.p3rev .v{opacity:1!important;transform:none!important}
+.p3rev .nm.v{animation:p3nm 1.4s ease}@keyframes p3nm{0%{filter:blur(8px) brightness(3);transform:scale(1.15)}60%{filter:blur(0) brightness(1.6)}100%{filter:none;transform:none}}
+.p3rev.choc{animation:p3shake .45s linear 2}
+.p3rev .pied{display:grid;justify-items:center;gap:8px;padding:16px 14px 20px;border-top:1px solid #2a2a2a;text-align:center}
+.p3rev .ap{margin:0;display:grid;gap:2px}.p3rev .ap span{font:400 clamp(22px,2.8vw,34px)/1.15 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.06em;color:#f2f2f2}
+.p3rev .cr{margin:4px 0 0;color:#ff2d22;font-weight:700;letter-spacing:.16em;text-shadow:0 0 10px rgba(255,40,30,.6);font-size:clamp(12px,1.3vw,15px)}
+.p3rev .p3btn{margin-top:6px}
+@media (max-width:700px){.p3rev .dx{grid-template-columns:1fr;grid-template-rows:auto 2px auto}}
 .p3cmd .big.ok{background:rgba(0,14,6,.62)}.p3cmd .big.ok b{color:#8ff0b0;text-shadow:0 0 30px rgba(80,230,130,.6),3px 0 rgba(0,255,200,.2),-3px 0 rgba(255,255,255,.12);font-size:clamp(40px,6.4vw,96px)}
 .p3cmd .big small{font:600 clamp(14px,1.6vw,22px) "IBM Plex Mono",monospace;letter-spacing:.3em;color:#ffb3a8}
 .p3cmd .act{position:absolute;left:50%;bottom:64px;transform:translateX(-50%)}
@@ -1324,6 +1345,30 @@ button{font-family:inherit}
   // Les lignes et le dialogue viennent du serveur (après validation de la commande souveraine).
   const ACC = { 'É': ['E', 'a'], 'È': ['E', 'g'], 'Ê': ['E', 'c'], 'À': ['A', 'g'] };
   const capAcc = t => esc(t).replace(/[ÉÈÊÀ]/g, c => `<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // American Captain n'a pas de lettres accentuées
+  // fenêtre d'identification : deux signatures, une même identité d'origine
+  const revelation = R => new Promise(fin => {
+    const L = couche(); const w = el('div', 'p3l p3rev cine');
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Identification des signatures souveraines');
+    const cote = (x, cls) => `<section class="${cls}"><p class="sj">${esc(x.sujet)}</p>${x.champs.map(([k, v]) => `<p class="ch"><span>${esc(k)} :</span> <b>${esc(v)}</b></p>`).join('')}<p class="ch og">IDENTITÉ D'ORIGINE :</p><p class="nm">${capAcc(x.origine)}</p><p class="ch stt">STATUT : <b>${esc(x.statut)}</b></p></section>`;
+    w.innerHTML = `<div class="tb">IDENTIFICATION DES SIGNATURES SOUVERAINES<span>MULTIVERSAL_REGISTRY</span></div><div class="dx">${cote(R.gauche, 'g')}<i class="sep"></i>${cote(R.droite, 'd')}</div><div class="pied"><p class="ap">${R.apres.map(t => `<span>${capAcc(t)}</span>`).join('')}</p><p class="cr">${esc(R.critique)}</p><button type="button" class="p3btn act">CONTINUER</button></div>`;
+    L.root.appendChild(w); CANAUX.add(L.host);
+    const ch = [...w.querySelectorAll('.sj,.ch:not(.og):not(.stt)')], og = [...w.querySelectorAll('.og')], nm = [...w.querySelectorAll('.nm')], st = [...w.querySelectorAll('.stt')];
+    const voir = e => e.classList.add('v');
+    (async () => {
+      requestAnimationFrame(() => w.classList.add('on')); await wait(reduce ? 100 : 900);
+      // informations révélées progressivement, les deux côtés en parallèle ; identités d'origine en dernier
+      const g = w.querySelectorAll('.g .sj,.g .ch:not(.og):not(.stt)'), d = w.querySelectorAll('.d .sj,.d .ch:not(.og):not(.stt)');
+      for (let i = 0; i < Math.max(g.length, d.length); i++) { if (g[i]) voir(g[i]); if (d[i]) voir(d[i]); son('interface', 0.7); await wait(reduce ? 80 : 850); }
+      og.forEach(voir); await wait(reduce ? 100 : 1600);
+      nm.forEach(voir); glitchSon('critique', ['ecran']); son('warning'); w.classList.add('choc'); await wait(reduce ? 200 : 2600);
+      st.forEach(voir); await wait(reduce ? 100 : 1500);
+      const ap = [...w.querySelectorAll('.ap span')]; for (const a of ap) { voir(a); await wait(reduce ? 100 : 1500); }
+      voir(w.querySelector('.cr')); son('warning'); await wait(reduce ? 100 : 2200);
+      const b = w.querySelector('.p3btn'); voir(b); b.focus({ preventScroll: true });
+      await new Promise(r => { b.onclick = () => { b.onclick = null; b.disabled = true; r(); }; });
+      w.classList.remove('on'); await wait(reduce ? 50 : 600); L.host.remove(); CANAUX.delete(L.host); fin();
+    })();
+  });
   const succession = async S => {
     if (CMD) fermerCmd();
     const w = ouvrirCmd().w;
@@ -1345,8 +1390,11 @@ button{font-family:inherit}
       }
       while (ui < L.length) { const [c, t] = L[ui++]; ligne(t, CL[c] || ''); }
       await wait(900);
+      // analyse des signatures souveraines : le défilement ralentit, l'anomalie apparaît
+      for (const [c, t] of S.analyse || []) { ligne(t, CL[c] || ''); if (c === 'w') { son('warning'); secoue(); } await wait(reduce ? 120 : c === 'w' ? 1500 : 1050); }
+      if (boot) { boot.stop(900); boot = null; }
+      if (S.revelation) await revelation(S.revelation);
       // brève interruption rouge : Nass tente une dernière fois d'intervenir
-      if (boot) { boot.stop(700); boot = null; }
       son('warning'); rouge(true); w.classList.add('rouge'); glitchSon('moyen', ['cmd', 'fond']); secoue();
       ligne('[CRITICAL] TRANSFER INTERRUPTED — FOREIGN SIGNATURE EARTH-001', 'c');
       ligne('[WARNING] Unauthorised channel opened by previous authority', 'w');

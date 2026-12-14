@@ -84,8 +84,10 @@ th{color:var(--dim);font-weight:400}
         <b style="color:var(--hi)">Matricules générés (<span id="n">0</span>)</b>
         <button type="button" class="sec" id="refresh">Actualiser</button>
       </div>
+      <p class="note" id="algs" style="margin:0 0 8px">—</p>
+      <div class="row" style="margin-bottom:8px;align-items:center;gap:8px"><label for="algf" class="note" style="margin:0">Filtrer :</label><select id="algf"><option value="">toutes les allégeances</option><option value="D">D. — Fidèle</option><option value="N">NASS — Résistance</option></select></div>
       <div style="overflow:auto"><table>
-        <thead><tr><th>Matricule</th><th>Généré le</th><th>Statut</th><th>Pseudo</th><th>Validé le</th><th>Renvois</th></tr></thead>
+        <thead><tr><th>Matricule</th><th>Allégeance</th><th>Généré le</th><th>Statut</th><th>Pseudo</th><th>Validé le</th><th>Renvois</th></tr></thead>
         <tbody id="list"></tbody>
       </table></div>
     </div>
@@ -99,7 +101,7 @@ const api=b=>fetch('/api/gestion',{method:'POST',headers:{'Content-Type':'applic
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const fmt=s=>s?new Date(s).toLocaleString('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'}):'—';
 const show=(cls,html)=>{const o=$('out');o.hidden=false;o.className='verdict '+cls;o.innerHTML=html};
-const recHtml=r=>`<br>Généré le : ${fmt(r.cree)}<br>Statut : ${r.statut==='valide'?'déjà validé':'non utilisé'}${r.pseudo?'<br>Pseudo : '+esc(r.pseudo):''}${r.valide?'<br>Validé le : '+fmt(r.valide):''}${r.vu?'<br>Renvoyé '+r.vu+' fois après validation':''}`;
+const recHtml=r=>`<br>Allégeance : ${(r.alg||String(r.m||'D')[0])==='N'?'NASS — Résistance':'D. — Fidèle'}<br>Généré le : ${fmt(r.cree)}<br>Statut : ${r.statut==='valide'?'déjà validé':'non utilisé'}${r.pseudo?'<br>Pseudo : '+esc(r.pseudo):''}${r.valide?'<br>Validé le : '+fmt(r.valide):''}${r.vu?'<br>Renvoyé '+r.vu+' fois après validation':''}`;
 const out401=r=>{if(r.st===401){T='';try{sessionStorage.removeItem('g_t')}catch(e){}$('app').hidden=true;$('login').hidden=false;return true}};
 
 const load=async()=>{const r=await api({action:'liste'});if(out401(r))return;
@@ -107,7 +109,13 @@ const load=async()=>{const r=await api({action:'liste'});if(out401(r))return;
   const l=(r.liste||[]).sort((a,b)=>a.cree<b.cree?1:-1);$('n').textContent=l.length;
   if(r.p5)$('p5s').textContent=r.p5.ouverteDate?'Ouverte (date atteinte : '+r.p5.date+').':(r.p5.force?'Ouverte manuellement — ouverture prévue : '+r.p5.date+'.':'Fermée — ouverture prévue : '+r.p5.date+' (heure de Paris).');
   const eg=(r.oeufs||[]).sort((a,b)=>a.vu<b.vu?1:-1);$('neg').textContent=eg.length;$('eggs').innerHTML=eg.map(x=>`<tr><td>${fmt(x.decouvert)}</td><td>${fmt(x.vu)}</td><td>${esc(x.m)||'—'}</td></tr>`).join('');
-  $('list').innerHTML=l.map(x=>`<tr><td><b>${esc(x.m)}</b></td><td>${fmt(x.cree)}</td><td class="st-${x.statut}">${x.statut==='valide'?'validé':'non utilisé'}</td><td>${esc(x.pseudo)||'—'}</td><td>${fmt(x.valide)}</td><td>${x.vu||''}</td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--dim)">Aucun matricule pour l\'instant.</td></tr>'};
+  // allégeance : enregistrée au choix final ; anciens matricules (avant le choix) : déduite du préfixe
+  const ag=x=>x.alg||String(x.m||'D')[0];const nD=l.filter(x=>ag(x)==='D').length,nN=l.filter(x=>ag(x)==='N').length,tot=l.length,pc=n=>tot?Math.round(n/tot*100)+' %':'—';
+  $('algs').innerHTML=`<b>${tot}</b> joueur(s) ayant terminé · <span style="color:#5fe08f">D. — Fidèles : <b>${nD}</b> (${pc(nD)})</span> · <span style="color:#ff6b5e">NASS — Résistance : <b>${nN}</b> (${pc(nN)})</span>`;
+  const f=$('algf').value;const lv=f?l.filter(x=>ag(x)===f):l;
+  const tag=x=>ag(x)==='N'?'<span style="color:#ff6b5e;font-weight:600">NASS — Résistance</span>':'<span style="color:#5fe08f;font-weight:600">D. — Fidèle</span>';
+  $('list').innerHTML=lv.map(x=>`<tr><td><b>${esc(x.m)}</b></td><td>${tag(x)}</td><td>${fmt(x.reussite||x.cree)}</td><td class="st-${x.statut}">${x.statut==='valide'?'validé':'non utilisé'}</td><td>${esc(x.pseudo)||'—'}</td><td>${fmt(x.valide)}</td> <td>${x.vu||''}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--dim)">Aucun matricule pour l\'instant.</td></tr>'};
+$('algf').onchange=()=>load();
 const enter=()=>{$('login').hidden=true;$('app').hidden=false;load()};
 
 $('login').onsubmit=async e=>{e.preventDefault();const r=await api({action:'login',pass:$('pass').value});

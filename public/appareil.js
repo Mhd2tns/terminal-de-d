@@ -778,31 +778,74 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
   };
   const ACC = { 'É': ['E', 'a'], 'È': ['E', 'g'], 'Ê': ['E', 'c'], 'À': ['A', 'g'] };
   const capAcc = t => esc(t).replace(/[ÉÈÊÀ]/g, c => `<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // American Captain n'a pas de lettres accentuées
+  // ascension de D. + dernière déclaration : silhouette (jamais de visage), aura, éclairs, particules, ondes, pic final
+  const SILH = '<svg class="sil" viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06140b"/><stop offset="1" stop-color="#000"/></linearGradient></defs><path d="M100 14c-20 0-33 15-35 36-1 14 3 27 11 35-14 3-27 6-38 12-13 7-17 16-20 28l-6 26 10 4-4 36-14 106h192l-14-106-4-36 10-4-6-26c-3-12-7-21-20-28-11-6-24-9-38-12 8-8 12-21 11-35-2-21-15-36-35-36z" fill="url(#sg)" stroke="#5fe08f" stroke-width="1.4" stroke-opacity=".55"/><path d="M76 56c7-17 41-17 48 0-3 22-45 22-48 0z" fill="#000"/><path d="M30 118c14-4 26-2 34 6M170 118c-14-4-26-2-34 6" fill="none" stroke="#5fe08f" stroke-opacity=".45" stroke-width="2"/><path d="M64 126l36 30 36-30M100 156v140" fill="none" stroke="#5fe08f" stroke-opacity=".3" stroke-width="2"/></svg>';
   const declaration = seq => new Promise(fin => {
     const h = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0;z-index:9600'; const sh = h.attachShadow({ mode: 'open' });
     sh.innerHTML = `<style>
 :host{all:initial}*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-.d{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#05170c,#000 70%);display:grid;place-items:center;opacity:0;transition:opacity 1.6s ease;font-family:'Inter D',system-ui,sans-serif;color:#d9f2e0;overflow:auto;padding:4vh 16px}
-.d.on{opacity:1}.w{max-width:720px;text-align:center;display:grid;justify-items:center;gap:14px}
-svg{width:min(230px,42vw);height:auto;opacity:0;transform:scale(.94);transition:opacity 2.4s ease,transform 3s ease;filter:drop-shadow(0 0 18px rgba(143,240,168,.55))}.d.on svg{opacity:1;transform:none}
-svg .ring{animation:r 90s linear infinite;transform-origin:110px 110px}@keyframes r{to{transform:rotate(360deg)}}
-p{margin:0;font-size:clamp(16px,2.3vw,21px);line-height:1.6;opacity:0;transform:translateY(8px);transition:opacity 1.4s ease,transform 1.4s ease}p.v{opacity:1;transform:none}
-p:first-of-type{font:400 clamp(30px,5vw,46px)/1.1 'American Captain',Impact,sans-serif;letter-spacing:.05em;color:#bff7cf;text-shadow:0 0 18px rgba(143,240,168,.45)}
-p:last-of-type{font-weight:600;color:#eafff0;text-shadow:0 0 14px rgba(143,240,168,.4)}
-.ac{position:relative;display:inline-block}.ac::before{content:"";position:absolute;left:44%;top:-.2em;width:.09em;height:.21em;background:currentColor;border-radius:1px}.ac-g::before{transform:rotate(-50deg)}.ac-a::before{left:50%;transform:rotate(50deg)}
-button{all:unset;position:fixed;right:18px;bottom:16px;cursor:pointer;font:12px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#9fdcae;border:1px solid #1f5230;padding:6px 10px;opacity:.7}button:hover{opacity:1}
+.d{position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1.6s ease;font-family:'Inter D',system-ui,sans-serif;color:#d9f2e0;overflow:hidden}
+.d.on{opacity:1}.d.shk{animation:shk .45s linear}@keyframes shk{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.sc{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);width:min(500px,86vw,60vh);aspect-ratio:1;display:grid;place-items:center}
+.lv{position:absolute;inset:0;opacity:0;transition:opacity 4s ease,filter 4s;filter:drop-shadow(0 0 20px rgba(95,224,143,.7))}.lv svg{width:100%;height:100%}.lv .ring{animation:r 60s linear infinite;transform-origin:110px 110px}@keyframes r{to{transform:rotate(360deg)}}
+.sil{position:relative;width:46%;height:auto;opacity:0;transform:translateY(18px);transition:opacity 3s ease,transform 4s ease;filter:drop-shadow(0 0 calc(var(--p,0)*40px) rgba(95,224,143,calc(.3 + var(--p,0)*.6)))}
+.d.on .sil{opacity:1;transform:none}
+.tx{position:absolute;left:0;right:0;bottom:0;min-height:30vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;padding:6vh 18px 7vh;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82) 35%)}
+p{margin:0;max-width:760px;font-size:clamp(15px,2.1vw,20px);line-height:1.55;opacity:0;transform:translateY(8px);transition:opacity 1.3s ease,transform 1.3s ease;text-shadow:0 2px 6px #000}p.v{opacity:1;transform:none}p.o{opacity:.32}p.x{display:none}
+p.t1{font:400 clamp(30px,4.6vw,44px)/1.1 'American Captain',Impact,sans-serif;letter-spacing:.05em;color:#bff7cf;text-shadow:0 0 18px rgba(143,240,168,.55)}
+p.fin{font-weight:600;color:#eafff0;font-size:clamp(17px,2.4vw,23px);text-shadow:0 0 16px rgba(143,240,168,.6)}
+.fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 37%,#d8ffe6,#5fe08f 40%,#0a3 75%);opacity:0;pointer-events:none}
+.fl.go{animation:fl 1.5s ease-out forwards}@keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.nx{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.4s ease;pointer-events:none}.nx.on{opacity:1}
+button{all:unset;position:fixed;right:18px;bottom:16px;cursor:pointer;font:12px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#9fdcae;border:1px solid #1f5230;padding:6px 10px;opacity:.7;z-index:3}button:hover{opacity:1}
+${'.ac{position:relative;display:inline-block}.ac::before{content:"";position:absolute;left:44%;top:-.2em;width:.09em;height:.21em;background:currentColor;border-radius:1px}.ac-g::before{transform:rotate(-50deg)}.ac-a::before{left:50%;transform:rotate(50deg)}'}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}</style>
-<div class="d" role="dialog" aria-label="Déclaration de D."><div class="w">${LATV()}${seq.declaration.map((t, i) => `<p>${i === 0 ? capAcc(t.toUpperCase()) : esc(t)}</p>`).join('')}</div><button type="button">PASSER ▸▸</button></div>`;
+<div class="d" role="dialog" aria-label="Ascension de D."><canvas></canvas><div class="sc"><div class="lv">${LATV()}</div>${SILH}</div>
+<div class="tx">${seq.declaration.map((t, i, a) => `<p class="${i === 0 ? 't1' : i === a.length - 1 ? 'fin' : ''}">${i === 0 ? capAcc(t.toUpperCase()) : esc(t)}</p>`).join('')}</div><div class="fl"></div><div class="nx"></div><button type="button">PASSER ▸▸</button></div>`;
     document.body.appendChild(h);
     const A = window.DAUDIO; try { if (A) A.musique('victory', 1800, 1, true); } catch (_) {}
-    const d = sh.querySelector('.d'), ps = [...sh.querySelectorAll('p')]; let passer = false, fini = false;
-    const terminer = async () => { if (fini) return; fini = true; d.style.transition = 'opacity 1.4s ease'; d.classList.remove('on'); try { if (A) A.musique('', 2600); } catch (_) {} await wait(1500); h.remove(); fin(); };
-    sh.querySelector('button').onclick = () => { passer = true; ps.forEach(p => p.classList.add('v')); setTimeout(terminer, 1200); };
+    const d = sh.querySelector('.d'), ps = [...sh.querySelectorAll('p')], cv = sh.querySelector('canvas'), c = cv.getContext('2d'), sil = sh.querySelector('.sil'), lv = sh.querySelector('.lv');
+    let passer = false, fini = false, P = 0, raf = 0, t0 = performance.now();
+    // canvas : aura, éclairs, particules montantes, ondes (résolution modérée pour rester fluide)
+    const rs = () => { const k = Math.min(1.5, devicePixelRatio || 1) * .75; cv.width = innerWidth * k; cv.height = innerHeight * k; }; rs(); addEventListener('resize', rs);
+    const parts = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), v: .0006 + Math.random() * .0016, r: .6 + Math.random() * 1.8 }));
+    let ondes = [], eclairs = [], dO = 0, dE = 0;
+    const dessiner = t => {
+      raf = requestAnimationFrame(dessiner); const W = cv.width, H = cv.height, cx = W / 2, cy = H * .37, R = Math.min(W, H) * .2;
+      c.clearRect(0, 0, W, H);
+      const g = c.createRadialGradient(cx, cy, R * .2, cx, cy, R * (2.2 + P * 1.6)); g.addColorStop(0, `rgba(95,224,143,${.05 + P * .35})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#8ff0b0'; for (const q of parts) { q.y -= q.v * (1 + P * 3); if (q.y < -.02) { q.y = 1.02; q.x = Math.random(); } c.globalAlpha = (.15 + P * .7) * (1 - Math.abs(q.x - .5)); c.beginPath(); c.arc(q.x * W, q.y * H, q.r * (1 + P), 0, 6.283); c.fill(); }
+      c.globalAlpha = 1;
+      if (t - dO > 2600 - P * 1700) { dO = t; ondes.push({ t, k: P }); }
+      ondes = ondes.filter(o => t - o.t < 2400); for (const o of ondes) { const a = (t - o.t) / 2400; c.strokeStyle = `rgba(95,224,143,${(1 - a) * (.25 + o.k * .6)})`; c.lineWidth = 2 + o.k * 4; c.beginPath(); c.ellipse(cx, cy, R * (.8 + a * 3.2), R * (.55 + a * 2.2), 0, 0, 6.283); c.stroke(); }
+      if (t - dE > 520 - P * 380 && P > .08) { dE = t; const n = 1 + Math.floor(P * 3); for (let k = 0; k < n; k++) { const a0 = Math.random() * 6.283, pts = []; let a = a0; for (let s = 0; s < 9; s++) { a += (Math.random() - .3) * .5; const rr = R * (1.05 + Math.random() * .35); pts.push([cx + Math.cos(a) * rr * 1.1, cy + Math.sin(a) * rr * 1.25]); } eclairs.push({ t, pts }); } }
+      eclairs = eclairs.filter(e => t - e.t < 260); for (const e of eclairs) { const a = 1 - (t - e.t) / 260; c.strokeStyle = `rgba(190,255,215,${a})`; c.shadowColor = '#5fe08f'; c.shadowBlur = 14; c.lineWidth = 1.6 + P * 1.6; c.beginPath(); e.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.shadowBlur = 0; }
+      sil.style.setProperty('--p', P.toFixed(3)); lv.style.opacity = Math.min(.9, P * 1.1).toFixed(2);
+    };
+    raf = requestAnimationFrame(dessiner);
+    const secouer = () => { d.classList.remove('shk'); void d.offsetWidth; d.classList.add('shk'); };
+    const terminer = async () => {
+      if (fini) return; fini = true;
+      // pic d'énergie, flash vert, fondu au noir
+      P = 1; secouer(); try { if (A) A.son('glitch', { vol: .6 }); } catch (_) {}
+      await wait(reduit() ? 100 : 700); sh.querySelector('.fl').classList.add('go'); await wait(reduit() ? 100 : 500);
+      sh.querySelector('.nx').classList.add('on'); try { if (A) A.musique('', 2600); } catch (_) {}
+      await wait(reduit() ? 300 : 1800); cancelAnimationFrame(raf); removeEventListener('resize', rs); h.remove(); fin();
+    };
+    sh.querySelector('button').onclick = () => { passer = true; ps.forEach(p => p.classList.add('v')); setTimeout(terminer, 600); };
     (async () => {
       requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('on')));
-      await wait(reduit() ? 300 : 2600);
-      for (const p of ps) { if (passer) return; p.classList.add('v'); await wait(reduit() ? 300 : 900 + p.textContent.length * 38); }
-      if (passer) return; await wait(reduit() ? 600 : 3800); terminer();
+      // montée progressive de la puissance pendant la déclaration
+      const montee = setInterval(() => { if (!fini) P = Math.min(.92, P + .006); }, 100);
+      await wait(reduit() ? 300 : 2800);
+      for (let i = 0; i < ps.length && !passer; i++) {
+        ps.forEach((p, k) => { if (k < i - 1) p.classList.add('o'); if (k < i - 2 && k > 0) p.classList.add('x'); }); ps[i].classList.add('v');
+        if (i >= ps.length - 2) secouer();
+        await wait(reduit() ? 300 : 1100 + ps[i].textContent.length * 40);
+      }
+      clearInterval(montee); if (passer) return;
+      await wait(reduit() ? 300 : 2600); terminer();
     })();
   });
   const p5Ecran = async (flow) => {

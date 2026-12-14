@@ -54,7 +54,7 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: true, etat: P3S.nom(st), cp: st.cp, depuis: st.t ? new Date(st.t).toISOString() : '', admin: st.admin || '' });
     }
     const m = E.matFormat(q.m);
-    if (!m) return send(res, 200, { ok: true, verdict: 'invalide', detail: 'Format incorrect (attendu : D-123456AB).' });
+    if (!m) return send(res, 200, { ok: true, verdict: 'invalide', detail: 'Format incorrect (attendu : D-123456AB ou N-123456AB).' });
     const r = await rec(m);
     if (q.action === 'voir') {
       if (r) return send(res, 200, { ok: true, verdict: r.statut === 'valide' ? 'deja' : 'authentique', rec: r });
