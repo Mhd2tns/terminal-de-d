@@ -18,11 +18,12 @@ module.exports = async (req, res) => {
   // TEMPORAIRE — site de test uniquement : revenir au début de la Phase V (fragment V, commande et matricule retirés)
   if (q.action === 'testReset') {
     if (process.env.VERCEL_ENV === 'production') return send(res, 404, { ok: false });
-    b.fr = b.fr.filter(f => f !== 'V'); delete b.p5ok; delete b.p5n; delete b.m; delete b.mt; delete b.phr; delete b.alg;
+    b.fr = b.fr.filter(f => f !== 'V'); delete b.p5ok; delete b.p5n; delete b.m; delete b.mt; delete b.phr; delete b.alg; delete b.p5d;
     try { await store.del('alg:' + b.sid); await store.del('sid:' + b.sid); } catch (_) {}   // test : nouveau choix et nouveau matricule possibles
     return send(res, 200, { ok: true, ...E.view(b), badge: B.seal(b) });
   }
 
+  if (q.action === 'dcl') { if (b.fr.includes('V')) b.p5d = 1; return send(res, 200, { ok: true, badge: B.seal(b) }); }   // fenêtre « déclassification exceptionnelle » consultée
   if (q.action === 'notif') { b.p5n = 1; return send(res, 200, { ok: true, badge: B.seal(b) }); }   // notification « nouvelles données » consultée
 
   if (q.action === 'etat') {

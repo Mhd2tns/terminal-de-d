@@ -506,7 +506,7 @@ body:has(.alg) #test-p5,body:has(.alg) #test-p3,body:has(.cert) #test-p5,body:ha
 .alg .rx.on{opacity:1;pointer-events:auto}
 .alg .rx .q{display:grid;gap:10px;max-width:720px}.alg .rx .q p{margin:0;font:17px/1.6 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s}.alg .rx .q p.v{opacity:1;transform:none}
 .alg .rx .q p b{display:block;font:600 11px var(--mono);letter-spacing:.24em;margin-bottom:2px}
-.alg .rx.d .q p{color:#e2fbe9}.alg .rx.d .q p b{color:#5fe08f}.alg .rx.n .q p{color:#ffe4e0}.alg .rx.n .q p b{color:#ff4b3e}
+.alg .rx.d .q p{color:#8ff0b0;text-shadow:0 0 12px rgba(80,230,130,.35)}.alg .rx.d .q p b{color:#5fe08f}.alg .rx.n .q p{color:#ff8a7e;text-shadow:0 0 12px rgba(255,60,50,.35)}.alg .rx.n .q p b{color:#ff4b3e}
 .alg .rx .tt{margin:10px 0 0;font:400 clamp(34px,5.6vw,64px)/1 var(--cap);letter-spacing:.05em;opacity:0;transition:opacity 1s}.alg .rx .st2{margin:0;font:600 13px var(--mono);letter-spacing:.32em;opacity:0;transition:opacity 1s .4s}
 .alg .rx .tt.v,.alg .rx .st2.v{opacity:1}
 .alg .rx.d .tt{color:#8ff0b0;text-shadow:0 0 24px rgba(80,230,130,.6)}.alg .rx.n .tt{color:#ff5b4a;text-shadow:0 0 24px rgba(255,50,40,.6)}.alg .rx.d .st2{color:#bff7cf}.alg .rx.n .st2{color:#ffb3a8}
@@ -553,9 +553,6 @@ body:has(.alg) #test-p5,body:has(.alg) #test-p3,body:has(.cert) #test-p5,body:ha
 @media(max-width:560px){.cert .grid{grid-template-columns:1fr}.cert .seal2{display:none}}
 
 /* ---------- déclassification exceptionnelle ---------- */
-.dclt{position:fixed;right:16px;bottom:16px;z-index:1500;width:min(340px,calc(100vw - 32px));padding:14px 16px 12px;background:#04110a;border:1px solid #2f8a4f;box-shadow:0 0 30px rgba(80,220,120,.25);animation:eggin .5s ease}
-.dclt b{display:block;font:400 22px/1 var(--cap);color:#8ff0b0;letter-spacing:.04em}.dclt p{margin:8px 0 0;font:13px/1.5 var(--sans);color:#c6dccc}
-.dclt button{all:unset;cursor:pointer;margin-top:10px;font:600 11px var(--mono);letter-spacing:.16em;color:#bfe8cb;border:1px solid #2f8a4f;padding:6px 10px}
 /* dossier de Nass déclassifié */
 .nass.ndcl{border-color:#2f8a4f}.nass.ndcl h2{color:#e8f5ec}
 .ndc{display:grid;gap:14px;text-align:left;margin-top:14px}.ndc section{border:1px solid rgba(120,200,150,.25);padding:12px 14px;background:rgba(0,0,0,.25)}
@@ -1689,6 +1686,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
       box.innerHTML=o.slots.map(x=>`<div class="${x.w?'on':''}${gained.includes(x.n)?' new':''}" data-n="${x.n}">${o.mat?'':`<i>${x.n}</i>`}<b>${x.w?'':'🔒 VERROUILLÉ'}</b></div>`).join('');
       o.slots.forEach(x=>{if(!x.w)return;const b=box.querySelector(`[data-n="${x.n}"] b`);if(gained.includes(x.n))scramble(b,x.w);else b.textContent=x.w})}
     $('ovfin').hidden=!(o.mat||o.allegeance);$('ovfin').textContent=o.mat?'> ouvrir mon certificat de fin':'> l\'ultime allégeance — choix en attente';
+    if(o.mat&&!window.__dclAuto){window.__dclAuto=1;declassNotif()}
     if(o.allegeance&&!o.mat&&!window.__algAuto){window.__algAuto=1;setTimeout(()=>showAlleg(),1400)}};
   /* glisser-déposer horizontal + clavier */
   {const box=$('ovs');let dr=null;
@@ -1753,9 +1751,12 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
     const rx=a.querySelector('.rx');rx.className='rx '+(camp==='N'?'n':'d');
     if(camp==='N'){a.querySelector('.rouge').classList.add('go');replay(document.body,'striking');SND('glitch',.7);await w(900);SND('p4_appel',.8)}
     else SND('p4_reussite',.8);
-    rx.innerHTML=`${emb(camp,'sy2')}<div class="q">${R.lignes.map(l=>`<p><b>${l.q==='N'?'NASS':'D.'}</b>${esc(l.t)}</p>`).join('')}</div><p class="tt">${capAcc(R.titre)}</p><p class="st2">${esc(R.sous)}</p>`;
+    rx.innerHTML=`${emb(camp,'sy2')}<div class="q">${R.lignes.map(()=>`<p></p>`).join('')}</div><p class="tt">${capAcc(R.titre)}</p><p class="st2">${esc(R.sous)}</p>`;
     rx.classList.add('on');await w(500);rx.querySelector('.sy2').classList.add('v');await w(900);
-    for(const p of rx.querySelectorAll('.q p')){p.classList.add('v');await w(1300+p.textContent.length*38)}
+    // un seul personnage s'adresse au joueur : répliques sans nom, écriture progressive et voix habituelles
+    const ps=[...rx.querySelectorAll('.q p')];
+    for(let i=0;i<ps.length;i++){const p=ps[i],t=R.lignes[i].t;p.classList.add('v');
+      if(window.P3&&P3.ecrire&&!reduce)await P3.ecrire(p,t);else p.textContent=t;await w(900+t.length*18)}
     rx.querySelector('.tt').classList.add('v');rx.querySelector('.st2').classList.add('v');SND(camp==='N'?'warning':'phase_complete',.7);await w(3200)};
   const showFin=premier=>{const o=VW.override;if(!o)return;if(!o.mat){if(o.allegeance)showAlleg();return}if(document.querySelector('.cert'))return;
     const c=o.alg==='N'?'N':'D';
@@ -1783,14 +1784,20 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
     f.querySelector('.cm').onclick=()=>cp(o.mat,f.querySelector('.mv2'),'Matricule copié.');
     f.querySelector('.cd').onclick=()=>cp(msgFull,pre,'Message copié. Envoyez-le maintenant à @mhd_2tns en message privé sur Discord.');
     pre.onclick=()=>sel(pre);
-    f.querySelector('.x').onclick=()=>{f.remove();setTimeout(declassNotif,700)};
+    f.querySelector('.x').onclick=()=>{f.remove();declassNotif()};
     f.addEventListener('keydown',e=>{if(e.key==='Escape')f.querySelector('.x').click()})};
-  /* déclassification exceptionnelle : une seule fois, après la fin */
-  const declassNotif=()=>{let vu=null;try{vu=localStorage.getItem('d_dcl_notif')}catch(_){}if(vu||!VW.p2||document.querySelector('.dclt'))return;
-    try{localStorage.setItem('d_dcl_notif','1')}catch(_){}
-    const d=document.createElement('div');d.className='dclt';d.setAttribute('role','status');
-    d.innerHTML=`<b>${capAcc('DÉCLASSIFICATION EXCEPTIONNELLE')}</b><p>Suite au protocole SUCCESSION, de nouveaux documents ont été rendus accessibles dans le registre.</p><button type="button">COMPRIS</button>`;
-    document.body.appendChild(d);SND('p4_inconnu',.5);d.querySelector('button').onclick=()=>d.remove();setTimeout(()=>d.remove(),14000)};
+  /* déclassification exceptionnelle : fenêtre centrale, une seule fois par joueur, 3 s après le retour au terminal */
+  let dclT=0;
+  const declassNotif=()=>{clearTimeout(dclT);
+    const vu=()=>{let l=null;try{l=localStorage.getItem('d_dcl_notif')}catch(_){}return l||(VW.p5&&VW.p5.dcl)};
+    const tenter=()=>{if(vu()||!(VW.p5&&VW.p5.fini)||!(VW.override&&VW.override.mat)||document.querySelector('.dclm'))return;
+      // le joueur doit être revenu au terminal : aucune autre fenêtre ni l'appareil ouverts
+      if(document.querySelector('.egg,.cert,.alg,.p5notif,.recup,.txp')){dclT=setTimeout(tenter,2000);return}
+      const d=document.createElement('div');d.className='egg cine dclm';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Déclassification exceptionnelle');
+      d.innerHTML=`<div class="bx"><h3>${capAcc('DÉCLASSIFICATION EXCEPTIONNELLE')}</h3><p>De nouvelles informations concernant les deux souverains sont désormais accessibles.</p><p>Le registre des sujets a été actualisé et une nouvelle archive multiverselle est disponible.</p><div class="bt"><button type="button">ACCUSER RÉCEPTION</button></div></div>`;
+      document.body.appendChild(d);const b=d.querySelector('button');b.focus({preventScroll:true});
+      b.onclick=()=>{try{localStorage.setItem('d_dcl_notif','1')}catch(_){}if(VW.p5)VW.p5.dcl=true;api('p5',{action:'dcl',badge:BADGE}).then(r=>{if(r&&r.badge)saveBadge(r.badge)}).catch(()=>{});d.remove()}};
+    dclT=setTimeout(tenter,3000)};
   $('ovfin').onclick=()=>showFin(false);
   /* ---------- réponse du serveur ---------- */
   /* ---------- récupération d'un fragment (vraies énigmes uniquement) ----------

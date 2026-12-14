@@ -88,9 +88,14 @@ const SEQUENCE = {
     ['', '[SYS] RETRIEVING ORIGINAL IDENTITIES...'],
   ],
   revelation: {
-    gauche: { sujet: 'SUJET 01', champs: [['IDENTITÉ ACTUELLE', 'NASS'], ['LOCALISATION', 'TERRE-001']], origine: 'VICTOR VON DOOM', statut: 'VARIANT MULTIVERSEL' },
-    droite: { sujet: 'SUJET 02', champs: [['IDENTITÉ ACTUELLE', 'D.'], ['ORIGINE DIMENSIONNELLE', 'CLASSIFIÉE']], origine: 'VICTOR VON DOOM', statut: 'VARIANT MULTIVERSEL' },
-    apres: ['DEUX SIGNATURES.', "UNE MÊME IDENTITÉ D'ORIGINE."],
+    titre: 'D:\\SYSTEM\\sovereign_scan.exe — RAPPORT D\'ANALYSE',
+    entete: ['OVERRIDE // ANALYSE DES SIGNATURES SOUVERAINES', 'RAPPORT CONFIDENTIEL — DIFFUSION RESTREINTE'],
+    colonnes: ['SIGNATURE A', 'SIGNATURE B'],
+    identites: [['IDENTITÉ ACTUELLE', 'NASS', 'D.'], ['LOCALISATION', 'TERRE-001', 'TERRE-001'], ['ORIGINE DIMENSIONNELLE', 'NON RENSEIGNÉE', 'CLASSIFIÉE']],
+    analyses: [['ANALYSE BIOLOGIQUE', 'PROFIL HUMAIN — ALTÉRÉ', 'PROFIL HUMAIN — ALTÉRÉ'], ['  CORRESPONDANCE A/B', '99,99 %', ''], ['ANALYSE ARCANIQUE', 'RÉSONANCE LATVÉRIENNE', 'RÉSONANCE LATVÉRIENNE'], ['  CORRESPONDANCE A/B', '100 %', '']],
+    attente: "RECHERCHE DE L'IDENTITÉ D'ORIGINE",
+    origines: [['NASS', 'VICTOR VON DOOM'], ['D.', 'VICTOR VON DOOM']],
+    conclusion: ['CONCLUSION : les deux signatures appartiennent à deux variants multiversels', "d'une même identité.", 'DEUX SIGNATURES. UNE MÊME IDENTITÉ D\'ORIGINE.'],
     critique: '[CRITICAL] MULTIVERSAL IDENTITY CONFLICT',
   },
   dialogue: [

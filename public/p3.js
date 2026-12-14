@@ -68,27 +68,16 @@ button{font-family:inherit}
 .p3cmd .big{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:14px;background:rgba(20,0,0,.55);pointer-events:none}
 .p3cmd .big b{font:400 clamp(48px,8vw,120px)/.9 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.04em;color:#ff3b2e;text-shadow:0 0 30px rgba(255,40,30,.6),3px 0 rgba(0,255,200,.25),-3px 0 rgba(255,0,80,.35)}
 .ac{position:relative;display:inline-block}.ac::before{content:"";position:absolute;left:44%;top:-.2em;width:.09em;height:.21em;background:currentColor;border-radius:1px}.ac-g::before{transform:rotate(-50deg)}.ac-a::before{left:50%;transform:rotate(50deg)}
-.p3rev{z-index:9300;left:50%;top:50%;width:min(980px,94vw);max-height:92vh;transform:translate(-50%,-50%) scale(.97);opacity:0;transition:opacity .7s,transform .7s;display:flex;flex-direction:column;background:#020403;border:1px solid #3a3a3a;border-radius:6px;box-shadow:0 30px 90px rgba(0,0,0,.85);overflow:auto;font-family:"IBM Plex Mono",monospace}
-.p3rev.on{opacity:1;transform:translate(-50%,-50%)}
-.p3rev .tb{display:flex;justify-content:space-between;padding:8px 14px;background:#0d0d0d;border-bottom:1px solid #2a2a2a;color:#d8d8d8;font-size:12px;letter-spacing:.18em}.p3rev .tb span{opacity:.55}
-.p3rev .dx{display:grid;grid-template-columns:1fr 2px 1fr;min-height:0}
-.p3rev section{padding:clamp(16px,3vw,34px) clamp(14px,2.6vw,30px);display:grid;align-content:start;gap:10px}
-.p3rev .g{background:linear-gradient(180deg,rgba(255,40,30,.12),rgba(40,0,0,.25));color:#ffb3a8}.p3rev .d{background:linear-gradient(180deg,rgba(60,230,120,.1),rgba(0,30,10,.25));color:#a8f0c0}
-.p3rev .sep{background:linear-gradient(#ff3b2e,#5fe08f);box-shadow:0 0 14px rgba(255,255,255,.25)}
-.p3rev .sj{font:400 clamp(26px,3.4vw,40px)/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.06em;margin:0}.p3rev .g .sj{color:#ff4b3e}.p3rev .d .sj{color:#5fe08f}
-.p3rev .ch{margin:0;font-size:clamp(12px,1.3vw,15px);letter-spacing:.12em}.p3rev .ch b{color:#fff;font-weight:600}
-.p3rev .og{margin-top:12px;opacity:.85}
-.p3rev .nm{margin:0;font:400 clamp(34px,5.4vw,64px)/1 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.04em;color:#fff}
-.p3rev .g .nm{text-shadow:0 0 26px rgba(255,50,40,.85)}.p3rev .d .nm{text-shadow:0 0 26px rgba(70,240,130,.85)}
-.p3rev .sj,.p3rev .ch,.p3rev .nm,.p3rev .ap span,.p3rev .cr,.p3rev .p3btn{opacity:0;transform:translateY(6px);transition:opacity .8s,transform .8s}
-.p3rev .v{opacity:1!important;transform:none!important}
-.p3rev .nm.v{animation:p3nm 1.4s ease}@keyframes p3nm{0%{filter:blur(8px) brightness(3);transform:scale(1.15)}60%{filter:blur(0) brightness(1.6)}100%{filter:none;transform:none}}
-.p3rev.choc{animation:p3shake .45s linear 2}
-.p3rev .pied{display:grid;justify-items:center;gap:8px;padding:16px 14px 20px;border-top:1px solid #2a2a2a;text-align:center}
-.p3rev .ap{margin:0;display:grid;gap:2px}.p3rev .ap span{font:400 clamp(22px,2.8vw,34px)/1.15 var(--cap,'American Captain',Impact,sans-serif);letter-spacing:.06em;color:#f2f2f2}
-.p3rev .cr{margin:4px 0 0;color:#ff2d22;font-weight:700;letter-spacing:.16em;text-shadow:0 0 10px rgba(255,40,30,.6);font-size:clamp(12px,1.3vw,15px)}
-.p3rev .p3btn{margin-top:6px}
-@media (max-width:700px){.p3rev .dx{grid-template-columns:1fr;grid-template-rows:auto 2px auto}}
+.p3rap{z-index:9300;width:min(900px,92vw);height:auto;max-height:86vh;opacity:0;transition:opacity .5s}
+.p3rap.on{opacity:1}
+.p3rap pre{overflow:auto;white-space:pre;word-break:normal;font-size:clamp(10.5px,1.25vw,13px);line-height:1.6;padding:16px 20px 18px;background:#020403 repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.p3rap pre .h{color:#bfe8cc}.p3rap pre .m{color:#4f8f66}.p3rap pre .w{color:#ffd54a}
+.p3rap pre .o{color:#eafff0;font-weight:700;text-shadow:0 0 10px rgba(143,240,176,.55)}
+.p3rap.pic pre .o{animation:p3pic 1.1s steps(2) 1}@keyframes p3pic{0%{opacity:0}30%{opacity:1}45%{opacity:.35}60%,100%{opacity:1}}
+.p3rap pre .c{color:#ff2d22;font-weight:700;text-shadow:0 0 8px rgba(255,40,30,.5)}
+.p3rap .cont{all:unset;cursor:pointer;display:inline-block;margin-top:14px;font:600 12.5px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#8ff0b0;padding:4px 6px}
+.p3rap .cont:hover,.p3rap .cont:focus-visible{background:#8ff0b0;color:#02140a}
+.p3rap .pg b{font-weight:400;min-width:44px;text-align:right}
 .p3cmd .big.ok{background:rgba(0,14,6,.62)}.p3cmd .big.ok b{color:#8ff0b0;text-shadow:0 0 30px rgba(80,230,130,.6),3px 0 rgba(0,255,200,.2),-3px 0 rgba(255,255,255,.12);font-size:clamp(40px,6.4vw,96px)}
 .p3cmd .big small{font:600 clamp(14px,1.6vw,22px) "IBM Plex Mono",monospace;letter-spacing:.3em;color:#ffb3a8}
 .p3cmd .act{position:absolute;left:50%;bottom:64px;transform:translateX(-50%)}
@@ -1345,28 +1334,51 @@ button{font-family:inherit}
   // Les lignes et le dialogue viennent du serveur (après validation de la commande souveraine).
   const ACC = { 'É': ['E', 'a'], 'È': ['E', 'g'], 'Ê': ['E', 'c'], 'À': ['A', 'g'] };
   const capAcc = t => esc(t).replace(/[ÉÈÊÀ]/g, c => `<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // American Captain n'a pas de lettres accentuées
-  // fenêtre d'identification (contenu fourni par le serveur après validation)
+  // rapport d'analyse des signatures (contenu fourni par le serveur après validation) : fenêtre système sobre,
+  // mêmes composants que la console ; la révélation tient au contenu et au rythme
   const revelation = R => new Promise(fin => {
-    const L = couche(); const w = el('div', 'p3l p3rev cine');
-    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Identification des signatures souveraines');
-    const cote = (x, cls) => `<section class="${cls}"><p class="sj">${esc(x.sujet)}</p>${x.champs.map(([k, v]) => `<p class="ch"><span>${esc(k)} :</span> <b>${esc(v)}</b></p>`).join('')}<p class="ch og">IDENTITÉ D'ORIGINE :</p><p class="nm">${capAcc(x.origine)}</p><p class="ch stt">STATUT : <b>${esc(x.statut)}</b></p></section>`;
-    w.innerHTML = `<div class="tb">IDENTIFICATION DES SIGNATURES SOUVERAINES<span>MULTIVERSAL_REGISTRY</span></div><div class="dx">${cote(R.gauche, 'g')}<i class="sep"></i>${cote(R.droite, 'd')}</div><div class="pied"><p class="ap">${R.apres.map(t => `<span>${capAcc(t)}</span>`).join('')}</p><p class="cr">${esc(R.critique)}</p><button type="button" class="p3btn act">CONTINUER</button></div>`;
+    const L = couche(); const w = el('div', 'p3l p3cmd p3rap cine');
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', "Rapport d'analyse des signatures");
+    w.innerHTML = `<div class="tb"><b>${esc(R.titre)}</b><span>LATVERIA_OS</span></div><pre aria-live="polite"></pre><div class="pg"><span>ANALYSE</span><i><em></em></i><b>0 %</b></div>`;
     L.root.appendChild(w); CANAUX.add(L.host);
-    const ch = [...w.querySelectorAll('.sj,.ch:not(.og):not(.stt)')], og = [...w.querySelectorAll('.og')], nm = [...w.querySelectorAll('.nm')], st = [...w.querySelectorAll('.stt')];
-    const voir = e => e.classList.add('v');
+    const pre = w.querySelector('pre'), barre = w.querySelector('.pg em'), pct = w.querySelector('.pg b');
+    const prog = v => { barre.style.width = v + '%'; pct.textContent = Math.round(v) + ' %'; };
+    const P = (n, c) => String(c).padEnd(n, ' ');
+    const lab = t => P(26, t + ' ' + '.'.repeat(Math.max(2, 24 - t.length)));
+    const ligne = (t, cls) => { const d = el('span', 'rl' + (cls ? ' ' + cls : '')); pre.append(d, '\n'); return d; };
+    const tape = async (d, t, v) => { if (reduce) { d.textContent = t; return; } for (let k = 0; k < t.length; k += 2) { d.textContent = t.slice(0, k + 2); await wait(v || 14); } };
+    const vide = () => pre.append('\n');
     (async () => {
-      requestAnimationFrame(() => w.classList.add('on')); await wait(reduce ? 100 : 900);
-      // informations révélées progressivement, les deux côtés en parallèle ; identités d'origine en dernier
-      const g = w.querySelectorAll('.g .sj,.g .ch:not(.og):not(.stt)'), d = w.querySelectorAll('.d .sj,.d .ch:not(.og):not(.stt)');
-      for (let i = 0; i < Math.max(g.length, d.length); i++) { if (g[i]) voir(g[i]); if (d[i]) voir(d[i]); son('interface', 0.7); await wait(reduce ? 80 : 850); }
-      og.forEach(voir); await wait(reduce ? 100 : 1600);
-      nm.forEach(voir); glitchSon('critique', ['ecran']); son('warning'); w.classList.add('choc'); await wait(reduce ? 200 : 2600);
-      st.forEach(voir); await wait(reduce ? 100 : 1500);
-      const ap = [...w.querySelectorAll('.ap span')]; for (const a of ap) { voir(a); await wait(reduce ? 100 : 1500); }
-      voir(w.querySelector('.cr')); son('warning'); await wait(reduce ? 100 : 2200);
-      const b = w.querySelector('.p3btn'); voir(b); b.focus({ preventScroll: true });
+      requestAnimationFrame(() => w.classList.add('on')); await wait(reduce ? 100 : 700);
+      for (const t of R.entete) { await tape(ligne('', 'h'), t); await wait(reduce ? 0 : 250); }
+      ligne('', 'm').textContent = '─'.repeat(84); vide(); prog(8);
+      ligne('', 'm').textContent = P(26, '') + P(24, R.colonnes[0]) + R.colonnes[1];
+      await wait(reduce ? 100 : 700);
+      // 1. identités actuelles
+      for (const [k, a, b] of R.identites) { await tape(ligne(''), lab(k) + P(24, a) + b); son('interface', 0.35); await wait(reduce ? 80 : 1100); }
+      prog(30); vide(); await wait(reduce ? 100 : 900);
+      // 2. analyses biologiques et arcaniques
+      for (const [k, a, b] of R.analyses) {
+        const corr = /^\s/.test(k); const d = ligne('', corr ? 'w' : '');
+        await tape(d, corr ? P(26, '  ' + k.trim() + ' ' + '.'.repeat(Math.max(2, 22 - k.trim().length))) + a : lab(k) + P(24, a) + b);
+        son('interface', 0.35); await wait(reduce ? 80 : corr ? 1500 : 1100);
+      }
+      prog(62); vide(); await wait(reduce ? 100 : 1200);
+      // 3. recherche de l'identité d'origine : attente, puis les deux résultats au même instant
+      const att = ligne(''); att.textContent = R.attente;
+      for (let k = 0; k < (reduce ? 1 : 6); k++) { att.textContent += ' .'; prog(62 + k * 4); await wait(650); }
+      att.textContent += '  TERMINÉ'; await wait(reduce ? 100 : 900); vide();
+      const os = R.origines.map(() => ligne('', 'o'));
+      os.forEach((d, i) => { d.textContent = '  ' + P(6, R.origines[i][0]) + '—  ' + R.origines[i][1]; });
+      w.classList.add('pic'); son('glitch', 0.4); prog(100);
+      await wait(reduce ? 200 : 3200);
+      vide();
+      for (const t of R.conclusion) { await tape(ligne('', 'h'), t, 18); await wait(reduce ? 80 : 700); }
+      await wait(reduce ? 100 : 1200); vide();
+      ligne('', 'c').textContent = R.critique; son('warning'); await wait(reduce ? 100 : 2200);
+      const b = el('button', 'cont'); b.type = 'button'; b.textContent = '[ CONTINUER ]'; pre.append(b); b.focus({ preventScroll: true });
       await new Promise(r => { b.onclick = () => { b.onclick = null; b.disabled = true; r(); }; });
-      w.classList.remove('on'); await wait(reduce ? 50 : 600); L.host.remove(); CANAUX.delete(L.host); fin();
+      w.classList.remove('on'); await wait(reduce ? 50 : 500); L.host.remove(); CANAUX.delete(L.host); fin();
     })();
   });
   const succession = async S => {
@@ -1520,6 +1532,6 @@ button{font-family:inherit}
   }
   // diagnostic (console) : état du mixage en cours
   const audioEtat = () => ({ contexte: AUD.ctx && AUD.ctx.state, musique: AUD.musicNom, joue: !!AUD.music, etouffe: !!AUD.etouffe, niveauMusique: AUD.music && AUD.music.niv, enCours: { ...AUD.actifs }, charges: Object.keys(AUD.pret), reglages: { ...AUD.v } });
-  window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat, programmeTactique, succession };
+  window.P3 = { demarrer, reprendre, lu, lancer, rejouer, audioEtat, programmeTactique, succession, ecrire: (cible, texte) => ecrire(cible, texte, () => {}, {}, true) };
   if (window.P3_ATTENTE) { const v = window.P3_ATTENTE; window.P3_ATTENTE = null; reprendre(v); }
 })();

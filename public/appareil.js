@@ -182,6 +182,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
 .mx{border-collapse:separate;border-spacing:4px;margin:10px auto;font-variant-numeric:tabular-nums}
 .mx th{font-size:.7em;letter-spacing:.18em;font-weight:400;opacity:.75;padding:2px 6px}
 .mx th.cn{text-align:right;padding-right:10px;font-size:.78em;opacity:.9}
+.mx .cn.frg{text-align:left;padding:2px 6px 2px 0;font-size:.78em;letter-spacing:.18em;font-weight:400;opacity:.9;white-space:nowrap}.mx td.cn.frg span{display:inline-flex;align-items:center;gap:6px}.mx td.cn.frg span::before{content:"";width:1.6em;border-top:1px dotted currentColor;opacity:.6}.mx th.cn.frg{padding-left:calc(1.6em + 6px)}
 .mx td{padding:0}.mx button{all:unset;cursor:pointer;display:block;min-width:3.6em;text-align:center;padding:7px 8px;border:1px solid rgba(143,240,168,.35);background:rgba(0,16,6,.55);font-size:1.05em;letter-spacing:.16em;transition:background .15s,box-shadow .15s}
 .mx button:hover{background:rgba(143,240,168,.12)}.mx button:focus-visible{outline:1px dashed #c9f7d6;outline-offset:2px}
 .mx button.pick{background:rgba(143,240,168,.2);border-color:#8ff0a8;box-shadow:0 0 10px rgba(143,240,168,.35) inset;color:#eafff0}
@@ -191,8 +192,8 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
 .p5l{font-size:.86em;letter-spacing:.1em;line-height:1.9;min-height:8em}.p5l .w{color:#ffd54a}
 .p5fin{display:grid;justify-items:center;gap:6px;text-align:center}.p5fin b{letter-spacing:.28em;color:#d6ffe0;text-shadow:0 0 12px #8ff0a8}.p5fin small{letter-spacing:.3em;opacity:.75}
 .latv.fond svg{transition:opacity 2.2s ease,filter 2.2s}.latv.fond.out svg{opacity:0;filter:blur(3px)}
-@media(max-width:760px){.mx button{min-width:0;padding:6px 4px;font-size:.92em;letter-spacing:.04em}.mx{border-spacing:2px}.mx th.cn{padding-right:4px}}
-@media(max-height:560px) and (min-width:700px){.p5g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.p5g .mx{margin:4px 0}.p5i p{line-height:1.35}.p5t{font-size:1.2em}}
+@media(max-width:760px){.mx button{min-width:0;padding:6px 4px;font-size:.92em;letter-spacing:.04em}.mx{border-spacing:2px}.mx th.cn{padding-right:4px}.mx .cn.frg{letter-spacing:.06em}.mx td.cn.frg span::before{width:.7em}.mx th.cn.frg{padding-left:calc(.7em + 6px)}}
+@media(max-height:560px) and (min-width:700px){.p5g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.p5g>.mx{grid-column:1;grid-row:1}.p5g>.p5b{grid-column:2;grid-row:1}.mx button{min-width:0;padding:5px 4px;letter-spacing:.04em}.mx{border-spacing:2px}.mx th.cn{padding-right:4px}.mx .cn.frg{letter-spacing:.04em}.mx td.cn.frg span::before{width:.6em}.mx th.cn.frg{padding-left:calc(.6em + 6px)}.p5g .mx{margin:4px 0}.p5i{line-height:1.3}.p5i p{display:inline;margin:0 .35em}.p5ph p{margin:0;line-height:1.35}.p5f{gap:4px 8px}.p5i p{line-height:1.35}.p5t{font-size:1.2em}}
 @media(max-width:760px){.duo{grid-template-columns:1fr}.m1{grid-template-columns:1fr 1fr;gap:6px}.dials{gap:3px}.dial .db button{width:16px}.sl3 label{grid-template-columns:3.6em 1fr 3.4em;gap:4px}}
 .zone.col{display:flex;flex-direction:column}.zone.col>.field{flex:1;min-height:150px;height:auto}
 @media(max-width:760px){.cib{grid-template-columns:repeat(3,1fr)}.gch small{display:none}}
@@ -701,11 +702,14 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
   let notifT = 0;
   const notifPlanifier = () => {
     clearTimeout(notifT); if (notifEtat() !== 'attente') return;
-    notifT = setTimeout(() => { if (!ouvert && !SEQ && notifEtat() === 'attente' && !document.querySelector('.p5notif')) notifAfficher(); }, 3000);
+    const tenter = () => { if (ouvert || SEQ || notifEtat() !== 'attente' || document.querySelector('.p5notif')) return;
+      if (document.querySelector('.egg,.cert,.alg,.dclm,.recup,.txp')) { notifT = setTimeout(tenter, 2000); return; }   // jamais en même temps qu'une autre fenêtre
+      notifAfficher(); };
+    notifT = setTimeout(tenter, 3000);
   };
   const notifAfficher = () => {
     const o = document.createElement('div'); o.className = 'egg cine p5notif'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Nouvelles données détectées');
-    o.innerHTML = `<div class="bx"><h3>${capAcc('NOUVELLES DONNÉES DÉTECTÉES')}</h3><p>Des données supplémentaires sont apparues dans certains fichiers du terminal.</p><p>La consultation des archives existantes est recommandée.</p><div class="bt"><button type="button">ACCUSER RÉCEPTION</button></div></div>`;
+    o.innerHTML = `<div class="bx"><h3>${capAcc('NOUVELLES DONNÉES DÉTECTÉES')}</h3><p>De nouveaux éléments sont apparus dans plusieurs fichiers du terminal.</p><div class="bt"><button type="button">ACCUSER RÉCEPTION</button></div></div>`;
     document.body.appendChild(o); if (window.DAUDIO) window.DAUDIO.son('interface', { vol: .8 });
     const b = o.querySelector('button'); b.focus({ preventScroll: true });
     b.onclick = () => { notifPoser('vu'); appel5('notif'); o.remove(); };
@@ -736,7 +740,7 @@ input[type=range]:focus-visible{outline:1px dashed rgba(143,240,168,.6);outline-
     const top = el('div', 'stat cine', '<span>N/TERM-07 // PROTOCOLE SUCCESSION</span><span style="margin-left:auto"><button class="btn pt" id="baide" type="button">AIDER UN AUTRE JOUEUR</button></span>');
     const z = el('div', 'zone'); z.id = 'zone';
     z.innerHTML = `<div class="cine" style="text-align:center"><h3 class="p5t">${esc(E.titre)}</h3><div class="p5i">${E.intro.map(t => `<p>${esc(t)}</p>`).join('')}</div></div>
-<div class="p5g"><table class="mx cine" aria-label="Matrice des canaux"><thead><tr><th class="cn">CANAL</th>${[1, 2, 3, 4, 5, 6].map(n => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${E.matrice.map(([c, l]) => `<tr data-c="${esc(c)}"><th class="cn" scope="row">${esc(c)}</th>${l.map((x, i) => `<td><button type="button" data-i="${i}" aria-pressed="false">${esc(x)}</button></td>`).join('')}</tr>`).join('')}</tbody></table>
+<div class="p5g"><table class="mx cine" aria-label="Matrice des canaux"><thead><tr><th class="cn">CANAL</th>${[1, 2, 3, 4, 5, 6].map(n => `<th scope="col">${n}</th>`).join('')}<th class="cn frg" scope="col">FRAGMENT</th></tr></thead><tbody>${E.matrice.map(([c, l]) => `<tr data-c="${esc(c)}"><th class="cn" scope="row">${esc(c)}</th>${l.map((x, i) => `<td><button type="button" data-i="${i}" aria-pressed="false">${esc(x)}</button></td>`).join('')}}<td class="cn frg" aria-label="fragment ${esc(c)}"><span>${esc(c)}</span></td></tr>`).join('')}</tbody></table>
 <div class="p5b"><div class="p5ph cine">${E.phrases.map(t => `<p>${esc(t)}</p>`).join('')}</div>
 <form class="p5f" autocomplete="off"><label class="cine" for="p5c">COMMANDE SOUVERAINE REQUISE</label><input class="f" id="p5c" maxlength="40" spellcheck="false" autocomplete="off"><button class="btn pl" type="submit">EXÉCUTER</button><div class="msg cine" id="p5m" aria-live="polite" style="grid-column:1/-1;text-align:center;min-height:1.6em"></div></form></div></div>`;
     main().append(top, z, el('div'));

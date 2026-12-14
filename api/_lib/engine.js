@@ -76,7 +76,7 @@ const view = b => {
     p2: P2.cfg.actif ? P2.statut(b) : { tx: false, dc: false },
     p4: require('./phase4/etat').resume(b),
     ...(process.env.VERCEL_ENV !== 'production' ? { test: true } : {}),   // TEMPORAIRE : outils du site de test
-    p5: v5 ? { acces: true, valide: !!b.p5ok, fini: b.fr.includes('V') } : null,
+    p5: v5 ? { acces: true, valide: !!b.p5ok, fini: b.fr.includes('V'), dcl: !!b.p5d } : null,
     p3: b.fr.includes('II') ? (st ? require('./phase3/etat').publique(b, st) : { cp: b.p3 || 0, fini: b.fr.includes('III') }) : null,
     override: {
       slots: (done || choix ? o.ordre : ROM).map(n => ({ n, w: b.fr.includes(n) ? o.fragments[n] : null })),
