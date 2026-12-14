@@ -498,8 +498,9 @@ button{font-family:inherit}
   const simuler = (action, x) => {
     x = x || {}; const E = ETAT, ok = extra => ({ ok: true, st: 200, p3: E, ...(extra || {}) });
     if (action === 'etape') { if (x.e === E.e) { if ((x.i | 0) > E.i) E.i = x.i | 0; } else Object.assign(E, { e: x.e, i: x.i | 0 }); return ok(); }
-    if (action === 'debut') return ok({ phase: E.cp + 1, seed: Math.floor(Math.random() * 4294967296), jeton: 'relecture' });
-    if (action === 'fin') { E.cp++; if (E.cp >= 5) Object.assign(E, { e: 'VICTORY_SEQUENCE', i: 0, cm: false }); return ok({ phase: E.cp }); }
+    if (action === 'debut') { const p = E.pertes | 0; E.pertes = p + 1; if (x.facile && p >= window.P3E.CFG.facile.apresEchecs) E.facile = true;
+      return ok({ phase: E.cp + 1, seed: Math.floor(Math.random() * 4294967296), jeton: 'relecture', facile: !!E.facile, pertes: p }); }
+    if (action === 'fin') { E.cp++; E.pertes = 0; if (E.cp >= 5) Object.assign(E, { e: 'VICTORY_SEQUENCE', i: 0, cm: false }); return ok({ phase: E.cp }); }
     if (action === 'contremesure') { E.cm = true; E.i = 0; return ok(); }
     return ok({ relecture: true });
   };
@@ -1140,7 +1141,7 @@ button{font-family:inherit}
     if (s.etat !== 'jeu' && G.issue) { G.run = false; rendu(); hud(); const f = G.issue; G.issue = null; f(s.etat); }
   };
   const jouer = (phase, seed) => new Promise(r => {
-    G.sim = window.P3E.creer(phase, seed); G.journal = []; G.dm = -1; G.acc = 0; G.prev = performance.now(); G.pause = false; G.run = true; G.issue = r; G.fx.pop = []; G.fx.soins = []; G.suite = false;
+    G.sim = window.P3E.creer(phase, seed, G.facile); G.journal = []; G.dm = -1; G.acc = 0; G.prev = performance.now(); G.pause = false; G.run = true; G.issue = r; G.fx.pop = []; G.fx.soins = []; G.suite = false;
     controle(G.sim.ctl); hud(); requestAnimationFrame(boucle);
   });
 
@@ -1149,7 +1150,19 @@ button{font-family:inherit}
     etouffer(false);
     if (!reduce) { G.ar.style.filter = 'hue-rotate(40deg) contrast(1.6)'; await att(140); G.ar.style.filter = ''; }
     const ov = surcouche(`<p class="k">INTÉGRITÉ : 0/100</p><h3>ACCÈS PERDU</h3><p>La connexion reprend au dernier checkpoint, avec une intégrité de 100.</p>`);
-    await bouton(ov, 'RÉINITIALISER LA CONNEXION', 'rouge');
+    // après une longue série d'échecs : proposition d'un mode allégé (moins de projectiles, sans tirs en cône)
+    const pertes = (G.pertes | 0) + 1, seuil = window.P3E.CFG.facile.apresEchecs;
+    if (!G.facile && !G.veutFacile && pertes >= seuil) {
+      ov.insertAdjacentHTML('beforeend', `<p class="k" style="margin-top:14px">${pertes} ÉCHECS CONSÉCUTIFS DÉTECTÉS</p><p>Un protocole allégé est disponible : attaques moins denses, sans tirs en cône. Il restera actif jusqu'à la fin du combat.</p>`);
+      const id = FLOW;
+      const choix = await new Promise(r => {
+        const a = el('button', 'p3btn', 'ACTIVER LE PROTOCOLE ALLÉGÉ'); a.type = 'button'; a.onclick = () => r(true);
+        const n = el('button', 'p3btn rouge', 'RÉINITIALISER LA CONNEXION'); n.type = 'button'; n.onclick = () => r(false);
+        ov.append(a, n); setTimeout(() => a.focus(), 50);
+      });
+      verifier(id);
+      if (choix) G.veutFacile = true;
+    } else await bouton(ov, 'RÉINITIALISER LA CONNEXION', 'rouge');
     G.ligne = null;
   };
 
@@ -1213,9 +1226,11 @@ button{font-family:inherit}
     rouge(true); construireJeu();
     let depart = true;
     while (ETAT && ETAT.e === 'BOSS_PHASE') {
-      const r = await appelSur('debut');
+      const r = await appelSur('debut', G.veutFacile ? { facile: 1 } : undefined);
       if (!r.ok) { if (ETAT.e !== 'BOSS_PHASE') return; await att(1500); continue; }
+      G.facile = !!r.facile; G.pertes = r.pertes | 0;
       if (depart) { depart = false; await ouverture(r.phase); }
+      G.q('.ob').textContent = 'Ramener le contrôle de Nass à 0 %.' + (G.facile ? ' · PROTOCOLE ALLÉGÉ' : '');
       if (AUD.musicNom !== 'boss') musique('boss', 1500);       // jamais redémarrée entre deux paliers
       G.phase = r.phase; G.jeton = r.jeton;
       const issue = await jouer(r.phase, r.seed);
