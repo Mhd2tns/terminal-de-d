@@ -85,6 +85,7 @@ th{color:var(--dim);font-weight:400}
         <b style="color:var(--hi)">Matricules générés (<span id="n">0</span>)</b>
         <button type="button" class="sec" id="refresh">Actualiser</button>
       </div>
+      <p class="note" id="maj" style="margin:0 0 6px;opacity:.75">—</p>
       <p class="note" id="algs" style="margin:0 0 8px">—</p>
       <div class="row" style="margin-bottom:8px;align-items:center;gap:8px"><label for="algf" class="note" style="margin:0">Filtrer :</label><select id="algf"><option value="">toutes les allégeances</option><option value="D">D. — Fidèle</option><option value="N">NASS — Résistance</option></select></div>
       <div style="overflow:auto"><table>
@@ -98,7 +99,7 @@ th{color:var(--dim);font-weight:400}
 (()=>{
 const $=id=>document.getElementById(id);
 let T='';try{T=sessionStorage.getItem('g_t')||''}catch(e){}
-let REG='prod';try{REG=sessionStorage.getItem('g_reg')||'prod'}catch(e){}
+const NEUFS={};let REG='prod';try{REG=sessionStorage.getItem('g_reg')||'prod'}catch(e){}
 const api=b=>fetch('/api/gestion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:T,registre:REG,...b})}).then(async r=>({st:r.status,...await r.json().catch(()=>({}))}));
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const fmt=s=>s?new Date(s).toLocaleString('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'}):'—';
@@ -118,7 +119,13 @@ const load=async()=>{const r=await api({action:'liste'});if(out401(r))return;
   $('algs').innerHTML=`<b>${tot}</b> joueur(s) ayant terminé · <span style="color:#5fe08f">D. — Fidèles : <b>${nD}</b> (${pc(nD)})</span> · <span style="color:#ff6b5e">NASS — Résistance : <b>${nN}</b> (${pc(nN)})</span>`;
   const f=$('algf').value;const lv=f?l.filter(x=>ag(x)===f):l;
   const tag=x=>ag(x)==='N'?'<span style="color:#ff6b5e;font-weight:600">NASS — Résistance</span>':'<span style="color:#5fe08f;font-weight:600">D. — Fidèle</span>';
-  $('list').innerHTML=lv.map(x=>`<tr><td><b>${esc(x.m)}</b></td><td>${tag(x)}</td><td>${fmt(x.reussite||x.cree)}</td><td class="st-${x.statut}">${x.statut==='valide'?'validé':'non utilisé'}</td><td>${esc(x.pseudo)||'—'}</td><td>${fmt(x.valide)}</td> <td>${x.vu||''}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--dim)">Aucun matricule pour l\'instant.</td></tr>'};
+  // nouveaux matricules depuis la dernière consultation (par registre)
+  const sk='g_vus_'+(r.registre||'prod');let vus=null;try{vus=JSON.parse(sessionStorage.getItem(sk)||'null')}catch(e){}
+  const neufs=new Set(vus?l.map(x=>x.m).filter(m=>!vus.includes(m)):[]);
+  if(vus)NEUFS[sk]=new Set([...(NEUFS[sk]||[]),...neufs]);try{sessionStorage.setItem(sk,JSON.stringify(l.map(x=>x.m)))}catch(e){}
+  const nv=NEUFS[sk]||new Set();
+  $('maj').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris'})+' · actualisation automatique toutes les 15 s'+(nv.size?' · '+nv.size+' nouveau(x) matricule(s)':'');
+  $('list').innerHTML=lv.map(x=>`<tr${nv.has(x.m)?' style="background:rgba(95,224,143,.12)"':''}><td><b>${esc(x.m)}</b>${nv.has(x.m)?' <span style="font-size:10px;color:#06140a;background:#8ff0b0;padding:1px 5px;border-radius:2px">NOUVEAU</span>':''}</td><td>${tag(x)}</td><td>${fmt(x.reussite||x.cree)}</td><td class="st-${x.statut}">${x.statut==='valide'?'validé':'non utilisé'}</td><td>${esc(x.pseudo)||'—'}</td><td>${fmt(x.valide)}</td> <td>${x.vu||''}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--dim)">Aucun matricule pour l\'instant.</td></tr>'};
 $('algf').onchange=()=>load();
 $('reg').onchange=()=>{REG=$('reg').value;try{sessionStorage.setItem('g_reg',REG)}catch(e){}$('out').hidden=true;load()};
 const enter=()=>{$('login').hidden=true;$('app').hidden=false;load()};
@@ -142,6 +149,9 @@ $('val').onclick=async()=>{if(!$('mat').value.trim())return;const r=await api({a
   else show('v-bad','✖ '+esc(r.err||'Impossible de valider.'));
   load()};
 $('refresh').onclick=load;
+// actualisation automatique : les nouveaux matricules apparaissent sans recharger la page
+setInterval(()=>{if(!$('app').hidden&&document.visibilityState==='visible'&&T)load()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('app').hidden&&T)load()});
 const P3N={NOT_STARTED:'non commencée (terminal libre)',ANCHOR_INITIALIZATION:'initialisation',NASS_INTRUSION:'intrusion',COMMUNICATION:'canal de communication',AUXILIARY_CHANNEL:'canal de secours',VICTORY_SEQUENCE:'séquence de victoire',COMPLETED:'terminée'};
 const p3show=r=>{const o=$('p3o');o.hidden=false;if(!r.ok){o.className='verdict v-bad';o.textContent='✖ '+(r.err||'Erreur.');return}
   o.className='verdict v-ok';o.innerHTML='Étape : <b>'+esc(P3N[r.etat]||r.etat.replace('BOSS_PHASE_','combat, phase '))+'</b><br>Phases validées : '+r.cp+'/5<br>Depuis : '+fmt(r.depuis)+(r.admin?'<br>Dernière intervention : '+fmt(r.admin):'')};
