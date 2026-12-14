@@ -396,7 +396,7 @@ button{font-family:inherit}
       const src = c.createBufferSource(); src.buffer = buf; src.loop = S.boucle !== false;
       const g = c.createGain(); g.gain.setValueAtTime(0, t2); src.connect(g).connect(AUD.busM);
       const cible = (S.volume ?? 1) * dB(correction(n));
-      const m = AUD.music = { src, g, cible, niv: niveau };
+      const m = AUD.music = { src, g, cible, niv: niveau, sortie: S.fonduSortie != null ? S.fonduSortie * 1000 : undefined };
       src.onended = () => { if (AUD.music === m) AUD.music = null; };
       src.start(t2); g.gain.linearRampToValueAtTime(cible * niveau, t2 + reste);
     });
@@ -1377,6 +1377,10 @@ button{font-family:inherit}
       const os = R.origines.map(() => ligne('', 'o'));
       os.forEach((d, i) => { d.textContent = '  ' + P(6, R.origines[i][0]) + '—  ' + R.origines[i][1]; });
       w.classList.add('pic'); son('glitch', 0.4); sonP4('impactLourd', 0.8); prog(100);
+      // la musique de révélation remplace l'ambiance le temps de la révélation, puis l'ambiance revient en fondu
+      musique('revelation', 1500, 1, true);
+      const S5 = reglage('revelation'), dr = S5 && S5.duree ? S5.duree : 10;
+      setTimeout(() => { if (AUD.musicNom === 'revelation') musique('ambiance', 3000, 1, true); }, Math.max(2000, (dr - 2) * 1000));
       await wait(reduce ? 200 : 3200);
       vide();
       for (const t of R.conclusion) { await tape(ligne('', 'h'), t, 18); await wait(reduce ? 80 : 700); }
@@ -1388,7 +1392,7 @@ button{font-family:inherit}
     })();
   });
   const succession = async S => {
-    charger('revelation'); charger('ascension');   // préchargement des musiques de la conclusion
+    charger('ambiance'); charger('revelation'); charger('ascension');   // préchargement des musiques de la conclusion
     if (CMD) fermerCmd();
     const w = ouvrirCmd().w;
     w.setAttribute('aria-label', 'SUCCESSION_PROTOCOL.exe');
@@ -1410,8 +1414,8 @@ button{font-family:inherit}
       while (ui < L.length) { const [c, t] = L[ui++]; ligne(t, CL[c] || ''); }
       await wait(900);
       // analyse des signatures souveraines : le défilement ralentit, l'anomalie apparaît ;
-      // la musique de révélation entre ici et accompagne le rapport puis tout le dialogue, sans redémarrer
-      musique('revelation');
+      // la musique d'ambiance entre ici et accompagne l'analyse, le rapport puis tout le dialogue, sans redémarrer
+      musique('ambiance');
       for (const [c, t] of S.analyse || []) { ligne(t, CL[c] || ''); if (c === 'w') { son('warning'); secoue(); } await wait(reduce ? 120 : c === 'w' ? 1500 : 1050); }
       if (boot) { boot.stop(900); boot = null; }
       if (S.revelation) await revelation(S.revelation);
