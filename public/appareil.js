@@ -808,7 +808,7 @@ ${'.ac{position:relative;display:inline-block}.ac::before{content:"";position:ab
 <div class="d" role="dialog" aria-label="Ascension de D."><canvas></canvas><div class="sc"><div class="lv">${LATV()}</div>${SILH}</div>
 <div class="tx">${seq.declaration.map((t, i, a) => `<p class="${i === 0 ? 't1' : i === a.length - 1 ? 'fin' : ''}">${i === 0 ? capAcc(t.toUpperCase()) : esc(t)}</p>`).join('')}</div><div class="fl"></div><div class="nx"></div><button type="button">PASSER ▸▸</button></div>`;
     document.body.appendChild(h);
-    const A = window.DAUDIO; try { if (A) A.musique('victory', 1800, 1, true); } catch (_) {}
+    const A = window.DAUDIO; try { if (A) A.musique('ascension'); } catch (_) {}
     const d = sh.querySelector('.d'), ps = [...sh.querySelectorAll('p')], cv = sh.querySelector('canvas'), c = cv.getContext('2d'), sil = sh.querySelector('.sil'), lv = sh.querySelector('.lv');
     let passer = false, fini = false, P = 0, raf = 0, t0 = performance.now();
     // canvas : aura, éclairs, particules montantes, ondes (résolution modérée pour rester fluide)
@@ -834,7 +834,7 @@ ${'.ac{position:relative;display:inline-block}.ac::before{content:"";position:ab
       // pic d'énergie, flash vert, fondu au noir
       P = 1; secouer(); try { if (A) { A.son('glitch', { vol: .6 }); A.son('p4_impactLourd', { vol: .9 }); } } catch (_) {}
       await wait(reduit() ? 100 : 700); sh.querySelector('.fl').classList.add('go'); await wait(reduit() ? 100 : 500);
-      sh.querySelector('.nx').classList.add('on'); try { if (A) A.musique('', 2600); } catch (_) {}
+      sh.querySelector('.nx').classList.add('on'); try { if (A) A.musique(''); } catch (_) {}
       await wait(reduit() ? 300 : 1800); cancelAnimationFrame(raf); removeEventListener('resize', rs); h.remove(); fin();
     };
     sh.querySelector('button').onclick = () => { passer = true; ps.forEach(p => p.classList.add('v')); setTimeout(terminer, 600); };

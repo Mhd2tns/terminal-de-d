@@ -45,6 +45,8 @@ window.P3MIX = {
     phase_complete: { fichier: 'LEVEL_CLEAR.mp3', type: 'effet', volume: 0.30, correction: -3.0, lufs: -13.0, crete: -1.3, duree: 6.2, intervalle: 1500, max: 1, ducking: 0.5 },   // phase validée
     soin:           { fichier: 'GAIN_VIE.mp3', type: 'effet', volume: 0.25, correction: -7.0, lufs: -9.0, crete: 0.3, duree: 1.7, intervalle: 200, max: 1, ducking: 0, groupe: 'pv' },   // bulle de soin récupérée
     defeat:         { fichier: 'GAME_OVER.mp3', type: 'musique', boucle: false, volume: 0.30, correction: +6.0, lufs: -28.8, crete: -18.0, duree: 5.7, intervalle: 0, max: 1, ducking: 0 },   // musique de défaite (une fois), remplace la musique du combat
+    revelation:     { fichier: 'revelation.mp3', type: 'musique', volume: 0.30, correction: 'auto', intervalle: 0, max: 1, ducking: 0 },   // Phase V : analyse des signatures souveraines → fin du dialogue Nass / D. (boucle, fondus)
+    ascension:      { fichier: 'ascension.mp3', type: 'musique', volume: 0.35, correction: 'auto', intervalle: 0, max: 1, ducking: 0 },    // Phase V : ascension de D. et sa dernière déclaration (boucle, fondus)
     victory:        { fichier: 'victory.mp3', type: 'musique', boucle: false, volume: 0.40, correction: 'auto', intervalle: 0, max: 1, ducking: 0 },   // musique de victoire (à fournir) : uniquement quand le contrôle de Nass atteint 0 %
     interface:      { fichier: 'interface.mp3', type: 'effet', volume: 0.15, correction: 'auto', intervalle: 120, max: 2, ducking: 0 },   // clics des boutons du protocole : fichier à fournir
   },

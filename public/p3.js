@@ -1384,6 +1384,7 @@ button{font-family:inherit}
     })();
   });
   const succession = async S => {
+    charger('revelation'); charger('ascension');   // préchargement des musiques de la conclusion
     if (CMD) fermerCmd();
     const w = ouvrirCmd().w;
     w.setAttribute('aria-label', 'SUCCESSION_PROTOCOL.exe');
@@ -1404,7 +1405,9 @@ button{font-family:inherit}
       }
       while (ui < L.length) { const [c, t] = L[ui++]; ligne(t, CL[c] || ''); }
       await wait(900);
-      // analyse des signatures souveraines : le défilement ralentit, l'anomalie apparaît
+      // analyse des signatures souveraines : le défilement ralentit, l'anomalie apparaît ;
+      // la musique de révélation entre ici et accompagne le rapport puis tout le dialogue, sans redémarrer
+      musique('revelation');
       for (const [c, t] of S.analyse || []) { ligne(t, CL[c] || ''); if (c === 'w') { son('warning'); secoue(); } await wait(reduce ? 120 : c === 'w' ? 1500 : 1050); }
       if (boot) { boot.stop(900); boot = null; }
       if (S.revelation) await revelation(S.revelation);
@@ -1413,9 +1416,9 @@ button{font-family:inherit}
       ligne('[CRITICAL] TRANSFER INTERRUPTED — FOREIGN SIGNATURE EARTH-001', 'c');
       ligne('[WARNING] Unauthorised channel opened by previous authority', 'w');
       await wait(1400);
-      // l'alarme s'arrête à l'ouverture du canal ; le thème de confrontation accompagne le dernier échange
-      try { await canal(S.dialogue || [], { titre: 'CANAL DE COMMUNICATION — DERNIÈRE INTERVENTION', z: 9400, onOuvert: () => { arreterSon('alarm', 40); musique('confrontation', 1500); } }); }
-      finally { arreterSon('alarm', 40); musique('', 1200); }
+      // l'alarme s'arrête à l'ouverture du canal ; la musique de révélation continue jusqu'à la fin de l'échange
+      try { await canal(S.dialogue || [], { titre: 'CANAL DE COMMUNICATION — DERNIÈRE INTERVENTION', z: 9400, onOuvert: () => { arreterSon('alarm', 40); } }); }
+      finally { arreterSon('alarm', 40); musique(''); }
       // les perturbations rouges s'effacent, l'exécution reprend
       rouge(false); w.classList.remove('rouge');
       await wait(1600);
