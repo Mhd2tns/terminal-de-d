@@ -1822,7 +1822,7 @@ ${D.paragraphes.map(x=>`<p class="rv" style="--t:${T()}">${esc(x)}</p>`).join(''
 <p class="rap" style="--i:8"><b>Le matricule seul ne suffit pas.</b> Seul le message complet, envoyé en MP à MHD sur Discord, valide votre participation. Ne modifiez pas son contenu. · <a href="https://discord.com/app" target="_blank" rel="noopener">Ouvrir Discord</a></p>
 <p class="fq" style="--i:9">${N?'« Le Shaddapland n\'est pas mort. » — Nass':'« Le 16 décembre, un nouveau règne commencera. » — D.'}</p>
 <div class="seal2" aria-hidden="true">${N?'RÉSIS<br>TANCE<br>✕':'SCEAU<br>DE D.<br>◆'}</div></div>`;
-    document.body.appendChild(f);if(premier)replay(document.body,'striking');
+    document.body.appendChild(f);if(premier){replay(document.body,'striking');try{const au=new Audio('achievement.mp3');au.volume=.55;au.play().catch(()=>{})}catch(_){}}
     const msg=f.querySelector('.msg'),pre=f.querySelector('pre'),go=f.querySelector('.go');
     const sel=el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)};
     go.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(msgFull);ok=true}catch(_){try{f.querySelector('details').open=true;sel(pre);ok=document.execCommand('copy')}catch(__){}}

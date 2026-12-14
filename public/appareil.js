@@ -832,7 +832,7 @@ ${'.ac{position:relative;display:inline-block}.ac::before{content:"";position:ab
     const terminer = async () => {
       if (fini) return; fini = true;
       // pic d'énergie, flash vert, fondu au noir
-      P = 1; secouer(); try { if (A) A.son('glitch', { vol: .6 }); } catch (_) {}
+      P = 1; secouer(); try { if (A) { A.son('glitch', { vol: .6 }); A.son('p4_impactLourd', { vol: .9 }); } } catch (_) {}
       await wait(reduit() ? 100 : 700); sh.querySelector('.fl').classList.add('go'); await wait(reduit() ? 100 : 500);
       sh.querySelector('.nx').classList.add('on'); try { if (A) A.musique('', 2600); } catch (_) {}
       await wait(reduit() ? 300 : 1800); cancelAnimationFrame(raf); removeEventListener('resize', rs); h.remove(); fin();

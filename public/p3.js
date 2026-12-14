@@ -1336,6 +1336,8 @@ button{font-family:inherit}
   const capAcc = t => esc(t).replace(/[ÉÈÊÀ]/g, c => `<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // American Captain n'a pas de lettres accentuées
   // rapport d'analyse des signatures (contenu fourni par le serveur après validation) : fenêtre système sobre,
   // mêmes composants que la console ; la révélation tient au contenu et au rythme
+  // sons de la Phase IV (fichiers fournis) utilisables dans la conclusion
+  const sonP4 = (n, v) => { try { if (!MIX.sons['p4_' + n] && window.P4MIX) window.DAUDIO.enregistrer('p4_', 'audio/phase4/', window.P4MIX.sons); son('p4_' + n, v); } catch (_) {} };
   const revelation = R => new Promise(fin => {
     const L = couche(); const w = el('div', 'p3l p3cmd p3rap cine');
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', "Rapport d'analyse des signatures");
@@ -1370,7 +1372,7 @@ button{font-family:inherit}
       att.textContent += '  TERMINÉ'; await wait(reduce ? 100 : 900); vide();
       const os = R.origines.map(() => ligne('', 'o'));
       os.forEach((d, i) => { d.textContent = '  ' + P(6, R.origines[i][0]) + '—  ' + R.origines[i][1]; });
-      w.classList.add('pic'); son('glitch', 0.4); prog(100);
+      w.classList.add('pic'); son('glitch', 0.4); sonP4('impactLourd', 0.8); prog(100);
       await wait(reduce ? 200 : 3200);
       vide();
       for (const t of R.conclusion) { await tape(ligne('', 'h'), t, 18); await wait(reduce ? 80 : 700); }
@@ -1407,18 +1409,20 @@ button{font-family:inherit}
       if (boot) { boot.stop(900); boot = null; }
       if (S.revelation) await revelation(S.revelation);
       // brève interruption rouge : Nass tente une dernière fois d'intervenir
-      son('warning'); rouge(true); w.classList.add('rouge'); glitchSon('moyen', ['cmd', 'fond']); secoue();
+      son('warning'); son('alarm'); rouge(true); w.classList.add('rouge'); glitchSon('moyen', ['cmd', 'fond']); secoue();
       ligne('[CRITICAL] TRANSFER INTERRUPTED — FOREIGN SIGNATURE EARTH-001', 'c');
       ligne('[WARNING] Unauthorised channel opened by previous authority', 'w');
       await wait(1400);
-      await canal(S.dialogue || [], { titre: 'CANAL DE COMMUNICATION — DERNIÈRE INTERVENTION', z: 9400 });
+      // l'alarme s'arrête à l'ouverture du canal ; le thème de confrontation accompagne le dernier échange
+      try { await canal(S.dialogue || [], { titre: 'CANAL DE COMMUNICATION — DERNIÈRE INTERVENTION', z: 9400, onOuvert: () => { arreterSon('alarm', 40); musique('confrontation', 1500); } }); }
+      finally { arreterSon('alarm', 40); musique('', 1200); }
       // les perturbations rouges s'effacent, l'exécution reprend
       rouge(false); w.classList.remove('rouge');
       await wait(1600);
       ligne('[SYS] Foreign connection terminated. Resuming execution...', '');
       for (const [c, t] of S.fin || []) { await wait(reduce ? 80 : 650); ligne(t, CL[c] || ''); progres(Math.min(100, (CMD ? parseFloat(CMD.pg.style.width) : 88) + 4)); }
       progres(100); await wait(700);
-      const big = el('div', 'big ok', `<b>${capAcc(String(S.transfert || '').toUpperCase())}</b>`); w.appendChild(big);
+      const big = el('div', 'big ok', `<b>${capAcc(String(S.transfert || '').toUpperCase())}</b>`); w.appendChild(big); son('phase_complete');
       await wait(3600);
       if (!reduce) { w.style.transition = 'transform .32s ease-in,filter .32s,opacity .32s .2s'; w.style.transform = 'translate(-50%,-50%) scaleY(.004)'; w.style.filter = 'brightness(3)'; w.style.opacity = '0'; CMD.dim.style.transition = 'opacity .5s'; CMD.dim.style.opacity = '0'; await wait(600); }
     } finally {
