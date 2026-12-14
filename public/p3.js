@@ -1345,7 +1345,7 @@ button{font-family:inherit}
   // Les lignes et le dialogue viennent du serveur (après validation de la commande souveraine).
   const ACC = { 'É': ['E', 'a'], 'È': ['E', 'g'], 'Ê': ['E', 'c'], 'À': ['A', 'g'] };
   const capAcc = t => esc(t).replace(/[ÉÈÊÀ]/g, c => `<span class="ac ac-${ACC[c][1]}">${ACC[c][0]}</span>`);   // American Captain n'a pas de lettres accentuées
-  // fenêtre d'identification : deux signatures, une même identité d'origine
+  // fenêtre d'identification (contenu fourni par le serveur après validation)
   const revelation = R => new Promise(fin => {
     const L = couche(); const w = el('div', 'p3l p3rev cine');
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Identification des signatures souveraines');
