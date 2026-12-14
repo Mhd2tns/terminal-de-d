@@ -112,6 +112,7 @@ const load=async()=>{const r=await api({action:'liste'});if(out401(r))return;
   const rg=$('reg');rg.disabled=!r.choixRegistre;rg.value=r.registre||'prod';if(!r.choixRegistre)rg.innerHTML='<option value="test">Site de test</option>';
   $('regn').textContent=!r.choixRegistre?'(ce déploiement est le site de test : seul son registre est accessible)':r.registre==='test'?'⚠ Matricules du site de test — aucune valeur pour les vrais joueurs.':'';
   const l=(r.liste||[]).sort((a,b)=>a.cree<b.cree?1:-1);$('n').textContent=l.length;
+  $('p5s').closest('.box').style.display=r.p5?'':'none';
   if(r.p5)$('p5s').textContent=r.p5.ouverteDate?'Ouverte (date atteinte : '+r.p5.date+').':(r.p5.force?'Ouverte manuellement — ouverture prévue : '+r.p5.date+'.':'Fermée — ouverture prévue : '+r.p5.date+' (heure de Paris).');
   const eg=(r.oeufs||[]).sort((a,b)=>a.vu<b.vu?1:-1);$('neg').textContent=eg.length;$('eggs').innerHTML=eg.map(x=>`<tr><td>${fmt(x.decouvert)}</td><td>${fmt(x.vu)}</td><td>${esc(x.m)||'—'}</td></tr>`).join('');
   // allégeance : enregistrée au choix final ; anciens matricules (avant le choix) : déduite du préfixe

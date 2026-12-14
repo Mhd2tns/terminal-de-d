@@ -10,6 +10,8 @@ const sig = s => crypto.createHmac('sha256', S.gestKey + PASS).update(s).digest(
 const token = () => { const exp = String(Date.now() + 12 * 3600e3); return exp + '.' + sig(exp); };
 const valid = t => { const [exp, s] = String(t || '').split('.'); if (!exp || !s || +exp < Date.now()) return false; const a = Buffer.from(sig(exp)), b = Buffer.from(s); return a.length === b.length && crypto.timingSafeEqual(a, b); };
 const same = (a, b) => { const x = crypto.createHash('sha256').update(a).digest(), y = crypto.createHash('sha256').update(b).digest(); return crypto.timingSafeEqual(x, y); };
+// module de la Phase V : absent tant que la phase n'est pas déployée
+const phase5 = () => { try { return require('./_lib/phase5'); } catch (_) { return null; } };
 const rec = async (m, R = store) => { const r = await R.get('mat:' + m); return r ? (typeof r === 'string' ? JSON.parse(r) : r) : null; };
 
 module.exports = async (req, res) => {
@@ -30,11 +32,12 @@ module.exports = async (req, res) => {
       const ms = await R.list('mats');
       const all = (await Promise.all(ms.map(m => rec(m, R)))).filter(Boolean);
       const oeufs = (await store.list('eggs')).map(x => { try { return typeof x === 'string' ? JSON.parse(x) : x; } catch (_) { return null; } }).filter(Boolean);
-      const P5 = require('./_lib/phase5');
-      return send(res, 200, { ok: true, persistent: store.persistent, registre: enTest ? 'test' : 'prod', choixRegistre: !store.test, liste: all, oeufs, p5: { date: P5.OUVERTURE, ouverteDate: P5.ouvertDate(), force: (await store.get('p5:actif')) === '1' } });
+      const P5 = phase5();
+      return send(res, 200, { ok: true, persistent: store.persistent, registre: enTest ? 'test' : 'prod', choixRegistre: !store.test, liste: all, oeufs, p5: P5 ? { date: P5.OUVERTURE, ouverteDate: P5.ouvertDate(), force: (await store.get('p5:actif')) === '1' } : null });
     }
     // Phase V : activation manuelle avant l'heure prévue (ou retrait de l'activation manuelle)
     if (q.action === 'p5') {
+      if (!phase5()) return send(res, 200, { ok: false, err: 'Phase V non déployée sur ce site.' });
       await store.set('p5:actif', q.on ? '1' : '0');
       return send(res, 200, { ok: true, force: !!q.on });
     }
